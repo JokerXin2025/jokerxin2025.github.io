@@ -1,12 +1,11 @@
 /-
     «Calculus_21».Limit.Tactics.Luo
-    Released under MIT license as described in the file LICENSE.
+    Released under Apache 2.0 license as described in the file LICENSE.
     Authors: JokerXin
 -/
 
 import «Calculus_21».Limit.Tactics.Cont
-import «Calculus_21».Differential.Tactics.Calc
-set_option linter.style.header false
+import «Calculus_21».Derivative.Tactics.Calc
 
 
 /-! # Preparations -/
@@ -34,10 +33,10 @@ private theorem L'Hospital_x₀_zero {f f' g g' : ℝ → ℝ} {x₀ : ℝ}
 macro "lim_luo" : tactic => `(tactic|
   · first
     | apply L'Hospital_x₀_zero
-    · lim_cont; done
-    · lim_cont; done
+    · lim_cont
+    · lim_cont
     all_goals
-      use 1
+      exists 1
       constructor
       · repeat any_goals apply And.intro
         all_goals first
@@ -52,6 +51,3 @@ macro "lim_luo" : tactic => `(tactic|
           auto_side_condition
         try auto_side_condition
 )
-
-
-page_end

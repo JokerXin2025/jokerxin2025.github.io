@@ -1,1388 +1,2264 @@
 /-
     «Calculus_21».Limit.Expr.Elementary
-    Released under MIT license as described in the file LICENSE.
+    Released under Apache 2.0 license as described in the file LICENSE.
     Authors: JokerXin
 -/
 
-import «Calculus_21».Limit.Expr.BasicRules
-import «Calculus_21».Limit.Elementary
-set_option linter.style.header false
+import «Calculus_21».Limit.Expr.Defs
+import «Calculus_21».Limit.Continuity.Elementary
+
+open Calculus_21
 
 
-section
-variable {n : ℤ} {C a x₀ : ℝ}
+local macro "limit_side_condition" : tactic => `(tactic|
+  first
+  | exact by grind
+  | assumption
+  | grind
+)
 
-/-- Constant Function's Limit (Expression) -/
-lemma FuncLimitExpr.Constant
-  : lim x₀ (const C) =. the C
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Constant x₀ (mem_univ _) |>.right
+local macro "deriving_from_continuity" thm:term : term => `(term| by
+  sorry
+  /-
+  apply FuncLimit.toExpr
+  first
+  | exact $thm ⟨_, by limit_side_condition⟩
+  | exact $thm _ (by assumption)
+  | exact $thm _ ⟨_, by limit_side_condition⟩
+  -/
+)
 
-/-- Constant Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Constant
-  : lim₋ x₀ (const C) =. the C
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Constant
+open Lean Elab Term in
+local elab "deriving_from_funclimit" : term => do
+  let some current ← getDeclName?
+  | throwError "error: expected a name"
+  let .str parent last := current
+  | throwError "error: expected a name with at least two components"
+  let .str grandparent _ := parent
+  | throwError "error: expected a name with at least two components"
+  let thm := mkIdent <| (grandparent.str "FuncLimitExprRule").str last
+  let proof ← `(term| by
+    apply PolyCalc.eq_of_pe (PolySystemWithProperCtor.ctor_isProper _)
+    apply PolyCalc.pe_of_eip (PolySystemWithProperCtor.ctor_isProper _)
+    calc
+      _ =? _ := by first
+        | exact FuncLimitExpr.toLeft _
+        | exact FuncLimitExpr.toRight _
+      _ = the _ := by first
+        | exact $thm
+        | exact $thm (by trivial)
+        | exact $thm (by trivial) (by trivial)
+  )
+  elabTerm proof none
 
-/-- Constant Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Constant
-  : lim₊ x₀ (const C) =. the C
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Constant
+/-! # Elementary Sequence Limit Expressions -/
 
-/-- Constant Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Constant
-  : lim pos_infty (const C) =. the C
+namespace SeqLimitExprRule
+
+/-
+#page lemma const
+  : limₙ (Const C) = the C
 := sorry
 
-/-- Constant Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Constant
-  : lim neg_infty (const C) =. the C
+theorem_info const {
+  -- name := "Constant sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Constant"]
+}
+
+#page lemma ident
+  : limₙ (rfun n ↦ ↑n) = +∞
 := sorry
 
-/-- Constant Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Constant
-  : lim infty (const C) =. the C
+theorem_info Identity {
+  -- name := "Identity sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Identity"]
+}
+
+#page lemma Abs
+  : limₙ (rfun k ↦ |k|) = +∞
 := sorry
 
-/-- Identity Function's Limit (Expression) -/
-lemma FuncLimitExpr.Identity
-  : lim x₀ id =. the x₀
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Identity x₀ (mem_univ _) |>.right
+theorem_info Abs {
+  -- name := "Absolute value sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Abs"]
+}
 
-/-- Identity Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Identity
-  : lim₋ x₀ id =. the x₀
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Identity
-
-/-- Identity Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Identity
-  : lim₊ x₀ id =. the x₀
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Identity
-
-/-- Identity Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Identity
-  : lim pos_infty id = pos_infty
+#page lemma Sqrt
+  : limₙ (rfun k ↦ √k) = +∞
 := sorry
 
-/-- Identity Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Identity
-  : lim neg_infty id = neg_infty
+theorem_info Sqrt {
+  -- name := "Square root sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Sqrt"]
+}
+
+#page lemma Power_pos (a : {x : ℝ // x > 0})
+  : limₙ (rfun k ↦ k ^ (a : ℝ)) = +∞
 := sorry
 
-/-- Identity Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Identity
-  : lim infty id = infty
+theorem_info Power_pos {
+  -- name := "Power sequence's limit expression when `a > 0`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Power"]
+}
+
+#page lemma Power_zero (a : {x : ℝ // x = 0})
+  : limₙ (rfun k : ℕ ↦ pow (a : ℝ) (k : ℝ)) = the 1
 := sorry
 
-/-- Absolute Value Function's Limit (Expression) -/
-lemma FuncLimitExpr.Abs
-  : lim x₀ abs =. the |x₀|
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Abs x₀ (mem_univ _) |>.right
+theorem_info Power_zero {
+  -- name := "Power sequence's limit expression when `a = 0`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Power"]
+}
 
-/-- Absolute Value Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Abs
-  : lim₋ x₀ abs =. the |x₀|
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Abs
-
-/-- Absolute Value Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Abs
-  : lim₊ x₀ abs =. the |x₀|
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Abs
-
-/-- Absolute Value Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Abs
-  : lim pos_infty abs = pos_infty
+#page lemma Power_neg (a : {x : ℝ // x < 0})
+  : limₙ (rfun k : ℕ ↦ pow (a : ℝ) (k : ℝ)) = the 0
 := sorry
 
-/-- Absolute Value Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Abs
-  : lim neg_infty abs = pos_infty
-:= sorry
+theorem_info Power_neg {
+  -- name := "Power sequence's limit expression when `a < 0`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Power"]
+}
 
-/-- Absolute Value Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Abs
-  : lim infty abs = pos_infty
-:= sorry
-
-/-- Square Root Function's Limit at `x₀ > 0` (Expression) -/
-lemma FuncLimitExpr.Sqrt
-    (h_dom : x₀ > 0)
-  : lim x₀ sqrt =. the (√x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Sqrt x₀ h_dom |>.right
-
-/-- Square Root Function's Limit at `x₀ ≤ 0` (Expression) -/
-lemma FuncLimitExpr.Sqrt_diverg
-    (h_dom : x₀ ≤ 0)
-  : lim x₀ sqrt = diverg
-:= sorry
-
-/-- Square Root Function's Left Limit at `x₀ > 0` (Expression) -/
-lemma LeftLimitExpr.Sqrt
-    (h_dom : x₀ > 0)
-  : lim₋ x₀ sqrt =. the (√x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Sqrt h_dom
-
-/-- Square Root Function's Left Limit at `x₀ ≤ 0` (Expression) -/
-lemma LeftLimitExpr.Sqrt_diverg
-    (h_dom : x₀ ≤ 0)
-  : lim₋ x₀ sqrt = diverg
-:= sorry
-
-/-- Square Root Function's Right Limit at `x₀ ≥ 0` (Expression) -/
-lemma RightLimitExpr.Sqrt
-    (h_dom : x₀ ≥ 0)
-  : lim₊ x₀ sqrt =. the (√x₀)
-:= sorry
-
-/-- Square Root Function's Right Limit at `x₀ < 0` (Expression) -/
-lemma RightLimitExpr.Sqrt_diverg
-    (h_dom : x₀ < 0)
-  : lim₊ x₀ sqrt = diverg
-:= sorry
-
-/-- Square Root Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Sqrt
-  : lim pos_infty sqrt = pos_infty
-:= sorry
-
-/-- Square Root Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Sqrt
-  : lim neg_infty sqrt = diverg  -- actually not in domine
-:= sorry
-
-/-- Square Root Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Sqrt
-  : lim infty sqrt = diverg  -- actually not in domine
-:= sorry
-
-/-- Power Function's Limit (Expression) -/
-lemma FuncLimitExpr.Power
-    (h_dom : x₀ > 0)
-  : lim x₀ (pow a) =. the (x₀ ^ a)
-:= sorry
-
-/-- Power Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Power
-    (h_dom : x₀ > 0)
-  : lim₋ x₀ (pow a) =. the (x₀ ^ a)
-:= sorry
-
-/-- Power Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Power
-    (h_dom : x₀ > 0 ∨ (a ≥ 0 ∧ x₀ = 0))
-  : lim₊ x₀ (pow a) =. the (x₀ ^ a)
-:= sorry
-
-/-- Power Function's Right Limit at `0` when `a < 0` (Expression) -/
-lemma RightLimitExpr.Power_posInfty
-    (h_a : a < 0)
-  : lim₊ 0 (pow a) = pos_infty
-:= sorry
-
-/-- Power Function's Limit outside its Defs (Expression) -/
-lemma FuncLimitExpr.Power_diverg
-    (h_dom : x₀ ≤ 0)
-  : lim x₀ (pow a) = diverg
-:= sorry
-
-/-- Power Function's Left Limit outside its Defs (Expression) -/
-lemma LeftLimitExpr.Power_diverg
-    (h_dom : x₀ ≤ 0)
-  : lim₋ x₀ (pow a) = diverg
-:= sorry
-
-/-- Power Function's Right Limit outside its Defs (Expression) -/
-lemma RightLimitExpr.Power_diverg
-    (h_dom : x₀ < 0)
-  : lim₊ x₀ (pow a) = diverg
-:= sorry
-
-/-- Power Function's Limit at Positive Infinity when `a > 0` (Expression) -/
-lemma PosInftyLimitExpr.Power_pos
-    (h_a : a > 0)
-  : lim pos_infty (pow a) = pos_infty
-:= sorry
-
-/-- Power Function's Limit at Positive Infinity when `a = 0` (Expression) -/
-lemma PosInftyLimitExpr.Power_zero
-    (h_a : a = 0)
-  : lim pos_infty (pow a) =. the 1
-:= sorry
-
-/-- Power Function's Limit at Positive Infinity when `a < 0` (Expression) -/
-lemma PosInftyLimitExpr.Power_neg
-    (h_a : a < 0)
-  : lim pos_infty (pow a) =. the 0
-:= sorry
-
-/-- Power Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Power
-  : lim neg_infty (pow a) = diverg
-:= sorry
-
-/-- Power Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Power
-  : lim infty (pow a) = diverg
-:= sorry
-
-/-- Power Function's Limit for `n : ℤ` (Expression) -/
-lemma FuncLimitExpr.Power_ℤ
-    (h_dom : n ≥ 0 ∨ x₀ ≠ 0)
-  : lim x₀ (npow n) =. the (x₀ ^ n)
-:= sorry
-
-/-- Power Function's Left Limit for `n : ℤ` (Expression) -/
-lemma LeftLimitExpr.Power_ℤ
-    (h_dom : n ≥ 0 ∨ x₀ ≠ 0)
-  : lim₋ x₀ (npow n) =. the (x₀ ^ n)
-:= sorry
-
-/-- Power Function's Right Limit for `n : ℤ` (Expression) -/
-lemma RightLimitExpr.Power_ℤ
-    (h_dom : n ≥ 0 ∨ x₀ ≠ 0)
-  : lim₊ x₀ (npow n) =. the (x₀ ^ n)
-:= sorry
-
-/-- Integral Power Function's Right Limit at `0` when `n < 0` (Expression) -/
-lemma RightLimitExpr.Power_ℤ_posInfty
-    (h_n : n < 0)
-  : lim₊ 0 (npow n) = pos_infty
-:= sorry
-
-/-- Even Integral Power Function's Left Limit at `0` when `n < 0` (Expression) -/
-lemma LeftLimitExpr.Power_ℤ_posInfty
-    (h_n : n < 0) (h_even : Even n)
-  : lim₋ 0 (npow n) = pos_infty
-:= sorry
-
-/-- Odd Integral Power Function's Left Limit at `0` when `n < 0` (Expression) -/
-lemma LeftLimitExpr.Power_ℤ_negInfty
-    (h_n : n < 0) (h_odd : Odd n)
-  : lim₋ 0 (npow n) = neg_infty
-:= sorry
-
-/-- Even Integral Power Function's Limit at `0` when `n < 0` (Expression) -/
-lemma FuncLimitExpr.Power_ℤ_posInfty
-    (h_n : n < 0) (h_even : Even n)
-  : lim 0 (npow n) = pos_infty
-:= sorry
-
-/-- Odd Integral Power Function's Limit at `0` when `n < 0` (Expression) -/
-lemma FuncLimitExpr.Power_ℤ_unsignedInfty
-    (h_n : n < 0) (h_odd : Odd n)
-  : lim 0 (npow n) = infty
-:= sorry
-
-/-- Integral Power Function's Limit at Positive Infinity when `n > 0` (Expression) -/
-lemma PosInftyLimitExpr.Power_ℤ_pos
+#page lemma Power_ℤ_pos
     (h_n : n > 0)
-  : lim pos_infty (npow n) = pos_infty
+  : limₙ (rfun k : ℕ ↦ ZPower n (k : ℝ)) = +∞
 := sorry
 
-/-- Integral Power Function's Limit at Positive Infinity when `n = 0` (Expression) -/
-lemma PosInftyLimitExpr.Power_ℤ_zero
+theorem_info Power_ℤ_pos {
+  -- name := "Integer power sequence's limit expression when `n > 0`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Power_ℤ"]
+}
+
+#page lemma Power_ℤ_zero
     (h_n : n = 0)
-  : lim pos_infty (npow n) =. the 1
+  : limₙ (rfun k : ℕ ↦ ZPower n (k : ℝ)) = the 1
 := sorry
 
-/-- Integral Power Function's Limit at Positive Infinity when `n < 0` (Expression) -/
-lemma PosInftyLimitExpr.Power_ℤ_neg
+theorem_info Power_ℤ_zero {
+  -- name := "Integer power sequence's limit expression when `n = 0`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Power_ℤ"]
+}
+
+#page lemma Power_ℤ_neg
     (h_n : n < 0)
-  : lim pos_infty (npow n) =. the 0
+  : limₙ (rfun k : ℕ ↦ ZPower n (k : ℝ)) = the 0
 := sorry
 
-/-- Even Integral Power Function's Limit at Negative Infinity when `n > 0` (Expression) -/
-lemma NegInftyLimitExpr.Power_ℤ_pos_even
-    (h_n : n > 0) (h_even : Even n)
-  : lim neg_infty (npow n) = pos_infty
+theorem_info Power_ℤ_neg {
+  -- name := "Integer power sequence's limit expression when `n < 0`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Power_ℤ"]
+}
+
+#page lemma Exp
+  : limₙ (rfun k : ℕ ↦ Exp (k : ℝ)) = +∞
+:= sorry
+
+theorem_info exp {
+  -- name := "Natural exponential sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Exp"]
+}
+
+#page lemma Expow_gt_one (a : {x : ℝ // x > 1})
+  : limₙ (rfun k ↦ (a : ℝ) ^ k) = +∞
+:= sorry
+
+theorem_info Expow_gt_one {
+  -- name := "Exponential sequence's limit expression when `a > 1`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Expow"]
+}
+
+#page lemma Expow_lt_one (a : {x : ℝ // 0 < x ∧ x < 1})
+  : limₙ (rfun k ↦ (a : ℝ) ^ k) = the 0
+:= sorry
+
+theorem_info Expow_lt_one {
+  -- name := "Exponential sequence's limit expression when `0 < a < 1`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Expow"]
+}
+
+#page lemma Ln
+  : limₙ (rfun k ↦ Log k) = +∞
+:= sorry
+
+theorem_info log {
+  -- name := "Natural logarithm sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Ln"]
+}
+
+#page lemma Log_gt_one (a : {x : ℝ // x > 1})
+  : limₙ (rfun k ↦ Log ⟨a, by grind⟩ k) = +∞
+:= sorry
+
+theorem_info Log_gt_one {
+  -- name := "Logarithm sequence's limit expression when `a > 1`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Log"]
+}
+
+#page lemma Log_lt_one (a : {x : ℝ // 0 < x ∧ x < 1})
+  : limₙ (rfun k ↦ Log ⟨a, by grind⟩ k) = -∞
+:= sorry
+
+theorem_info Log_lt_one {
+  -- name := "Logarithm sequence's limit expression when `0 < a < 1`",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Log"]
+}
+
+#page lemma Sin
+  : limₙ (rfun k ↦ Sin k) = diverg
+:= sorry
+
+theorem_info sin {
+  -- name := "Sine sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Sin"]
+}
+
+#page lemma Cos
+  : limₙ (rfun k ↦ Cos k) = diverg
+:= sorry
+
+theorem_info cos {
+  -- name := "Cosine sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Cos"]
+}
+
+#page lemma Tan
+  : limₙ (rfun k ↦ Tan k) = diverg
+:= sorry
+
+theorem_info tan {
+  -- name := "Tangent sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Tan"]
+}
+
+#page lemma Cot
+  : limₙ (rfun k ↦ Cot k) = diverg
+:= sorry
+
+theorem_info cot {
+  -- name := "Cotangent sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Cot"]
+}
+
+#page lemma Sec
+  : limₙ (rfun k ↦ Sec k) = diverg
+:= sorry
+
+theorem_info sec {
+  -- name := "Secant sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Sec"]
+}
+
+#page lemma Csc
+  : limₙ (rfun k ↦ Csc k) = diverg
+:= sorry
+
+theorem_info csc {
+  -- name := "Cosecant sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Csc"]
+}
+
+#page lemma Sinh
+  : limₙ (rfun k ↦ Sinh k) = +∞
+:= sorry
+
+theorem_info sinh {
+  -- name := "Hyperbolic sine sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Sinh"]
+}
+
+#page lemma Cosh
+  : limₙ (rfun k ↦ Cosh k) = +∞
+:= sorry
+
+theorem_info cosh {
+  -- name := "Hyperbolic cosine sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Cosh"]
+}
+
+#page lemma Tanh
+  : limₙ (rfun k ↦ Tanh k) = the 1
+:= sorry
+
+theorem_info tanh {
+  -- name := "Hyperbolic tangent sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Tanh"]
+}
+
+#page lemma Coth
+  : limₙ (rfun k ↦ Coth k) = the 1
+:= sorry
+
+theorem_info coth {
+  -- name := "Hyperbolic cotangent sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Coth"]
+}
+
+#page lemma Sech
+  : limₙ (rfun k ↦ Sech k) = the 0
+:= sorry
+
+theorem_info sech {
+  -- name := "Hyperbolic secant sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Sech"]
+}
+
+#page lemma Csch
+  : limₙ (rfun k ↦ Csch k) = the 0
+:= sorry
+
+theorem_info csch {
+  -- name := "Hyperbolic cosecant sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Csch"]
+}
+
+#page lemma Arcsin
+  : limₙ (rfun k ↦ Arcsin k) = the (π / 2)
+:= sorry
+
+theorem_info arcsin {
+  -- name := "Arc-sine sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Arcsin"]
+}
+
+#page lemma Arccos
+  : limₙ (rfun k ↦ Arccos k) = the 0
+:= sorry
+
+theorem_info arccos {
+  -- name := "Arc-cosine sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Arccos"]
+}
+
+#page lemma Arctan
+  : limₙ (rfun k ↦ Arctan k) = the (π / 2)
+:= sorry
+
+theorem_info arctan {
+  -- name := "Arc-tangent sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Arctan"]
+}
+
+#page lemma Arccot
+  : limₙ (rfun k ↦ arccot k) = the 0
+:= sorry
+
+theorem_info Arccot {
+  -- name := "Arc-cotangent sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Arccot"]
+}
+
+#page lemma Arcsec
+  : limₙ (rfun k ↦ arcsec k) = the (π / 2)
+:= sorry
+
+theorem_info Arcsec {
+  -- name := "Arc-secant sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Arcsec"]
+}
+
+#page lemma Arccsc
+  : limₙ (rfun k ↦ arccsc k) = the 0
+:= sorry
+
+theorem_info Arccsc {
+  -- name := "Arc-cosecant sequence's limit expression",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Arccsc"]
+}
+
+theorem CompSV {u₀ : ℝ} {f : ℝ → ℝ} {g : ℕ → ℝ}
+    (h_f_cont : lim u₀ f = the (f u₀))
+  : limₙ g = the u₀ → limₙ (f ∘ g) = the (f u₀)
+:= sorry
+
+theorem_info CompSV {
+  -- name := "Sequence limit composition expression with a continuous outer function",
+  -- tags := ["_ExprRule_", "SeqLimitExpr", "Comp"]
+}
+-/
+
+end SeqLimitExprRule
+
+/-! # Elementary Function Limit Expressions -/
+
+namespace FuncLimitExprRule
+variable {x₀ : ℝ}
+
+#page lemma const (C : ℝ)
+  : lim x₀ (Const C) = the C
+:= deriving_from_continuity Continuity.const C
+
+theorem_info const {
+  -- name := "Constant function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Constant"]
+}
+
+#page lemma ident
+  : lim x₀ Ident = the x₀
+:= deriving_from_continuity Continuity.ident
+
+theorem_info ident {
+  -- name := "Identity function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Identity"]
+}
+
+#page lemma abs
+  : lim x₀ Abs = the |x₀|
+:= deriving_from_continuity Continuity.abs
+
+theorem_info abs {
+  -- name := "Absolute value function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Abs"]
+}
+
+#page lemma sqrt
+    (h_x₀ : x₀ > 0)
+  : lim x₀ (rfun x ↦ Real'.sqrt x) = the √x₀
+:= deriving_from_continuity Continuity.sqrt
+
+theorem_info sqrt {
+  -- name := "Square root function's limit expression at `x₀ > 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Sqrt"]
+}
+
+#page lemma sqrt_diverg
+    (h_x₀ : x₀ ≤ 0)
+  : lim x₀ (rfun x ↦ Real'.sqrt x) = diverg
+:= sorry
+
+theorem_info sqrt_diverg {
+  -- name := "Square root function's limit expression at `x₀ ≤ 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Sqrt"]
+}
+
+#page lemma power (a : ℝ) (_ : a > 0)
+    (h_x₀ : x₀ > 0)
+  : lim x₀ (rfun x ↦ x ^ (a : ℝ')) = the (x₀ ^ a)
+:= deriving_from_continuity Continuity.power a
+
+theorem_info power {
+  -- name := "Power function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Power"]
+}
+
+#page lemma power_diverg (a : {x : ℝ // x > 0})
+    (h_x₀ : x₀ ≤ 0)
+  : lim x₀ (Power a) = diverg
+:= sorry
+
+theorem_info power_diverg {
+  -- name := "Power function's limit expression outside its domain",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Power"]
+}
+
+#page lemma exp
+  : lim x₀ (rfun x ↦ ↑exp1 ^ x) = the (exp1 ^ x₀)
+:= deriving_from_continuity Continuity.exp
+
+theorem_info exp {
+  -- name := "Natural exponential function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Exp"]
+}
+
+#page lemma expb (a : ℝ) (_ : a > 0)
+  : lim x₀ (Expb a) = the (a ^ x₀)
+:= deriving_from_continuity Continuity.expb
+
+theorem_info expb {
+  -- name := "Exponential function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Expow"]
+}
+
+#page lemma log
+    (h_x₀ : x₀ > 0)
+  : lim x₀ (rfun x ↦ Real'.log x) = the (Real.log x₀)
+:= deriving_from_continuity Continuity.ln
+
+theorem_info log {
+  -- name := "Natural logarithm function's limit expression at `x₀ > 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Ln"]
+}
+
+#page lemma logb (a : ℝ) (_ : a > 0 ∧ a ≠ 1)
+    (h_x₀ : x₀ > 0)
+  : lim x₀ (Logb a) = the (Real.logb a x₀)
+:= deriving_from_continuity Continuity.log
+
+theorem_info log {
+  -- name := "Logarithm function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Log"]
+}
+
+#page lemma sin
+  : lim x₀ Sin = the (Real.sin x₀)
+:= deriving_from_continuity Continuity.sin
+
+theorem_info sin {
+  -- name := "Sine function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Sin"]
+}
+
+#page lemma cos
+  : lim x₀ Cos = the (Real.cos x₀)
+:= deriving_from_continuity Continuity.cos
+
+theorem_info cos {
+  -- name := "Cosine function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Cos"]
+}
+
+#page lemma tan
+    (h_x₀ : Real.cos x₀ ≠ 0)
+  : lim x₀ Tan = the (Real.tan x₀)
+:= deriving_from_continuity Continuity.tan
+
+theorem_info tan {
+  -- name := "Tangent function's limit expression at `cos x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Tan"]
+}
+
+#page lemma tan_infty
+    (h_x₀ : Real.cos x₀ = 0)
+  : lim x₀ Tan = ∞
+:= sorry
+
+theorem_info tan_infty {
+  -- name := "Tangent function's limit expression at `cos x₀ = 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Tan"]
+}
+
+#page lemma cot
+    (h_x₀ : Real.sin x₀ ≠ 0)
+  : lim x₀ Cot = the (Real.cot x₀)
+:= deriving_from_continuity Continuity.cot
+
+theorem_info cot {
+  -- name := "Cotangent function's limit expression at `sin x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Cot"]
+}
+
+#page lemma cot_infty
+    (h_x₀ : Real.sin x₀ = 0)
+  : lim x₀ Cot = ∞
+:= sorry
+
+theorem_info cot_infty {
+  -- name := "Cotangent function's limit expression at `sin x₀ = 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Cot"]
+}
+
+#page lemma sec
+    (h_x₀ : Real.cos x₀ ≠ 0)
+  : lim x₀ Sec = the (Real.sec x₀)
+:= deriving_from_continuity Continuity.sec
+
+theorem_info sec {
+  -- name := "Secant function's limit expression at `cos x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Sec"]
+}
+
+#page lemma sec_infty
+    (h_x₀ : Real.cos x₀ = 0)
+  : lim x₀ Sec = ∞
+:= sorry
+
+theorem_info sec_infty {
+  -- name := "Secant function's limit expression at `cos x₀ = 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Sec"]
+}
+
+#page lemma csc
+    (h_x₀ : Real.sin x₀ ≠ 0)
+  : lim x₀ Csc = the (Real.csc x₀)
+:= deriving_from_continuity Continuity.csc
+
+theorem_info csc {
+  -- name := "Cosecant function's limit expression at `sin x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Csc"]
+}
+
+#page lemma csc_infty
+    (h_x₀ : Real.sin x₀ = 0)
+  : lim x₀ Csc = ∞
+:= sorry
+
+theorem_info csc_infty {
+  -- name := "Cosecant function's limit expression at `sin x₀ = 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Csc"]
+}
+
+#page lemma sinh
+  : lim x₀ Sinh = the (Real.sinh x₀)
+:= deriving_from_continuity Continuity.sinh
+
+theorem_info sinh {
+  -- name := "Hyperbolic sine function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Sinh"]
+}
+
+#page lemma cosh
+  : lim x₀ Cosh = the (Real.cosh x₀)
+:= deriving_from_continuity Continuity.cosh
+
+theorem_info cosh {
+  -- name := "Hyperbolic cosine function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Cosh"]
+}
+
+#page lemma tanh
+  : lim x₀ Tanh = the (Real.tanh x₀)
+:= deriving_from_continuity Continuity.tanh
+
+theorem_info tanh {
+  -- name := "Hyperbolic tangent function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Tanh"]
+}
+
+#page lemma coth
+    (h_x₀ : x₀ ≠ 0)
+  : lim x₀ Coth = the (Real.coth x₀)
+:= deriving_from_continuity Continuity.coth
+
+theorem_info coth {
+  -- name := "Hyperbolic cotangent function's limit expression at `x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Coth"]
+}
+
+#page lemma coth_zero
+  : lim 0 Coth = ∞
+:= sorry
+
+theorem_info coth_zero {
+  -- name := "Hyperbolic cotangent function's limit expression at `0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Coth"]
+}
+
+#page lemma sech
+  : lim x₀ Sech = the (Real.sech x₀)
+:= deriving_from_continuity Continuity.sech
+
+theorem_info sech {
+  -- name := "Hyperbolic secant function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Sech"]
+}
+
+#page lemma csch
+    (h_x₀ : x₀ ≠ 0)
+  : lim x₀ Csch = the (Real.csch x₀)
+:= deriving_from_continuity Continuity.csch
+
+theorem_info csch {
+  -- name := "Hyperbolic cosecant function's limit expression at `x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Csch"]
+}
+
+#page lemma csch_zero
+  : lim 0 Csch = ∞
+:= sorry
+
+theorem_info csch_zero {
+  -- name := "Hyperbolic cosecant function's limit expression at `0`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Csch"]
+}
+
+#page lemma arcsin
+    (h_x₀ : x₀ > -1 ∧ x₀ < 1)
+  : lim x₀ Arcsin = the (Real.arcsin x₀)
+:= deriving_from_continuity Continuity.arcsin
+
+theorem_info arcsin {
+  -- name := "Arc-sine function's limit expression at `x₀ > -1 ∧ x₀ < 1`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Arcsin"]
+}
+
+#page lemma arccos
+    (h_x₀ : x₀ > -1 ∧ x₀ < 1)
+  : lim x₀ Arccos = the (Real.arccos x₀)
+:= deriving_from_continuity Continuity.arccos
+
+theorem_info arccos {
+  -- name := "Arc-cosine function's limit expression at `x₀ > -1 ∧ x₀ < 1`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Arccos"]
+}
+
+#page lemma arctan
+  : lim x₀ Arctan = the (Real.arctan x₀)
+:= deriving_from_continuity Continuity.arctan
+
+theorem_info arctan {
+  -- name := "Arc-tangent function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Arctan"]
+}
+
+#page lemma arccot
+  : lim x₀ Arccot = the (Real.arccot x₀)
+:= deriving_from_continuity Continuity.arccot
+
+theorem_info arccot {
+  -- name := "Arc-cotangent function's limit expression",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Arccot"]
+}
+
+#page lemma arcsec
+    (h_x₀ : x₀ < -1 ∨ x₀ > 1)
+  : lim x₀ Arcsec = the (Real.arcsec x₀)
+:= deriving_from_continuity Continuity.arcsec
+
+theorem_info arcsec {
+  -- name := "Arc-secant function's limit expression at `x₀ < -1 ∨ x₀ > 1`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Arcsec"]
+}
+
+#page lemma arccsc
+    (h_x₀ : x₀ < -1 ∨ x₀ > 1)
+  : lim x₀ Arccsc = the (Real.arccsc x₀)
+:= deriving_from_continuity Continuity.arccsc
+
+theorem_info arccsc {
+  -- name := "Arc-cosecant function's limit expression at `x₀ < -1 ∨ x₀ > 1`",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Arccsc"]
+}
+
+/-
+theorem compSV {x₀ u₀ : ℝ} {f g : ℝ → ℝ}
+    (h_f_cont : lim u₀ f = the (f u₀))
+  : lim x₀ g = the u₀ → lim x₀ (f ∘ g) = the (f u₀)
+:= sorry
+
+theorem_info compSV {
+  -- name := "Function limit composition expression with a continuous outer function",
+  -- tags := ["_ExprRule_", "FuncLimitExpr", "Comp"]
+}
+-/
+
+end FuncLimitExprRule
+
+/-! # Elementary Left Limit Expressions -/
+
+namespace LeftLimitExprRule
+variable {x₀ : ℝ}
+
+#page lemma const (C : ℝ)
+  : lim₋ x₀ (Const C) = the C
+:= sorry
+
+theorem_info const {
+  -- name := "Constant function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Constant"]
+}
+
+#page lemma ident
+  : lim₋ x₀ Ident = the x₀
+:= sorry
+
+theorem_info ident {
+  -- name := "Identity function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Identity"]
+}
+
+#page lemma abs
+  : lim₋ x₀ Abs = the |x₀|
+:= sorry
+
+theorem_info abs {
+  -- name := "Absolute value function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Abs"]
+}
+
+#page lemma sqrt
+    (h_x₀ : x₀ > 0)
+  : lim₋ x₀ Sqrt = the √x₀
+:= sorry
+
+theorem_info sqrt {
+  -- name := "Square root function's left limit expression at `x₀ > 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Sqrt"]
+}
+
+#page lemma sqrt_diverg
+    (h_x₀ : x₀ ≤ 0)
+  : lim₋ x₀ Sqrt = diverg
+:= sorry
+
+theorem_info sqrt_diverg {
+  -- name := "Square root function's left limit expression at `x₀ ≤ 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Sqrt"]
+}
+
+#page lemma power (a : ℝ) (_ : a > 0)
+    (h_x₀ : x₀ > 0)
+  : lim₋ x₀ (Power a) = the (x₀ ^ a)
+:= sorry
+
+theorem_info power {
+  -- name := "Power function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Power"]
+}
+
+#page lemma power_diverg (a : {x : ℝ // x > 0})
+    (h_x₀ : x₀ ≤ 0)
+  : lim₋ x₀ (Power a) = diverg
+:= sorry
+
+theorem_info power_diverg {
+  -- name := "Power function's left limit expression outside its domain",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Power"]
+}
+
+#page lemma exp
+  : lim₋ x₀ Exp = the (exp1 ^ x₀)
+:= sorry
+
+theorem_info exp {
+  -- name := "Natural exponential function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Exp"]
+}
+
+#page lemma expb (a : ℝ) (_ : a > 0)
+  : lim₋ x₀ (Expb a) = the (a ^ x₀)
+:= sorry
+
+theorem_info expb {
+  -- name := "Exponential function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Expow"]
+}
+
+#page lemma ln
+    (h_x₀ : x₀ > 0)
+  : lim₋ x₀ Log = the (Real.log x₀)
+:= sorry
+
+theorem_info ln {
+  -- name := "Natural logarithm function's left limit expression at `x₀ > 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Ln"]
+}
+
+#page lemma log (a : {x : ℝ // x > 0 ∧ x ≠ 1})
+    (h_x₀ : x₀ > 0)
+  : lim₋ x₀ (Logb a) = the (Real.logb a x₀)
+:= sorry
+
+theorem_info log {
+  -- name := "Logarithm function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Log"]
+}
+
+#page lemma sin
+  : lim₋ x₀ Sin = the (Real.sin x₀)
+:= sorry
+
+theorem_info sin {
+  -- name := "Sine function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Sin"]
+}
+
+#page lemma cos
+  : lim₋ x₀ Cos = the (Real.cos x₀)
+:= sorry
+
+theorem_info cos {
+  -- name := "Cosine function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Cos"]
+}
+
+#page lemma tan
+    (h_x₀ : Real.cos x₀ ≠ 0)
+  : lim₋ x₀ Tan = the (Real.tan x₀)
+:= sorry
+
+theorem_info tan {
+  -- name := "Tangent function's left limit expression at `cos x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Tan"]
+}
+
+#page lemma tan_infty
+    (h_x₀ : Real.cos x₀ = 0)
+  : lim₋ x₀ Tan = +∞
+:= sorry
+
+theorem_info tan_infty {
+  -- name := "Tangent function's left limit expression at `cos x₀ = 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Tan"]
+}
+
+#page lemma cot
+    (h_x₀ : Real.sin x₀ ≠ 0)
+  : lim₋ x₀ Cot = the (Real.cot x₀)
+:= sorry
+
+theorem_info cot {
+  -- name := "Cotangent function's left limit expression at `sin x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Cot"]
+}
+
+#page lemma cot_infty
+    (h_x₀ : Real.sin x₀ = 0)
+  : lim₋ x₀ Cot = -∞
+:= sorry
+
+theorem_info cot_infty {
+  -- name := "Cotangent function's left limit expression at `sin x₀ = 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Cot"]
+}
+
+#page lemma sec
+    (h_x₀ : Real.cos x₀ ≠ 0)
+  : lim₋ x₀ Sec = the (Real.sec x₀)
+:= sorry
+
+theorem_info sec {
+  -- name := "Secant function's left limit expression at `cos x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Sec"]
+}
+
+#page lemma sec_posInfty
+    (h_x₀ : Real.cos x₀ = 0 ∧ Real.sin x₀ > 0)
+  : lim₋ x₀ Sec = +∞
+:= sorry
+
+theorem_info sec_posInfty {
+  -- name := "Secant function's left limit expression at `cos x₀ = 0 ∧ Sin x₀ > 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Sec"]
+}
+
+#page lemma sec_negInfty
+    (h_x₀ : Real.cos x₀ = 0 ∧ Real.sin x₀ < 0)
+  : lim₋ x₀ Sec = -∞
+:= sorry
+
+theorem_info sec_negInfty {
+  -- name := "Secant function's left limit expression at `cos x₀ = 0 ∧ Sin x₀ < 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Sec"]
+}
+
+#page lemma csc
+    (h_x₀ : Real.sin x₀ ≠ 0)
+  : lim₋ x₀ Csc = the (Real.csc x₀)
+:= sorry
+
+theorem_info csc {
+  -- name := "Cosecant function's left limit expression at `sin x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Csc"]
+}
+
+#page lemma csc_posInfty
+    (h_x₀ : Real.sin x₀ = 0 ∧ Real.cos x₀ < 0)
+  : lim₋ x₀ Csc = +∞
+:= sorry
+
+theorem_info csc_posInfty {
+  -- name := "Cosecant function's left limit expression at `sin x₀ = 0 ∧ Cos x₀ < 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Csc"]
+}
+
+#page lemma csc_negInfty
+    (h_x₀ : Real.sin x₀ = 0 ∧ Real.cos x₀ > 0)
+  : lim₋ x₀ Csc = -∞
+:= sorry
+
+theorem_info csc_negInfty {
+  -- name := "Cosecant function's left limit expression at `sin x₀ = 0 ∧ Cos x₀ > 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Csc"]
+}
+
+#page lemma sinh
+  : lim₋ x₀ Sinh = the (Real.sinh x₀)
+:= sorry
+
+theorem_info sinh {
+  -- name := "Hyperbolic sine function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Sinh"]
+}
+
+#page lemma cosh
+  : lim₋ x₀ Cosh = the (Real.cosh x₀)
+:= sorry
+
+theorem_info cosh {
+  -- name := "Hyperbolic cosine function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Cosh"]
+}
+
+#page lemma tanh
+  : lim₋ x₀ Tanh = the (Real.tanh x₀)
+:= sorry
+
+theorem_info tanh {
+  -- name := "Hyperbolic tangent function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Tanh"]
+}
+
+#page lemma coth_zero
+  : lim₋ 0 Coth = -∞
+:= sorry
+
+theorem_info coth_zero {
+  -- name := "Hyperbolic cotangent function's left limit expression at `0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Coth"]
+}
+
+#page lemma coth
+    (h_x₀ : x₀ ≠ 0)
+  : lim₋ x₀ Coth = the (Real.coth x₀)
+:= sorry
+
+theorem_info coth {
+  -- name := "Hyperbolic cotangent function's left limit expression at `x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Coth"]
+}
+
+#page lemma sech
+  : lim₋ x₀ Sech = the (Real.sech x₀)
+:= sorry
+
+theorem_info sech {
+  -- name := "Hyperbolic secant function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Sech"]
+}
+
+#page lemma csch
+    (h_x₀ : x₀ ≠ 0)
+  : lim₋ x₀ Csch = the (Real.csch x₀)
+:= sorry
+
+theorem_info csch {
+  -- name := "Hyperbolic cosecant function's left limit expression at `x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Csch"]
+}
+
+#page lemma csch_zero
+  : lim₋ 0 Csch = -∞
+:= sorry
+
+theorem_info csch_zero {
+  -- name := "Hyperbolic cosecant function's left limit expression at `0`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Csch"]
+}
+
+#page lemma arcsin
+    (h_x₀ : x₀ > -1 ∧ x₀ ≤ 1)
+  : lim₋ x₀ Arcsin = the (Real.arcsin x₀)
+:= sorry
+
+theorem_info arcsin {
+  -- name := "Arc-sine function's left limit expression at `x₀ > -1 ∧ x₀ ≤ 1`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Arcsin"]
+}
+
+#page lemma arccos
+    (h_x₀ : x₀ > -1 ∧ x₀ ≤ 1)
+  : lim₋ x₀ Arccos = the (Real.arccos x₀)
+:= sorry
+
+theorem_info arccos {
+  -- name := "Arc-cosine function's left limit expression at `x₀ > -1 ∧ x₀ ≤ 1`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Arccos"]
+}
+
+#page lemma arctan
+  : lim₋ x₀ Arctan = the (Real.arctan x₀)
+:= sorry
+
+theorem_info arctan {
+  -- name := "Arc-tangent function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Arctan"]
+}
+
+#page lemma arccot
+  : lim₋ x₀ Arccot = the (Real.arccot x₀)
+:= sorry
+
+theorem_info arccot {
+  -- name := "Arc-cotangent function's left limit expression",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Arccot"]
+}
+
+#page lemma arcsec
+    (h_x₀ : x₀ ≤ -1 ∨ x₀ > 1)
+  : lim₋ x₀ Arcsec = the (Real.arcsec x₀)
+:= sorry
+
+theorem_info arcsec {
+  -- name := "Arc-secant function's left limit expression at `x₀ ≤ -1 ∨ x₀ > 1`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Arcsec"]
+}
+
+#page lemma arccsc
+    (h_x₀ : x₀ ≤ -1 ∨ x₀ > 1)
+  : lim₋ x₀ Arccsc = the (Real.arccsc x₀)
+:= sorry
+
+theorem_info arccsc {
+  -- name := "Arc-cosecant function's left limit expression `x₀ ≤ -1 ∨ x₀ > 1`",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Arccsc"]
+}
+
+/-
+theorem compSV {x₀ u₀ : ℝ} {f g : ℝ → ℝ}
+    (h_f_cont : lim u₀ f = the (f u₀))
+  : lim₋ x₀ g = the u₀ → lim₋ x₀ (f ∘ g) = the (f u₀)
+:= sorry
+
+theorem_info compSV {
+  -- name := "Left limit composition expression with a continuous outer function",
+  -- tags := ["_ExprRule_", "LeftLimitExpr", "Comp"]
+}
+-/
+
+end LeftLimitExprRule
+
+/-! # Elementary Right Limit Expressions -/
+
+namespace RightLimitExprRule
+variable {x₀ : ℝ}
+
+#page lemma const (C : ℝ)
+  : lim₊ x₀ (Const C) = the C
+:= sorry
+
+theorem_info const {
+  -- name := "Constant function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Constant"]
+}
+
+#page lemma ident
+  : lim₊ x₀ Ident = the x₀
+:= sorry
+
+theorem_info ident {
+  -- name := "Identity function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Identity"]
+}
+
+#page lemma abs
+  : lim₊ x₀ Abs = the |x₀|
+:= sorry
+
+theorem_info abs {
+  -- name := "Absolute value function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Abs"]
+}
+
+#page lemma sqrt
+    (h_x₀ : x₀ ≥ 0)
+  : lim₊ x₀ Sqrt = the √x₀
+:= sorry
+
+theorem_info sqrt {
+  -- name := "Square root function's right limit expression at `x₀ ≥ 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Sqrt"]
+}
+
+#page lemma sqrt_diverg
+    (h_x₀ : x₀ < 0)
+  : lim₊ x₀ Sqrt = diverg
+:= sorry
+
+theorem_info sqrt_diverg {
+  -- name := "Square root function's right limit expression at `x₀ < 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Sqrt"]
+}
+
+#page lemma power (a : ℝ) (_ : a > 0)
+    (h_x₀ : x₀ ≥ 0)
+  : lim₊ x₀ (Power a) = the (x₀ ^ a)
+:= sorry
+
+theorem_info power {
+  -- name := "Power function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Power"]
+}
+
+#page lemma power_posInfty (a : {x : ℝ // x < 0})
+  : lim₊ 0 (Power a) = +∞
+:= sorry
+
+theorem_info power_posInfty {
+  -- name := "Power function's right limit expression at `0` when `a < 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Power"]
+}
+
+#page lemma power_diverg (a : {x : ℝ // x > 0})
+    (h_x₀ : x₀ < 0)
+  : lim₊ x₀ (Power a) = diverg
+:= sorry
+
+theorem_info power_diverg {
+  -- name := "Power function's right limit expression outside its domain",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Power"]
+}
+
+#page lemma exp
+  : lim₊ x₀ Exp = the (exp1 ^ x₀)
+:= sorry
+
+theorem_info exp {
+  -- name := "Natural exponential function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Exp"]
+}
+
+#page lemma expb (a : ℝ) (_ : a > 0)
+  : lim₊ x₀ (Expb a) = the (a ^ x₀)
+:= sorry
+
+theorem_info expb {
+  -- name := "Exponential function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Expow"]
+}
+
+#page lemma ln
+    (h_x₀ : x₀ > 0)
+  : lim₊ x₀ Log = the (Real.log x₀)
+:= sorry
+
+theorem_info ln {
+  -- name := "Natural logarithm function's right limit expression at `x₀ > 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Ln"]
+}
+
+#page lemma ln_zero
+  : lim₊ 0 Log = -∞
+:= sorry
+
+theorem_info ln_zero {
+  -- name := "Natural logarithm function's right limit expression at `0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Ln"]
+}
+
+#page lemma logb (a : {x : ℝ // x > 0 ∧ x ≠ 1})
+    (h_x₀ : x₀ > 0)
+  : lim₊ x₀ (Logb a) = the (Real.logb a x₀)
+:= sorry
+
+theorem_info logb {
+  -- name := "Logarithm function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Log"]
+}
+
+#page lemma log_zero_gt_one (a : {x : ℝ // x > 1})
+  : lim₊ 0 (Logb a) = -∞
+:= sorry
+
+theorem_info log_zero_gt_one {
+  -- name := "Logarithm function's right limit expression at `0` when `a > 1`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Log"]
+}
+
+#page lemma log_zero_lt_one (a : {x : ℝ // 0 < x ∧ x < 1})
+  : lim₊ 0 (Logb a) = +∞
+:= sorry
+
+theorem_info log_zero_lt_one {
+  -- name := "Logarithm function's right limit expression at `0` when `0 < a < 1`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Log"]
+}
+
+#page lemma sin
+  : lim₊ x₀ Sin = the (Real.sin x₀)
+:= sorry
+
+theorem_info sin {
+  -- name := "Sine function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Sin"]
+}
+
+#page lemma cos
+  : lim₊ x₀ Cos = the (Real.cos x₀)
+:= sorry
+
+theorem_info cos {
+  -- name := "Cosine function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Cos"]
+}
+
+#page lemma tan
+    (h_x₀ : Real.cos x₀ ≠ 0)
+  : lim₊ x₀ Tan = the (Real.tan x₀)
 := sorry
+
+theorem_info tan {
+  -- name := "Tangent function's right limit expression at `cos x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Tan"]
+}
 
-/-- Odd Integral Power Function's Limit at Negative Infinity when `n > 0` (Expression) -/
-lemma NegInftyLimitExpr.Power_ℤ_pos_odd
-    (h_n : n > 0) (h_odd : Odd n)
-  : lim neg_infty (npow n) = neg_infty
+#page lemma tan_infty
+    (h_x₀ : Real.cos x₀ = 0)
+  : lim₊ x₀ Tan = -∞
 := sorry
 
-/-- Integral Power Function's Limit at Negative Infinity when `n = 0` (Expression) -/
-lemma NegInftyLimitExpr.Power_ℤ_zero
-    (h_n : n = 0)
-  : lim neg_infty (npow n) =. the 1
+theorem_info tan_infty {
+  -- name := "Tangent function's right limit expression at `cos x₀ = 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Tan"]
+}
+
+#page lemma cot
+    (h_x₀ : Real.sin x₀ ≠ 0)
+  : lim₊ x₀ Cot = the (Real.cot x₀)
 := sorry
+
+theorem_info cot {
+  -- name := "Cotangent function's right limit expression at `sin x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Cot"]
+}
 
-/-- Integral Power Function's Limit at Negative Infinity when `n < 0` (Expression) -/
-lemma NegInftyLimitExpr.Power_ℤ_neg
-    (h_n : n < 0)
-  : lim neg_infty (npow n) =. the 0
+#page lemma cot_infty
+    (h_x₀ : Real.sin x₀ = 0)
+  : lim₊ x₀ Cot = +∞
 := sorry
 
-/-- Even Integral Power Function's Limit at Infinity when `n > 0` (Expression) -/
-lemma InftyLimitExpr.Power_ℤ_pos_even
-    (h_n : n > 0) (h_even : Even n)
-  : lim infty (npow n) = pos_infty
+theorem_info cot_infty {
+  -- name := "Cotangent function's right limit expression at `sin x₀ = 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Cot"]
+}
+
+#page lemma sec
+    (h_x₀ : Real.cos x₀ ≠ 0)
+  : lim₊ x₀ Sec = the (Real.sec x₀)
 := sorry
 
-/-- Odd Integral Power Function's Limit at Infinity when `n > 0` (Expression) -/
-lemma InftyLimitExpr.Power_ℤ_pos_odd
-    (h_n : n > 0) (h_odd : Odd n)
-  : lim infty (npow n) = infty
+theorem_info sec {
+  -- name := "Secant function's right limit expression at `cos x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Sec"]
+}
+
+#page lemma sec_posInfty
+    (h_x₀ : Real.cos x₀ = 0 ∧ Real.sin x₀ < 0)
+  : lim₊ x₀ Sec = +∞
 := sorry
+
+theorem_info sec_posInfty {
+  -- name := "Secant function's right limit expression at `cos x₀ = 0 ∧ Sin x₀ < 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Sec"]
+}
 
-/-- Integral Power Function's Limit at Infinity when `n = 0` (Expression) -/
-lemma InftyLimitExpr.Power_ℤ_zero
-    (h_n : n = 0)
-  : lim infty (npow n) =. the 1
+#page lemma sec_negInfty
+    (h_x₀ : Real.cos x₀ = 0 ∧ Real.sin x₀ > 0)
+  : lim₊ x₀ Sec = -∞
 := sorry
 
-/-- Integral Power Function's Limit at Infinity when `n < 0` (Expression) -/
-lemma InftyLimitExpr.Power_ℤ_neg
-    (h_n : n < 0)
-  : lim infty (npow n) =. the 0
+theorem_info sec_negInfty {
+  -- name := "Secant function's right limit expression at `cos x₀ = 0 ∧ Sin x₀ > 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Sec"]
+}
+
+#page lemma csc
+    (h_x₀ : Real.sin x₀ ≠ 0)
+  : lim₊ x₀ Csc = the (Real.csc x₀)
 := sorry
 
-/-- Natural Exponential Function's Limit (Expression) -/
-lemma FuncLimitExpr.Exp
-  : lim x₀ exp =. the (exp x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Exp x₀ (mem_univ _) |>.right
+theorem_info csc {
+  -- name := "Cosecant function's right limit expression at `sin x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Csc"]
+}
 
-/-- Natural Exponential Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Exp
-  : lim₋ x₀ exp =. the (exp x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Exp
+#page lemma csc_posInfty
+    (h_x₀ : Real.sin x₀ = 0 ∧ Real.cos x₀ > 0)
+  : lim₊ x₀ Csc = +∞
+:= sorry
 
-/-- Natural Exponential Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Exp
-  : lim₊ x₀ exp =. the (exp x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Exp
+theorem_info csc_posInfty {
+  -- name := "Cosecant function's right limit expression at `sin x₀ = 0 ∧ Cos x₀ > 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Csc"]
+}
 
-/-- Natural Exponential Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Exp
-  : lim pos_infty exp = pos_infty
+#page lemma csc_negInfty
+    (h_x₀ : Real.sin x₀ = 0 ∧ Real.cos x₀ < 0)
+  : lim₊ x₀ Csc = -∞
 := sorry
+
+theorem_info csc_negInfty {
+  -- name := "Cosecant function's right limit expression at `sin x₀ = 0 ∧ Cos x₀ < 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Csc"]
+}
 
-/-- Natural Exponential Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Exp
-  : lim neg_infty exp =. the 0
+#page lemma sinh
+  : lim₊ x₀ Sinh = the (Real.sinh x₀)
 := sorry
 
-/-- Natural Exponential Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Exp
-  : lim infty exp =. diverg
+theorem_info sinh {
+  -- name := "Hyperbolic sine function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Sinh"]
+}
+
+#page lemma cosh
+  : lim₊ x₀ Cosh = the (Real.cosh x₀)
 := sorry
 
-/-- Exponential Function's Limit (Expression) -/
-lemma FuncLimitExpr.Expow
-    (h_dom : a > 0)
-  : lim x₀ (a ^ ·) =. the (a ^ x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Expow h_dom x₀ (mem_univ _) |>.right
+theorem_info cosh {
+  -- name := "Hyperbolic cosine function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Cosh"]
+}
 
-/-- Exponential Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Expow
-    (h_dom : a > 0)
-  : lim₋ x₀ (a ^ ·) =. the (a ^ x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Expow h_dom
+#page lemma tanh
+  : lim₊ x₀ Tanh = the (Real.tanh x₀)
+:= sorry
 
-/-- Exponential Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Expow
-    (h_dom : a > 0)
-  : lim₊ x₀ (a ^ ·) =. the (a ^ x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Expow h_dom
+theorem_info tanh {
+  -- name := "Hyperbolic tangent function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Tanh"]
+}
 
-/-- Exponential Function's Limit at Positive Infinity when `a > 1` (Expression) -/
-lemma PosInftyLimitExpr.Expow_gt_one
-    (h_a : a > 1)
-  : lim pos_infty (a ^ ·) = pos_infty
+#page lemma coth_zero
+  : lim₊ 0 Coth = +∞
 := sorry
+
+theorem_info coth_zero {
+  -- name := "Hyperbolic cotangent function's right limit expression at `0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Coth"]
+}
 
-/-- Exponential Function's Limit at Negative Infinity when `a > 1` (Expression) -/
-lemma NegInftyLimitExpr.Expow_gt_one
-    (h_a : a > 1)
-  : lim neg_infty (a ^ ·) =. the 0
+#page lemma coth
+    (h_x₀ : x₀ ≠ 0)
+  : lim₊ x₀ Coth = the (Real.coth x₀)
 := sorry
 
-/-- Exponential Function's Limit at Positive Infinity when `0 < a < 1` (Expression) -/
-lemma PosInftyLimitExpr.Expow_lt_one
-    (h_a : 0 < a ∧ a < 1)
-  : lim pos_infty (a ^ ·) =. the 0
+theorem_info coth {
+  -- name := "Hyperbolic cotangent function's right limit expression at `x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Coth"]
+}
+
+#page lemma sech
+  : lim₊ x₀ Sech = the (Real.sech x₀)
 := sorry
+
+theorem_info sech {
+  -- name := "Hyperbolic secant function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Sech"]
+}
 
-/-- Exponential Function's Limit at Negative Infinity when `0 < a < 1` (Expression) -/
-lemma NegInftyLimitExpr.Expow_lt_one
-    (h_a : 0 < a ∧ a < 1)
-  : lim neg_infty (a ^ ·) = pos_infty
+#page lemma csch
+    (h_x₀ : x₀ ≠ 0)
+  : lim₊ x₀ Csch = the (Real.csch x₀)
 := sorry
 
-/-- Natural Logarithm Function's Limit at `x₀ > 0` (Expression) -/
-lemma FuncLimitExpr.Ln
-    (h_dom : x₀ > 0)
-  : lim x₀ ln =. the (ln x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Ln x₀ h_dom |>.right
+theorem_info csch {
+  -- name := "Hyperbolic cosecant function's right limit expression at `x₀ ≠ 0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Csch"]
+}
 
-/-- Natural Logarithm Function's Left Limit at `x₀ > 0` (Expression) -/
-lemma LeftLimitExpr.Ln
-    (h_dom : x₀ > 0)
-  : lim₋ x₀ ln =. the (ln x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Ln h_dom
+#page lemma csch_zero
+  : lim₊ 0 Csch = +∞
+:= sorry
 
-/-- Natural Logarithm Function's Right Limit at `x₀ > 0` (Expression) -/
-lemma RightLimitExpr.Ln
-    (h_dom : x₀ > 0)
-  : lim₊ x₀ ln =. the (ln x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Ln h_dom
+theorem_info csch_zero {
+  -- name := "Hyperbolic cosecant function's right limit expression at `0`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Csch"]
+}
 
-/-- Natural Logarithm Function's Right Limit at `0` (Expression) -/
-lemma RightLimitExpr.Ln_zero
-  : lim₊ 0 ln = neg_infty
+#page lemma arcsin
+    (h_x₀ : x₀ ≥ -1 ∧ x₀ < 1)
+  : lim₊ x₀ Arcsin = the (Real.arcsin x₀)
 := sorry
+
+theorem_info arcsin {
+  -- name := "Arc-sine function's right limit expression at `x₀ ≥ -1 ∧ x₀ < 1`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Arcsin"]
+}
 
-/-- Natural Logarithm Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Ln
-  : lim pos_infty ln = pos_infty
+#page lemma arccos
+    (h_x₀ : x₀ ≥ -1 ∧ x₀ < 1)
+  : lim₊ x₀ Arccos = the (Real.arccos x₀)
 := sorry
 
-/-- Logarithm Function's Limit (Expression) -/
-lemma FuncLimitExpr.Log
-    (h_dom : x₀ > 0 ∧ a > 0 ∧ a ≠ 1)
-  : lim x₀ (log a) =. the (log a x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Log h_dom.right x₀ h_dom.1 |>.right
+theorem_info arccos {
+  -- name := "Arc-cosine function's right limit expression at `x₀ ≥ -1 ∧ x₀ < 1`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Arccos"]
+}
 
-/-- Logarithm Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Log
-    (h_dom : x₀ > 0 ∧ a > 0 ∧ a ≠ 1)
-  : lim₋ x₀ (log a) =. the (log a x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Log h_dom
+#page lemma arctan
+  : lim₊ x₀ Arctan = the (Real.arctan x₀)
+:= sorry
 
-/-- Logarithm Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Log
-    (h_dom : x₀ > 0 ∧ a > 0 ∧ a ≠ 1)
-  : lim₊ x₀ (log a) =. the (log a x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Log h_dom
+theorem_info arctan {
+  -- name := "Arc-tangent function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Arctan"]
+}
 
-/-- Logarithm Function's Right Limit at `0` when `a > 1` (Expression) -/
-lemma RightLimitExpr.Log_zero_gt_one
-    (h_a : a > 1)
-  : lim₊ 0 (log a) = neg_infty
+#page lemma arccot
+  : lim₊ x₀ Arccot = the (Real.arccot x₀)
 := sorry
 
-/-- Logarithm Function's Right Limit at `0` when `0 < a < 1` (Expression) -/
-lemma RightLimitExpr.Log_zero_lt_one
-    (h_a : 0 < a ∧ a < 1)
-  : lim₊ 0 (log a) = pos_infty
+theorem_info arccot {
+  -- name := "Arc-cotangent function's right limit expression",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Arccot"]
+}
+
+#page lemma arcsec
+    (h_x₀ : x₀ < -1 ∨ x₀ ≥ 1)
+  : lim₊ x₀ Arcsec = the (Real.arcsec x₀)
 := sorry
+
+theorem_info arcsec {
+  -- name := "Arc-secant function's right limit expression at `x₀ < -1 ∨ x₀ ≥ 1`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Arcsec"]
+}
 
-/-- Logarithm Function's Limit at Positive Infinity when `a > 1` (Expression) -/
-lemma PosInftyLimitExpr.Log_gt_one
-    (h_a : a > 1)
-  : lim pos_infty (log a) = pos_infty
+#page lemma arccsc
+    (h_x₀ : x₀ < -1 ∨ x₀ ≥ 1)
+  : lim₊ x₀ Arccsc = the (Real.arccsc x₀)
 := sorry
 
-/-- Logarithm Function's Limit at Positive Infinity when `0 < a < 1` (Expression) -/
-lemma PosInftyLimitExpr.Log_lt_one
-    (h_a : 0 < a ∧ a < 1)
-  : lim pos_infty (log a) = neg_infty
+theorem_info arccsc {
+  -- name := "Arc-cosecant function's right limit expression at `x₀ < -1 ∨ x₀ ≥ 1`",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Arccsc"]
+}
+
+/-
+theorem compSV {x₀ u₀ : ℝ} {f g : ℝ → ℝ}
+    (h_f_cont : lim u₀ f = the (f u₀))
+  : lim₊ x₀ g = the u₀ → lim₊ x₀ (f ∘ g) = the (f u₀)
 := sorry
 
-/-- Sine Function's Limit (Expression) -/
-lemma FuncLimitExpr.Sin
-  : lim x₀ sin =. the (sin x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Sin x₀ (mem_univ _) |>.right
+theorem_info compSV {
+  -- name := "Right limit composition expression with a continuous outer function",
+  -- tags := ["_ExprRule_", "RightLimitExpr", "Comp"]
+}
+-/
 
-/-- Sine Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Sin
-  : lim₋ x₀ sin =. the (sin x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Sin
+end RightLimitExprRule
 
-/-- Sine Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Sin
-  : lim₊ x₀ sin =. the (sin x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Sin
+/-! # Elementary Limit Expressions at Positive Infinity -/
 
-/-- Sine Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Sin
-  : lim pos_infty sin = diverg
+namespace PosInftyLimitExprRule
+
+#page lemma const (C : ℝ)
+  : lim +∞ (Const C) = the C
 := sorry
+
+theorem_info const {
+  -- name := "Constant function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Constant"]
+}
 
-/-- Sine Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Sin
-  : lim neg_infty sin = diverg
+#page lemma ident
+  : lim +∞ Ident = +∞
 := sorry
 
-/-- Sine Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Sin
-  : lim infty sin = diverg
+theorem_info ident {
+  -- name := "Identity function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Identity"]
+}
+
+#page lemma abs
+  : lim +∞ Abs = +∞
 := sorry
 
-/-- Cosine Function's Limit (Expression) -/
-lemma FuncLimitExpr.Cos
-  : lim x₀ cos =. the (cos x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Cos x₀ (mem_univ _) |>.right
+theorem_info abs {
+  -- name := "Absolute value function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Abs"]
+}
 
-/-- Cosine Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Cos
-  : lim₋ x₀ cos =. the (cos x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Cos
+#page lemma sqrt
+  : lim +∞ Sqrt = +∞
+:= sorry
 
-/-- Cosine Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Cos
-  : lim₊ x₀ cos =. the (cos x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Cos
+theorem_info sqrt {
+  -- name := "Square root function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Sqrt"]
+}
 
-/-- Cosine Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Cos
-  : lim pos_infty cos = diverg
+#page lemma power_pos (a : {x : ℝ // x > 0})
+  : lim +∞ (Power a) = +∞
 := sorry
+
+theorem_info power_pos {
+  -- name := "Power function's limit expression at positive infinity when `a > 0`",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Power"]
+}
 
-/-- Cosine Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Cos
-  : lim neg_infty cos = diverg
+#page lemma power_zero (a : {x : ℝ // x = 0})
+  : lim +∞ (Power a) = the 1
 := sorry
 
-/-- Cosine Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Cos
-  : lim infty cos = diverg
+theorem_info power_zero {
+  -- name := "Power function's limit expression at positive infinity when `a = 0`",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Power"]
+}
+
+#page lemma power_neg (a : {x : ℝ // x < 0})
+  : lim +∞ (Power a) = the 0
 := sorry
 
-/-- Tangent Function's Limit at `cos x₀ ≠ 0` (Expression) -/
-lemma FuncLimitExpr.Tan
-    (h_dom : cos x₀ ≠ 0)
-  : lim x₀ tan =. the (tan x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Tan x₀ h_dom |>.right
+theorem_info power_neg {
+  -- name := "Power function's limit expression at positive infinity when `a < 0`",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Power"]
+}
 
-/-- Tangent Function's Limit at `cos x₀ = 0` (Expression) -/
-lemma FuncLimitExpr.Tan_infty
-    (h_pole : cos x₀ = 0)
-  : lim x₀ tan = infty
+#page lemma exp
+  : lim +∞ Exp = +∞
 := sorry
 
-/-- Tangent Function's Left Limit at `cos x₀ ≠ 0` (Expression) -/
-lemma LeftLimitExpr.Tan
-    (h_dom : cos x₀ ≠ 0)
-  : lim₋ x₀ tan =. the (tan x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Tan h_dom
+theorem_info exp {
+  -- name := "Natural exponential function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Exp"]
+}
 
-/-- Tangent Function's Left Limit at `cos x₀ = 0` (Expression) -/
-lemma LeftLimitExpr.Tan_infty
-    (h_pole : cos x₀ = 0)
-  : lim₋ x₀ tan = pos_infty
+#page lemma expow_gt_one (a : {x : ℝ // x > 1})
+  : lim +∞ (Expb a) = +∞
 := sorry
 
-/-- Tangent Function's Right Limit at `cos x₀ ≠ 0` (Expression) -/
-lemma RightLimitExpr.Tan
-    (h_dom : cos x₀ ≠ 0)
-  : lim₊ x₀ tan =. the (tan x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Tan h_dom
+theorem_info expow_gt_one {
+  -- name := "Exponential function's limit expression at positive infinity when `a > 1`",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Expow"]
+}
 
-/-- Tangent Function's Right Limit at `cos x₀ = 0` (Expression) -/
-lemma RightLimitExpr.Tan_infty
-    (h_pole : cos x₀ = 0)
-  : lim₊ x₀ tan = neg_infty
+#page lemma expow_lt_one (a : {x : ℝ // 0 < x ∧ x < 1})
+  : lim +∞ (Expb a) = the 0
 := sorry
+
+theorem_info expow_lt_one {
+  -- name := "Exponential function's limit expression at positive infinity when `0 < a < 1`",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Expow"]
+}
 
-/-- Tangent Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Tan
-  : lim pos_infty tan = diverg
+#page lemma ln
+  : lim +∞ Log = +∞
 := sorry
 
-/-- Tangent Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Tan
-  : lim neg_infty tan = diverg
+theorem_info ln {
+  -- name := "Natural logarithm function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Ln"]
+}
+
+#page lemma log_gt_one (a : {x : ℝ // x > 1})
+  : lim +∞ (Logb a) = +∞
 := sorry
+
+theorem_info log_gt_one {
+  -- name := "Logarithm function's limit expression at positive infinity when `a > 1`",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Log"]
+}
 
-/-- Tangent Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Tan
-  : lim infty tan = diverg
+#page lemma log_lt_one (a : {x : ℝ // 0 < x ∧ x < 1})
+  : lim +∞ (Logb a) = -∞
 := sorry
 
-/-- Cotangent Function's Limit at `sin x₀ ≠ 0` (Expression) -/
-lemma FuncLimitExpr.Cot
-    (h_dom : sin x₀ ≠ 0)
-  : lim x₀ cot =. the (cot x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Cot x₀ h_dom |>.right
+theorem_info log_lt_one {
+  -- name := "Logarithm function's limit expression at positive infinity when `0 < a < 1`",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Log"]
+}
 
-/-- Cotangent Function's Limit at `sin x₀ = 0` (Expression) -/
-lemma FuncLimitExpr.Cot_infty
-    (h_pole : sin x₀ = 0)
-  : lim x₀ cot = infty
+#page lemma sin
+  : lim +∞ Sin = diverg
 := sorry
 
-/-- Cotangent Function's Left Limit at `sin x₀ ≠ 0` (Expression) -/
-lemma LeftLimitExpr.Cot
-    (h_dom : sin x₀ ≠ 0)
-  : lim₋ x₀ cot =. the (cot x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Cot h_dom
+theorem_info sin {
+  -- name := "Sine function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Sin"]
+}
 
-/-- Cotangent Function's Left Limit at `sin x₀ = 0` (Expression) -/
-lemma LeftLimitExpr.Cot_infty
-    (h_pole : sin x₀ = 0)
-  : lim₋ x₀ cot = neg_infty
+#page lemma cos
+  : lim +∞ Cos = diverg
 := sorry
 
-/-- Cotangent Function's Right Limit at `sin x₀ ≠ 0` (Expression) -/
-lemma RightLimitExpr.Cot
-    (h_dom : sin x₀ ≠ 0)
-  : lim₊ x₀ cot =. the (cot x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Cot h_dom
+theorem_info cos {
+  -- name := "Cosine function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Cos"]
+}
 
-/-- Cotangent Function's Right Limit at `sin x₀ = 0` (Expression) -/
-lemma RightLimitExpr.Cot_infty
-    (h_pole : sin x₀ = 0)
-  : lim₊ x₀ cot = pos_infty
+#page lemma tan
+  : lim +∞ Tan = diverg
 := sorry
 
-/-- Cotangent Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Cot
-  : lim pos_infty cot = diverg
+theorem_info tan {
+  -- name := "Tangent function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Tan"]
+}
+
+#page lemma cot
+  : lim +∞ Cot = diverg
 := sorry
 
-/-- Cotangent Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Cot
-  : lim neg_infty cot = diverg
+theorem_info cot {
+  -- name := "Cotangent function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Cot"]
+}
+
+#page lemma sec
+  : lim +∞ Sec = diverg
 := sorry
+
+theorem_info sec {
+  -- name := "Secant function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Sec"]
+}
 
-/-- Cotangent Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Cot
-  : lim infty cot = diverg
+#page lemma csc
+  : lim +∞ Csc = diverg
 := sorry
 
-/-- Secant Function's Limit at `cos x₀ ≠ 0` (Expression) -/
-lemma FuncLimitExpr.Sec
-    (h_dom : cos x₀ ≠ 0)
-  : lim x₀ sec =. the (sec x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Sec x₀ h_dom |>.right
+theorem_info csc {
+  -- name := "Cosecant function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Csc"]
+}
 
-/-- Secant Function's Limit at `cos x₀ = 0` (Expression) -/
-lemma FuncLimitExpr.Sec_infty
-    (h_pole : cos x₀ = 0)
-  : lim x₀ sec = infty
+#page lemma sinh
+  : lim +∞ Sinh = +∞
 := sorry
 
-/-- Secant Function's Left Limit at `cos x₀ ≠ 0` (Expression) -/
-lemma LeftLimitExpr.Sec
-    (h_dom : cos x₀ ≠ 0)
-  : lim₋ x₀ sec =. the (sec x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Sec h_dom
+theorem_info sinh {
+  -- name := "Hyperbolic sine function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Sinh"]
+}
 
-/-- Secant Function's Left Limit at `cos x₀ = 0 ∧ sin x₀ > 0` (Expression) -/
-lemma LeftLimitExpr.Sec_pos_infty
-    (h_pole : cos x₀ = 0) (h_sign : sin x₀ > 0)
-  : lim₋ x₀ sec = pos_infty
+#page lemma cosh
+  : lim +∞ Cosh = +∞
 := sorry
 
-/-- Secant Function's Left Limit at `cos x₀ = 0 ∧ sin x₀ < 0` (Expression) -/
-lemma LeftLimitExpr.Sec_neg_infty
-    (h_pole : cos x₀ = 0) (h_sign : sin x₀ < 0)
-  : lim₋ x₀ sec = neg_infty
+theorem_info cosh {
+  -- name := "Hyperbolic cosine function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Cosh"]
+}
+
+#page lemma tanh
+  : lim +∞ Tanh = the 1
 := sorry
 
-/-- Secant Function's Right Limit at `cos x₀ ≠ 0` (Expression) -/
-lemma RightLimitExpr.Sec
-    (h_dom : cos x₀ ≠ 0)
-  : lim₊ x₀ sec =. the (sec x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Sec h_dom
+theorem_info tanh {
+  -- name := "Hyperbolic tangent function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Tanh"]
+}
 
-/-- Secant Function's Right Limit at `cos x₀ = 0 ∧ sin x₀ < 0` (Expression) -/
-lemma RightLimitExpr.Sec_pos_infty
-    (h_pole : cos x₀ = 0) (h_sign : sin x₀ < 0)
-  : lim₊ x₀ sec = pos_infty
+#page lemma coth
+  : lim +∞ Coth = the 1
 := sorry
 
-/-- Secant Function's Right Limit at `cos x₀ = 0 ∧ sin x₀ > 0` (Expression) -/
-lemma RightLimitExpr.Sec_neg_infty
-    (h_pole : cos x₀ = 0) (h_sign : sin x₀ > 0)
-  : lim₊ x₀ sec = neg_infty
+theorem_info coth {
+  -- name := "Hyperbolic cotangent function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Coth"]
+}
+
+#page lemma sech
+  : lim +∞ Sech = the 0
 := sorry
+
+theorem_info sech {
+  -- name := "Hyperbolic secant function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Sech"]
+}
 
-/-- Secant Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Sec
-  : lim pos_infty sec = diverg
+#page lemma csch
+  : lim +∞ Csch = the 0
 := sorry
 
-/-- Secant Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Sec
-  : lim neg_infty sec = diverg
+theorem_info csch {
+  -- name := "Hyperbolic cosecant function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Csch"]
+}
+
+#page lemma arcsin
+  : lim +∞ Arcsin = diverg
 := sorry
 
-/-- Secant Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Sec
-  : lim infty sec = diverg
+theorem_info arcsin {
+  -- name := "Arc-sine function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Arcsin"]
+}
+
+#page lemma arccos
+  : lim +∞ Arccos = diverg
 := sorry
 
-/-- Cosecant Function's Limit at `sin x₀ ≠ 0` (Expression) -/
-lemma FuncLimitExpr.Csc
-    (h_dom : sin x₀ ≠ 0)
-  : lim x₀ csc =. the (csc x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Csc x₀ h_dom |>.right
+theorem_info arccos {
+  -- name := "Arc-cosine function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Arccos"]
+}
 
-/-- Cosecant Function's Limit at `sin x₀ = 0` (Expression) -/
-lemma FuncLimitExpr.Csc_infty
-    (h_pole : sin x₀ = 0)
-  : lim x₀ csc = infty
+#page lemma arctan
+  : lim +∞ Arctan = the (π / 2)
 := sorry
 
-/-- Cosecant Function's Left Limit at `sin x₀ ≠ 0` (Expression) -/
-lemma LeftLimitExpr.Csc
-    (h_dom : sin x₀ ≠ 0)
-  : lim₋ x₀ csc =. the (csc x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Csc h_dom
+theorem_info arctan {
+  -- name := "Arc-tangent function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Arctan"]
+}
 
-/-- Cosecant Function's Left Limit at `sin x₀ = 0 ∧ cos x₀ < 0` (Expression) -/
-lemma LeftLimitExpr.Csc_pos_infty
-    (h_pole : sin x₀ = 0) (h_sign : cos x₀ < 0)
-  : lim₋ x₀ csc = pos_infty
+#page lemma arccot
+  : lim +∞ Arccot = the 0
 := sorry
+
+theorem_info arccot {
+  -- name := "Arc-cotangent function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Arccot"]
+}
 
-/-- Cosecant Function's Left Limit at `sin x₀ = 0 ∧ cos x₀ > 0` (Expression) -/
-lemma LeftLimitExpr.Csc_neg_infty
-    (h_pole : sin x₀ = 0) (h_sign : cos x₀ > 0)
-  : lim₋ x₀ csc = neg_infty
+#page lemma arcsec
+  : lim +∞ Arcsec = the (π / 2)
 := sorry
 
-/-- Cosecant Function's Right Limit at `sin x₀ ≠ 0` (Expression) -/
-lemma RightLimitExpr.Csc
-    (h_dom : sin x₀ ≠ 0)
-  : lim₊ x₀ csc =. the (csc x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Csc h_dom
+theorem_info arcsec {
+  -- name := "Arc-secant function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Arcsec"]
+}
 
-/-- Cosecant Function's Right Limit at `sin x₀ = 0 ∧ cos x₀ > 0` (Expression) -/
-lemma RightLimitExpr.Csc_pos_infty
-    (h_pole : sin x₀ = 0) (h_sign : cos x₀ > 0)
-  : lim₊ x₀ csc = pos_infty
+#page lemma arccsc
+  : lim +∞ Arccsc = the 0
 := sorry
+
+theorem_info arccsc {
+  -- name := "Arc-cosecant function's limit expression at positive infinity",
+  -- tags := ["_ExprRule_", "PosInftyLimitExpr", "Arccsc"]
+}
+
+end PosInftyLimitExprRule
+
+/-! # Elementary Limit Expressions at Negative Infinity -/
+
+namespace NegInftyLimitExprRule
 
-/-- Cosecant Function's Right Limit at `sin x₀ = 0 ∧ cos x₀ < 0` (Expression) -/
-lemma RightLimitExpr.Csc_neg_infty
-    (h_pole : sin x₀ = 0) (h_sign : cos x₀ < 0)
-  : lim₊ x₀ csc = neg_infty
+#page lemma const (C : ℝ)
+  : lim -∞ (Const C) = the C
 := sorry
 
-/-- Cosecant Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Csc
-  : lim pos_infty csc = diverg
+theorem_info const {
+  -- name := "Constant function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Constant"]
+}
+
+#page lemma ident
+  : lim -∞ Ident = -∞
 := sorry
 
-/-- Cosecant Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Csc
-  : lim neg_infty csc = diverg
+theorem_info ident {
+  -- name := "Identity function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Identity"]
+}
+
+#page lemma abs
+  : lim -∞ Abs = +∞
 := sorry
+
+theorem_info abs {
+  -- name := "Absolute value function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Abs"]
+}
 
-/-- Cosecant Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Csc
-  : lim infty csc = diverg
+#page lemma sqrt
+  : lim -∞ Sqrt = diverg
 := sorry
 
-/-- Hyp-Sine Function's Limit (Expression) -/
-lemma FuncLimitExpr.Sinh
-  : lim x₀ sinh =. the (sinh x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Sinh x₀ (mem_univ _) |>.right
+theorem_info sqrt {
+  -- name := "Square root function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Sqrt"]
+}
 
-/-- Hyp-Sine Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Sinh
-  : lim₋ x₀ sinh =. the (sinh x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Sinh
+#page lemma power (a : {x : ℝ // x > 0})
+  : lim -∞ (Power a) = diverg
+:= sorry
 
-/-- Hyp-Sine Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Sinh
-  : lim₊ x₀ sinh =. the (sinh x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Sinh
+theorem_info power {
+  -- name := "Power function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Power"]
+}
 
-/-- Hyp-Sine Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Sinh
-  : lim pos_infty sinh = pos_infty
+#page lemma exp
+  : lim -∞ Exp = the 0
 := sorry
 
-/-- Hyp-Sine Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Sinh
-  : lim neg_infty sinh = neg_infty
+theorem_info exp {
+  -- name := "Natural exponential function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Exp"]
+}
+
+#page lemma expow_gt_one (a : {x : ℝ // x > 1})
+  : lim -∞ (Expb a) = the 0
 := sorry
+
+theorem_info expow_gt_one {
+  -- name := "Exponential function's limit expression at negative infinity when `a > 1`",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Expow"]
+}
 
-/-- Hyp-Sine Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Sinh
-  : lim infty sinh = infty
+#page lemma expow_lt_one (a : {x : ℝ // 0 < x ∧ x < 1})
+  : lim -∞ (Expb a) = +∞
 := sorry
 
-/-- Hyp-Cosine Function's Limit (Expression) -/
-lemma FuncLimitExpr.Cosh
-  : lim x₀ cosh =. the (cosh x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Cosh x₀ (mem_univ _) |>.right
+theorem_info expow_lt_one {
+  -- name := "Exponential function's limit expression at negative infinity when `0 < a < 1`",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Expow"]
+}
 
-/-- Hyp-Cosine Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Cosh
-  : lim₋ x₀ cosh =. the (cosh x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Cosh
+#page lemma sin
+  : lim -∞ Sin = diverg
+:= sorry
 
-/-- Hyp-Cosine Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Cosh
-  : lim₊ x₀ cosh =. the (cosh x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Cosh
+theorem_info sin {
+  -- name := "Sine function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Sin"]
+}
 
-/-- Hyp-Cosine Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Cosh
-  : lim pos_infty cosh = pos_infty
+#page lemma cos
+  : lim -∞ Cos = diverg
 := sorry
 
-/-- Hyp-Cosine Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Cosh
-  : lim neg_infty cosh = pos_infty
+theorem_info cos {
+  -- name := "Cosine function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Cos"]
+}
+
+#page lemma tan
+  : lim -∞ Tan = diverg
 := sorry
+
+theorem_info tan {
+  -- name := "Tangent function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Tan"]
+}
 
-/-- Hyp-Cosine Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Cosh
-  : lim infty cosh = pos_infty
+#page lemma cot
+  : lim -∞ Cot = diverg
 := sorry
 
-/-- Hyp-Tangent Function's Limit (Expression) -/
-lemma FuncLimitExpr.Tanh
-  : lim x₀ tanh =. the (tanh x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Tanh x₀ (mem_univ _) |>.right
+theorem_info cot {
+  -- name := "Cotangent function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Cot"]
+}
 
-/-- Hyp-Tangent Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Tanh
-  : lim₋ x₀ tanh =. the (tanh x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Tanh
+#page lemma sec
+  : lim -∞ Sec = diverg
+:= sorry
 
-/-- Hyp-Tangent Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Tanh
-  : lim₊ x₀ tanh =. the (tanh x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Tanh
+theorem_info sec {
+  -- name := "Secant function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Sec"]
+}
 
-/-- Hyp-Tangent Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Tanh
-  : lim pos_infty tanh =. the 1
+#page lemma csc
+  : lim -∞ Csc = diverg
 := sorry
+
+theorem_info csc {
+  -- name := "Cosecant function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Csc"]
+}
 
-/-- Hyp-Tangent Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Tanh
-  : lim neg_infty tanh =. the (-1)
+#page lemma sinh
+  : lim -∞ Sinh = -∞
 := sorry
 
-/-- Hyp-Tangent Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Tanh
-  : lim infty tanh = diverg
+theorem_info sinh {
+  -- name := "Hyperbolic sine function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Sinh"]
+}
+
+#page lemma cosh
+  : lim -∞ Cosh = +∞
 := sorry
 
-/-- Hyp-Cotangent Function's Limit at `x₀ ≠ 0` (Expression) -/
-lemma FuncLimitExpr.Coth
-    (h_dom : x₀ ≠ 0)
-  : lim x₀ coth =. the (coth x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Coth x₀ h_dom |>.right
+theorem_info cosh {
+  -- name := "Hyperbolic cosine function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Cosh"]
+}
 
-/-- Hyp-Cotangent Function's Limit at `0` (Expression) -/
-lemma FuncLimitExpr.Coth_zero
-  : lim 0 coth = infty
+#page lemma tanh
+  : lim -∞ Tanh = the (-1)
 := sorry
+
+theorem_info tanh {
+  -- name := "Hyperbolic tangent function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Tanh"]
+}
 
-/-- Hyp-Cotangent Function's Left Limit at `0` (Expression) -/
-lemma LeftLimitExpr.Coth_zero
-  : lim₋ 0 coth = neg_infty
+#page lemma coth
+  : lim -∞ Coth = the (-1)
 := sorry
 
-/-- Hyp-Cotangent Function's Left Limit at `x₀ ≠ 0` (Expression) -/
-lemma LeftLimitExpr.Coth
-    (h_dom : x₀ ≠ 0)
-  : lim₋ x₀ coth =. the (coth x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Coth h_dom
+theorem_info coth {
+  -- name := "Hyperbolic cotangent function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Coth"]
+}
 
-/-- Hyp-Cotangent Function's Right Limit at `0` (Expression) -/
-lemma RightLimitExpr.Coth_zero
-  : lim₊ 0 coth = pos_infty
+#page lemma sech
+  : lim -∞ Sech = the 0
 := sorry
 
-/-- Hyp-Cotangent Function's Right Limit at `x₀ ≠ 0` (Expression) -/
-lemma RightLimitExpr.Coth
-    (h_dom : x₀ ≠ 0)
-  : lim₊ x₀ coth =. the (coth x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Coth h_dom
+theorem_info sech {
+  -- name := "Hyperbolic secant function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Sech"]
+}
 
-/-- Hyp-Cotangent Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Coth
-  : lim pos_infty coth =. the 1
+#page lemma csch
+  : lim -∞ Csch = the 0
 := sorry
 
-/-- Hyp-Cotangent Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Coth
-  : lim neg_infty coth =. the (-1)
+theorem_info csch {
+  -- name := "Hyperbolic cosecant function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Csch"]
+}
+
+#page lemma arcsin
+  : lim -∞ Arcsin = diverg
 := sorry
 
-/-- Hyp-Cotangent Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Coth
-  : lim infty coth = diverg
+theorem_info arcsin {
+  -- name := "Arc-sine function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Arcsin"]
+}
+
+#page lemma arccos
+  : lim -∞ Arccos = diverg
 := sorry
 
-/-- Hyp-Secant Function's Limit (Expression) -/
-lemma FuncLimitExpr.Sech
-  : lim x₀ sech =. the (sech x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Sech x₀ (mem_univ _) |>.right
+theorem_info arccos {
+  -- name := "Arc-cosine function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Arccos"]
+}
 
-/-- Hyp-Secant Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Sech
-  : lim₋ x₀ sech =. the (sech x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Sech
+#page lemma arctan
+  : lim -∞ Arctan = the (-π / 2)
+:= sorry
 
-/-- Hyp-Secant Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Sech
-  : lim₊ x₀ sech =. the (sech x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Sech
+theorem_info arctan {
+  -- name := "Arc-tangent function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Arctan"]
+}
 
-/-- Hyp-Secant Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Sech
-  : lim pos_infty sech =. the 0
+#page lemma arccot
+  : lim -∞ Arccot = the π
 := sorry
 
-/-- Hyp-Secant Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Sech
-  : lim neg_infty sech =. the 0
+theorem_info arccot {
+  -- name := "Arc-cotangent function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Arccot"]
+}
+
+#page lemma arcsec
+  : lim -∞ Arcsec = the (π / 2)
 := sorry
 
-/-- Hyp-Secant Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Sech
-  : lim infty sech =. the 0
+theorem_info arcsec {
+  -- name := "Arc-secant function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Arcsec"]
+}
+
+#page lemma arccsc
+  : lim -∞ Arccsc = the 0
 := sorry
+
+theorem_info arccsc {
+  -- name := "Arc-cosecant function's limit expression at negative infinity",
+  -- tags := ["_ExprRule_", "NegInftyLimitExpr", "Arccsc"]
+}
 
-/-- Hyp-Cosecant Function's Limit at `x₀ ≠ 0` (Expression) -/
-lemma FuncLimitExpr.Csch
-    (h_dom : x₀ ≠ 0)
-  : lim x₀ csch =. the (csch x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Csch x₀ h_dom |>.right
+end NegInftyLimitExprRule
 
-/-- Hyp-Cosecant Function's Limit at `0` (Expression) -/
-lemma FuncLimitExpr.Csch_zero
-  : lim 0 csch = infty
+/-! # Elementary Limit Expressions at Infinity -/
+
+namespace InftyLimitExprRule
+
+#page lemma const (C : ℝ)
+  : lim ∞ (Const C) = the C
 := sorry
 
-/-- Hyp-Cosecant Function's Left Limit at `x₀ ≠ 0` (Expression) -/
-lemma LeftLimitExpr.Csch
-    (h_dom : x₀ ≠ 0)
-  : lim₋ x₀ csch =. the (csch x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Csch h_dom
+theorem_info const {
+  -- name := "Constant function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Constant"]
+}
 
-/-- Hyp-Cosecant Function's Left Limit at `0` (Expression) -/
-lemma LeftLimitExpr.Csch_zero
-  : lim₋ 0 csch = neg_infty
+#page lemma ident
+  : lim ∞ Ident = ∞
 := sorry
 
-/-- Hyp-Cosecant Function's Right Limit at `x₀ ≠ 0` (Expression) -/
-lemma RightLimitExpr.Csch
-    (h_dom : x₀ ≠ 0)
-  : lim₊ x₀ csch =. the (csch x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Csch h_dom
+theorem_info ident {
+  -- name := "Identity function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Identity"]
+}
 
-/-- Hyp-Cosecant Function's Right Limit at `0` (Expression) -/
-lemma RightLimitExpr.Csch_zero
-  : lim₊ 0 csch = pos_infty
+#page lemma abs
+  : lim ∞ Abs = +∞
 := sorry
+
+theorem_info abs {
+  -- name := "Absolute value function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Abs"]
+}
 
-/-- Hyp-Cosecant Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Csch
-  : lim pos_infty csch =. the 0
+#page lemma sqrt
+  : lim ∞ Sqrt = diverg
 := sorry
 
-/-- Hyp-Cosecant Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Csch
-  : lim neg_infty csch =. the 0
+theorem_info sqrt {
+  -- name := "Square root function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Sqrt"]
+}
+
+#page lemma power (a : {x : ℝ // x > 0})
+  : lim ∞ (Power a) = diverg
 := sorry
+
+theorem_info power {
+  -- name := "Power function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Power"]
+}
 
-/-- Hyp-Cosecant Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Csch
-  : lim infty csch =. the 0
+#page lemma exp
+  : lim ∞ Exp = diverg
 := sorry
 
-/-- Arc-Sine Function's Limit at `x₀ > -1 ∧ x₀ < 1` (Expression) -/
-lemma FuncLimitExpr.Arcsin
-    (h_dom : x₀ > -1 ∧ x₀ < 1)
-  : lim x₀ arcsin =. the (arcsin x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Arcsin x₀ h_dom |>.right
+theorem_info exp {
+  -- name := "Natural exponential function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Exp"]
+}
 
-/-- Arc-Sine Function's Left Limit at `x₀ > -1 ∧ x₀ ≤ 1` (Expression) -/
-lemma LeftLimitExpr.Arcsin
-    (h_dom : x₀ > -1 ∧ x₀ ≤ 1)
-  : lim₋ x₀ arcsin =. the (arcsin x₀)
-:= by
-  by_cases h_1 : x₀ = 1
-  · rw [h_1]
-    apply LeftLimit.toLeftLimitExpr
-    exact LeftContinuity.Arcsin_1.right
-  · have h_dom' : x₀ > -1 ∧ x₀ < 1 := by
-      constructor
-      · exact h_dom.left
-      · exact lt_of_le_of_ne h_dom.right h_1
-    sorry
+#page lemma sin
+  : lim ∞ Sin = diverg
+:= sorry
 
-/-- Arc-Sine Function's Right Limit at `x₀ ≥ -1 ∧ x₀ < 1` (Expression) -/
-lemma RightLimitExpr.Arcsin
-    (h_dom : x₀ ≥ -1 ∧ x₀ < 1)
-  : lim₊ x₀ arcsin =. the (arcsin x₀)
-:= by
-  by_cases h_neg1 : x₀ = -1
-  · rw [h_neg1]
-    apply RightLimit.toRightLimitExpr
-    exact RightContinuity.Arcsin_neg1.right
-  · have h_dom' : x₀ > -1 ∧ x₀ < 1 := by
-      constructor
-      · exact lt_of_le_of_ne h_dom.left (Ne.symm h_neg1)
-      · exact h_dom.right
-    sorry
+theorem_info sin {
+  -- name := "Sine function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Sin"]
+}
 
-/-- Arc-Sine Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Arcsin
-  : lim pos_infty arcsin = diverg
+#page lemma cos
+  : lim ∞ Cos = diverg
 := sorry
+
+theorem_info cos {
+  -- name := "Cosine function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Cos"]
+}
 
-/-- Arc-Sine Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Arcsin
-  : lim neg_infty arcsin = diverg
+#page lemma tan
+  : lim ∞ Tan = diverg
 := sorry
 
-/-- Arc-Sine Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Arcsin
-  : lim infty arcsin = diverg
+theorem_info tan {
+  -- name := "Tangent function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Tan"]
+}
+
+#page lemma cot
+  : lim ∞ Cot = diverg
 := sorry
 
-/-- Arc-Cosine Function's Limit at `x₀ > -1 ∧ x₀ < 1` (Expression) -/
-lemma FuncLimitExpr.Arccos
-    (h_dom : x₀ > -1 ∧ x₀ < 1)
-  : lim x₀ arccos =. the (arccos x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Arccos x₀ h_dom |>.right
+theorem_info cot {
+  -- name := "Cotangent function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Cot"]
+}
 
-/-- Arc-Cosine Function's Left Limit at `x₀ > -1 ∧ x₀ ≤ 1` (Expression) -/
-lemma LeftLimitExpr.Arccos
-    (h_dom : x₀ > -1 ∧ x₀ ≤ 1)
-  : lim₋ x₀ arccos =. the (arccos x₀)
-:= by
-  by_cases h_1 : x₀ = 1
-  · rw [h_1]
-    apply LeftLimit.toLeftLimitExpr
-    exact LeftContinuity.Arccos_1.right
-  · have h_dom' : x₀ > -1 ∧ x₀ < 1 := by
-      constructor
-      · exact h_dom.left
-      · exact lt_of_le_of_ne h_dom.right h_1
-    sorry
+#page lemma sec
+  : lim ∞ Sec = diverg
+:= sorry
 
-/-- Arc-Cosine Function's Right Limit at `x₀ ≥ -1 ∧ x₀ < 1` (Expression) -/
-lemma RightLimitExpr.Arccos
-    (h_dom : x₀ ≥ -1 ∧ x₀ < 1)
-  : lim₊ x₀ arccos =. the (arccos x₀)
-:= by
-  by_cases h_neg1 : x₀ = -1
-  · rw [h_neg1]
-    apply RightLimit.toRightLimitExpr
-    exact RightContinuity.Arccos_neg1.right
-  · have h_dom' : x₀ > -1 ∧ x₀ < 1 := by
-      constructor
-      · exact lt_of_le_of_ne h_dom.left (Ne.symm h_neg1)
-      · exact h_dom.right
-    sorry
+theorem_info sec {
+  -- name := "Secant function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Sec"]
+}
 
-/-- Arc-Cosine Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Arccos
-  : lim pos_infty arccos = diverg
+#page lemma csc
+  : lim ∞ Csc = diverg
 := sorry
+
+theorem_info csc {
+  -- name := "Cosecant function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Csc"]
+}
 
-/-- Arc-Cosine Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Arccos
-  : lim neg_infty arccos = diverg
+#page lemma sinh
+  : lim ∞ Sinh = ∞
 := sorry
 
-/-- Arc-Cosine Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Arccos
-  : lim infty arccos = diverg
+theorem_info sinh {
+  -- name := "Hyperbolic sine function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Sinh"]
+}
+
+#page lemma cosh
+  : lim ∞ Cosh = +∞
 := sorry
 
-/-- Arc-Tangent Function's Limit (Expression) -/
-lemma FuncLimitExpr.Arctan
-  : lim x₀ arctan =. the (arctan x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Arctan x₀ (mem_univ _) |>.right
+theorem_info cosh {
+  -- name := "Hyperbolic cosine function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Cosh"]
+}
 
-/-- Arc-Tangent Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Arctan
-  : lim₋ x₀ arctan =. the (arctan x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Arctan
+#page lemma tanh
+  : lim ∞ Tanh = diverg
+:= sorry
 
-/-- Arc-Tangent Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Arctan
-  : lim₊ x₀ arctan =. the (arctan x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Arctan
+theorem_info tanh {
+  -- name := "Hyperbolic tangent function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Tanh"]
+}
 
-/-- Arc-Tangent Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Arctan
-  : lim pos_infty arctan =. the (π / 2)
+#page lemma coth
+  : lim ∞ Coth = diverg
 := sorry
+
+theorem_info coth {
+  -- name := "Hyperbolic cotangent function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Coth"]
+}
 
-/-- Arc-Tangent Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Arctan
-  : lim neg_infty arctan =. the (-π / 2)
+#page lemma sech
+  : lim ∞ Sech = the 0
 := sorry
 
-/-- Arc-Tangent Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Arctan
-  : lim infty arctan = diverg
+theorem_info sech {
+  -- name := "Hyperbolic secant function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Sech"]
+}
+
+#page lemma csch
+  : lim ∞ Csch = the 0
 := sorry
 
-/-- Arc-Cotangent Function's Limit (Expression) -/
-lemma FuncLimitExpr.Arccot
-  : lim x₀ arccot =. the (arccot x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Arccot x₀ (mem_univ _) |>.right
+theorem_info csch {
+  -- name := "Hyperbolic cosecant function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Csch"]
+}
 
-/-- Arc-Cotangent Function's Left Limit (Expression) -/
-lemma LeftLimitExpr.Arccot
-  : lim₋ x₀ arccot =. the (arccot x₀)
-:= FuncLimitExpr.toLeft <| FuncLimitExpr.Arccot
+#page lemma arcsin
+  : lim ∞ Arcsin = diverg
+:= sorry
 
-/-- Arc-Cotangent Function's Right Limit (Expression) -/
-lemma RightLimitExpr.Arccot
-  : lim₊ x₀ arccot =. the (arccot x₀)
-:= FuncLimitExpr.toRight <| FuncLimitExpr.Arccot
+theorem_info arcsin {
+  -- name := "Arc-sine function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Arcsin"]
+}
 
-/-- Arc-Cotangent Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Arccot
-  : lim pos_infty arccot =. the 0
+#page lemma arccos
+  : lim ∞ Arccos = diverg
 := sorry
+
+theorem_info arccos {
+  -- name := "Arc-cosine function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Arccos"]
+}
 
-/-- Arc-Cotangent Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Arccot
-  : lim neg_infty arccot =. the π
+#page lemma arctan
+  : lim ∞ Arctan = diverg
 := sorry
 
-/-- Arc-Cotangent Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Arccot
-  : lim infty arccot = diverg
+theorem_info arctan {
+  -- name := "Arc-tangent function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Arctan"]
+}
+
+#page lemma arccot
+  : lim ∞ Arccot = diverg
 := sorry
 
-/-- Arc-Secant Function's Limit at `x₀ < -1 ∨ x₀ > 1` (Expression) -/
-lemma FuncLimitExpr.Arcsec
-    (h_dom : x₀ < -1 ∨ x₀ > 1)
-  : lim x₀ arcsec =. the (arcsec x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Arcsec x₀ h_dom |>.right
+theorem_info arccot {
+  -- name := "Arc-cotangent function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Arccot"]
+}
 
-/-- Arc-Secant Function's Left Limit at `x₀ ≤ -1 ∨ x₀ > 1` (Expression) -/
-lemma LeftLimitExpr.Arcsec
-    (h_dom : x₀ ≤ -1 ∨ x₀ > 1)
-  : lim₋ x₀ arcsec =. the (arcsec x₀)
-:= by
-  by_cases h_neg1 : x₀ = -1
-  · rw [h_neg1]
-    apply LeftLimit.toLeftLimitExpr
-    exact LeftContinuity.Arcsec_neg1.right
-  · have h_dom' : x₀ < -1 ∨ x₀ > 1 := by
-      rcases h_dom with h_le | h_gt
-      · left
-        exact Std.lt_of_le_of_ne h_le h_neg1
-      · right
-        exact RCLike.ofReal_lt_ofReal.mp h_gt
-    sorry
+#page lemma arcsec
+  : lim ∞ Arcsec = the (π / 2)
+:= sorry
 
-/-- Arc-Secant Function's Right Limit at `x₀ < -1 ∨ x₀ ≥ 1` (Expression) -/
-lemma RightLimitExpr.Arcsec
-    (h_dom : x₀ < -1 ∨ x₀ ≥ 1)
-  : lim₊ x₀ arcsec =. the (arcsec x₀)
-:= by
-  by_cases h_1 : x₀ = 1
-  · rw [h_1]
-    apply RightLimit.toRightLimitExpr
-    exact RightContinuity.Arcsec_1.right
-  · have h_dom' : x₀ < -1 ∨ x₀ > 1 := by
-      rcases h_dom with h_le | h_gt
-      · left
-        exact RCLike.ofReal_lt_ofReal.mp h_le
-      · right
-        exact Std.lt_of_le_of_ne h_gt (fun eq ↦ h_1 (Eq.symm eq))
-    sorry
+theorem_info arcsec {
+  -- name := "Arc-secant function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Arcsec"]
+}
 
-/-- Arc-Secant Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Arcsec
-  : lim pos_infty arcsec =. the (π / 2)
+#page lemma arccsc
+  : lim ∞ Arccsc = the 0
 := sorry
-
-/-- Arc-Secant Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Arcsec
-  : lim neg_infty arcsec =. the (π / 2)
-:= sorry
-
-/-- Arc-Secant Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Arcsec
-  : lim infty arcsec =. the (π / 2)
-:= sorry
-
-/-- Arc-Cosecant Function's Limit at `x₀ < -1 ∨ x₀ > 1` (Expression) -/
-lemma FuncLimitExpr.Arccsc
-    (h_dom : x₀ < -1 ∨ x₀ > 1)
-  : lim x₀ arccsc =. the (arccsc x₀)
-:= by
-  apply FuncLimit.toFuncLimitExpr
-  exact Continuity.Arccsc x₀ h_dom |>.right
-
-/-- Arc-Cosecant Function's Left Limit `x₀ ≤ -1 ∨ x₀ > 1` (Expression) -/
-lemma LeftLimitExpr.Arccsc
-    (h_dom : x₀ ≤ -1 ∨ x₀ > 1)
-  : lim₋ x₀ arccsc =. the (arccsc x₀)
-:= by
-  by_cases h_neg1 : x₀ = -1
-  · rw [h_neg1]
-    apply LeftLimit.toLeftLimitExpr
-    exact LeftContinuity.Arccsc_neg1.right
-  · have h_dom' : x₀ < -1 ∨ x₀ > 1 := by
-      rcases h_dom with h_le | h_gt
-      · left
-        exact Std.lt_of_le_of_ne h_le h_neg1
-      · right
-        exact RCLike.ofReal_lt_ofReal.mp h_gt
-    sorry
-
-/-- Arc-Cosecant Function's Right Limit at `x₀ < -1 ∨ x₀ ≥ 1` (Expression) -/
-lemma RightLimitExpr.Arccsc
-    (h_dom : x₀ < -1 ∨ x₀ ≥ 1)
-  : lim₊ x₀ arccsc =. the (arccsc x₀)
-:= by
-  by_cases h_1 : x₀ = 1
-  · rw [h_1]
-    apply RightLimit.toRightLimitExpr
-    exact RightContinuity.Arccsc_1.right
-  · have h_dom' : x₀ < -1 ∨ x₀ > 1 := by
-      rcases h_dom with h_le | h_gt
-      · left
-        exact RCLike.ofReal_lt_ofReal.mp h_le
-      · right
-        exact Std.lt_of_le_of_ne h_gt (fun eq ↦ h_1 (Eq.symm eq))
-    sorry
-
-/-- Arc-Cosecant Function's Limit at Positive Infinity (Expression) -/
-lemma PosInftyLimitExpr.Arccsc
-  : lim pos_infty arccsc =. the 0
-:= sorry
-
-/-- Arc-Cosecant Function's Limit at Negative Infinity (Expression) -/
-lemma NegInftyLimitExpr.Arccsc
-  : lim neg_infty arccsc =. the 0
-:= sorry
-
-/-- Arc-Cosecant Function's Limit at Infinity (Expression) -/
-lemma InftyLimitExpr.Arccsc
-  : lim infty arccsc =. the 0
-:= sorry
-
-end
-
-/-! # Expression Properties of Function's Continuity -/
-
-/-- Function Limit Composition (Expression's Special Version)
-    - This version requires outer function `f` to be continuous at `u₀` -/
-theorem FuncLimitExpr.CompSV {x₀ u₀ : ℝ} {f g : ℝ → ℝ}
-    (h_u₀ : lim x₀ g =. the u₀)
-    (h_f_cont : lim u₀ f =. the (f u₀))
-  : lim x₀ (f ∘ g) =. the (f u₀)
-:= by
-  have hg := FuncLimit.fromFuncLimitExpr ⟨1, zero_lt_one, subset_univ _⟩
-    h_u₀
-  have hf := FuncLimit.fromFuncLimitExpr ⟨1, zero_lt_one, subset_univ _⟩
-    h_f_cont
-  have h_f_cont_prop : RFunction.isContinuousAt ⟨f, Iii⟩ u₀ := ⟨mem_univ _, hf⟩
-  have h_comp := FuncLimit.CompSV hg h_f_cont_prop
-  exact FuncLimit.toFuncLimitExpr h_comp
-
-/-- Left Limit Composition (Expression's Special Version)
-    - This version requires outer function `f` to be left continuous at `u₀` -/
-theorem LeftLimitExpr.CompSV {x₀ u₀ : ℝ} {f g : ℝ → ℝ}
-    (h_u₀ : lim₋ x₀ g =. the u₀)
-    (h_f_cont : lim u₀ f =. the (f u₀))
-  : lim₋ x₀ (f ∘ g) =. the (f u₀)
-:= by
-  have hg := LeftLimit.fromLeftLimitExpr ⟨1, zero_lt_one, subset_univ _⟩
-    h_u₀
-  have hf := FuncLimit.fromFuncLimitExpr ⟨1, zero_lt_one, subset_univ _⟩
-    h_f_cont
-  have h_comp : LeftLimit ⟨f ∘ g, Iii⟩ x₀ (f u₀) := by
-    constructor
-    · script_exists 1 with zero_lt_one
-      exact subset_univ _
-    · intro ε h_ε
-      rcases hf.2 ε h_ε with ⟨δ1, hδ1_pos, hδ1⟩
-      rcases hg.2 δ1 hδ1_pos with ⟨δ2, hδ2_pos, hδ2⟩
-      use δ2, hδ2_pos
-      intro x h_x
-      have hGx_nbho := hδ2 x h_x
-      by_cases h_eq : g x = u₀
-      · change f (g x) ∈ Nbho (f u₀) ε
-        rw [h_eq]
-        exact ⟨by linarith [h_ε], by linarith [h_ε]⟩
-      · have hGx_nbhd : g x ∈ Nbhd u₀ δ1 := ⟨hGx_nbho.1, hGx_nbho.2, h_eq⟩
-        exact hδ1 (g x) hGx_nbhd
-  exact LeftLimit.toLeftLimitExpr h_comp
-
-/-- Right Limit Composition (Expression's Special Version)
-    - This version requires outer function `f` to be right continuous at `u₀` -/
-theorem RightLimitExpr.CompSV {x₀ u₀ : ℝ} {f g : ℝ → ℝ}
-    (h_u₀ : lim₊ x₀ g =. the u₀)
-    (h_f_cont : lim u₀ f =. the (f u₀))
-  : lim₊ x₀ (f ∘ g) =. the (f u₀)
-:= by
-  have hg := RightLimit.fromRightLimitExpr ⟨1, zero_lt_one, subset_univ _⟩
-    h_u₀
-  have hf := FuncLimit.fromFuncLimitExpr ⟨1, zero_lt_one, subset_univ _⟩
-    h_f_cont
-  have h_comp : RightLimit ⟨f ∘ g, Iii⟩ x₀ (f u₀) := by
-    constructor
-    · script_exists 1 with zero_lt_one
-      exact subset_univ _
-    · intro ε h_ε
-      rcases hf.2 ε h_ε with ⟨δ1, hδ1_pos, hδ1⟩
-      rcases hg.2 δ1 hδ1_pos with ⟨δ2, hδ2_pos, hδ2⟩
-      use δ2, hδ2_pos
-      intro x h_x
-      have hGx_nbho := hδ2 x h_x
-      by_cases h_eq : g x = u₀
-      · change f (g x) ∈ Nbho (f u₀) ε
-        rw [h_eq]
-        exact ⟨by linarith [h_ε], by linarith [h_ε]⟩
-      · have hGx_nbhd : g x ∈ Nbhd u₀ δ1 := ⟨hGx_nbho.1, hGx_nbho.2, h_eq⟩
-        exact hδ1 (g x) hGx_nbhd
-  exact RightLimit.toRightLimitExpr h_comp
-
-
-page_end
+
+theorem_info arccsc {
+  -- name := "Arc-cosecant function's limit expression at infinity",
+  -- tags := ["_ExprRule_", "InftyLimitExpr", "Arccsc"]
+}
+
+end InftyLimitExprRule

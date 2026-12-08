@@ -1,102 +1,126 @@
 /-
     «Calculus_21».Limit.Defs.Infinite
-    Released under MIT license as described in the file LICENSE.
+    Released under Apache 2.0 license as described in the file LICENSE.
     Authors: JokerXin
- -/
+-/
 
 import «Calculus_21».Limit.Defs.Seq
 import «Calculus_21».Limit.Defs.Func
-set_option linter.style.header false
 
+
+namespace Calculus_21
 
 /-! # Infinite limits -/
 
 section
-variable (A : RSequence) (F : RFunction) (x₀ : ℝ)
+variable /-(a : RSequence)-/ (f : RFunction) (x₀ : ℝ)
 
+/-
 def SeqLimitPosInfty : Prop :=
-  A.final = none
-  ∧ ∀ M > 0, ∃ N : ℕ, ∀ n > N, A.map n > M
+  (∃ N, Set.Ioi N ⊆ Da)
+  ∧ ∀ M > 0, ∃ N : ℕ, ∀ n : Da, n > N → a n > M
 
 def SeqLimitNegInfty : Prop :=
-  A.final = none
-  ∧ ∀ M > 0, ∃ N : ℕ, ∀ n > N, A.map n < -M
+  (∃ N, Set.Ioi N ⊆ Da)
+  ∧ ∀ M > 0, ∃ N : ℕ, ∀ n : Da, n > N → a n < -M
 
 def SeqLimitInfty : Prop :=
-  A.final = none
-  ∧ ∀ M > 0, ∃ N : ℕ, ∀ n > N, |A.map n| > M
+  (∃ N, Set.Ioi N ⊆ Da)
+  ∧ ∀ M > 0, ∃ N : ℕ, ∀ n : Da, n > N → |a n| > M
+-/
 
 def FuncLimitPosInfty : Prop :=
-  (∃ δ > 0, Nbhd x₀ δ ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Nbhd x₀ δ, F.map x > M
+  (∃ δ > 0, Nbhd x₀ δ ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Nbhd x₀ δ → f x > M)
 
 def FuncLimitNegInfty : Prop :=
-  (∃ δ > 0, Nbhd x₀ δ ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Nbhd x₀ δ, F.map x < -M
+  (∃ δ > 0, Nbhd x₀ δ ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Nbhd x₀ δ → f x < -M)
 
 def FuncLimitInfty : Prop :=
-  (∃ δ > 0, Nbhd x₀ δ ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Nbhd x₀ δ, |F.map x| > M
+  (∃ δ > 0, Nbhd x₀ δ ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Nbhd x₀ δ → Real'.abs (f x) > M)
 
 def LeftLimitPosInfty : Prop :=
-  (∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Ioo (x₀ - δ) x₀, F.map x > M
+  (∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Ioo (x₀ - δ) x₀ → f x > M)
 
 def LeftLimitNegInfty : Prop :=
-  (∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Ioo (x₀ - δ) x₀, F.map x < -M
+  (∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Ioo (x₀ - δ) x₀ → f x < -M)
 
 def LeftLimitInfty : Prop :=
-  (∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Ioo (x₀ - δ) x₀, |F.map x| > M
+  (∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Ioo (x₀ - δ) x₀ → Real'.abs (f x) > M)
 
 def RightLimitPosInfty : Prop :=
-  (∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Ioo x₀ (x₀ + δ), F.map x > M
+  (∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Ioo x₀ (x₀ + δ) → f x > M)
 
 def RightLimitNegInfty : Prop :=
-  (∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Ioo x₀ (x₀ + δ), F.map x < -M
+  (∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Ioo x₀ (x₀ + δ) → f x < -M)
 
 def RightLimitInfty : Prop :=
-  (∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ δ > 0, ∀ x ∈ Ioo x₀ (x₀ + δ), |F.map x| > M
+  (∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ δ > 0,
+      ∀ x ∈ f.domain, x ∈ Ioo x₀ (x₀ + δ) → Real'.abs (f x) > M)
 
 def PosInftyLimitPosInfty : Prop :=
-  (∃ X > 0, Ioi X ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Ioi X, F.map x > M
+  (∃ X > 0, Ioi X ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      ∀ x ∈ f.domain, x ∈ Ioi X → f x > M)
 
 def PosInftyLimitNegInfty : Prop :=
-  (∃ X > 0, Ioi X ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Ioi X, F.map x < -M
+  (∃ X > 0, Ioi X ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      ∀ x ∈ f.domain, x ∈ Ioi X → f x < -M)
 
 def PosInftyLimitInfty : Prop :=
-  (∃ X > 0, Ioi X ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Ioi X, |F.map x| > M
+  (∃ X > 0, Ioi X ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      ∀ x ∈ f.domain, x ∈ Ioi X → Real'.abs (f x) > M)
 
 def NegInftyLimitPosInfty : Prop :=
-  (∃ X > 0, Iio (-X) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Iio (-X), F.map x > M
+  (∃ X > 0, Iio (-X) ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      ∀ x ∈ f.domain, x ∈ Iio (-X) → f x > M)
 
 def NegInftyLimitNegInfty : Prop :=
-  (∃ X > 0, Iio (-X) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Iio (-X), F.map x < -M
+  (∃ X > 0, Iio (-X) ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      ∀ x ∈ f.domain, x ∈ Iio (-X) → f x < -M)
 
 def NegInftyLimitInfty : Prop :=
-  (∃ X > 0, Iio (-X) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Iio (-X), |F.map x| > M
+  (∃ X > 0, Iio (-X) ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      ∀ x ∈ f.domain, x ∈ Iio (-X) → Real'.abs (f x) > M)
 
 def InftyLimitPosInfty : Prop :=
-  (∃ X > 0, Ioi X ⊆ F.domain ∧ Iio (-X) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Ioi X ∪ Iio (-X), F.map x > M
+  (∃ X > 0, Iio (-X) ∪ Ioi X ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      (∀ x ∈ f.domain, x ∈ Iio (-X) → f x > M)
+      ∧ (∀ x ∈ f.domain, x ∈ Ioi X → f x > M))
 
 def InftyLimitNegInfty : Prop :=
-  (∃ X > 0, Ioi X ⊆ F.domain ∧ Iio (-X) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Ioi X ∪ Iio (-X), F.map x < -M
+  (∃ X > 0, Iio (-X) ∪ Ioi X ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      (∀ x ∈ f.domain, x ∈ Iio (-X) → f x < -M)
+      ∧ (∀ x ∈ f.domain, x ∈ Ioi X → f x < -M))
 
 def InftyLimitInfty : Prop :=
-  (∃ X > 0, Ioi X ⊆ F.domain ∧ Iio (-X) ⊆ F.domain)
-  ∧ ∀ M > 0, ∃ X > 0, ∀ x ∈ Ioi X ∪ Iio (-X), |F.map x| > M
+  (∃ X > 0, Iio (-X) ∪ Ioi X ⊆ f.domain)
+  ∧ (∀ M > 0, ∃ X > 0,
+      (∀ x ∈ f.domain, x ∈ Iio (-X) → Real'.abs (f x) > M)
+      ∧ (∀ x ∈ f.domain, x ∈ Ioi X → Real'.abs (f x) > M))
 
 end
 
@@ -104,9 +128,10 @@ end
 /-! # Basic Properties of Infinite Limits -/
 
 section
-variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
+variable {x₀ : ℝ}
 
-@theorem SeqLimitPosInfty.toSeqLimitInfty
+/-
+#page theorem SeqLimitPosInfty.toSeqLimitInfty
   : SeqLimitPosInfty A → SeqLimitInfty A
 := by
   intro h
@@ -118,7 +143,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   intro n hn
   exact lt_of_lt_of_le (hN n hn) (le_abs_self _)
 
-@theorem SeqLimitNegInfty.toSeqLimitInfty
+#page theorem SeqLimitNegInfty.toSeqLimitInfty
   : SeqLimitNegInfty A → SeqLimitInfty A
 := by
   intro h
@@ -134,7 +159,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [h_abs]
   linarith [hN n hn]
 
-@theorem FuncLimitPosInfty.toFuncLimitInfty
+#page theorem FuncLimitPosInfty.toFuncLimitInfty
   : FuncLimitPosInfty F x₀ → FuncLimitInfty F x₀
 := by
   intro h
@@ -146,7 +171,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   intro x h_x
   exact lt_of_lt_of_le (hδ' x h_x) (le_abs_self _)
 
-@theorem FuncLimitNegInfty.toFuncLimitInfty
+#page theorem FuncLimitNegInfty.toFuncLimitInfty
   : FuncLimitNegInfty F x₀ → FuncLimitInfty F x₀
 := by
   intro h
@@ -162,7 +187,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [h_abs]
   linarith [hδ' x h_x]
 
-@theorem LeftLimitPosInfty.toLeftLimitInfty
+#page theorem LeftLimitPosInfty.toLeftLimitInfty
   : LeftLimitPosInfty F x₀ → LeftLimitInfty F x₀
 := by
   intro h
@@ -174,7 +199,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   intro x h_x
   exact lt_of_lt_of_le (hδ' x h_x) (le_abs_self _)
 
-@theorem LeftLimitNegInfty.toLeftLimitInfty
+#page theorem LeftLimitNegInfty.toLeftLimitInfty
   : LeftLimitNegInfty F x₀ → LeftLimitInfty F x₀
 := by
   intro h
@@ -190,7 +215,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [h_abs]
   linarith [hδ' x h_x]
 
-@theorem RightLimitPosInfty.toRightLimitInfty
+#page theorem RightLimitPosInfty.toRightLimitInfty
   : RightLimitPosInfty F x₀ → RightLimitInfty F x₀
 := by
   intro h
@@ -202,7 +227,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   intro x h_x
   exact lt_of_lt_of_le (hδ' x h_x) (le_abs_self _)
 
-@theorem RightLimitNegInfty.toRightLimitInfty
+#page theorem RightLimitNegInfty.toRightLimitInfty
   : RightLimitNegInfty F x₀ → RightLimitInfty F x₀
 := by
   intro h
@@ -218,7 +243,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [h_abs]
   linarith [hδ' x h_x]
 
-@theorem PosInftyLimitPosInfty.toPosInftyLimitInfty
+#page theorem PosInftyLimitPosInfty.toPosInftyLimitInfty
   : PosInftyLimitPosInfty F → PosInftyLimitInfty F
 := by
   intro h
@@ -230,7 +255,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   intro x h_x
   exact lt_of_lt_of_le (hM' x h_x) (le_abs_self _)
 
-@theorem PosInftyLimitNegInfty.toPosInftyLimitInfty
+#page theorem PosInftyLimitNegInfty.toPosInftyLimitInfty
   : PosInftyLimitNegInfty F → PosInftyLimitInfty F
 := by
   intro h
@@ -246,7 +271,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [h_abs]
   linarith [hM' x h_x]
 
-@theorem NegInftyLimitPosInfty.toNegInftyLimitInfty
+#page theorem NegInftyLimitPosInfty.toNegInftyLimitInfty
   : NegInftyLimitPosInfty F → NegInftyLimitInfty F
 := by
   intro h
@@ -258,7 +283,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   intro x h_x
   exact lt_of_lt_of_le (hM' x h_x) (le_abs_self _)
 
-@theorem NegInftyLimitNegInfty.toNegInftyLimitInfty
+#page theorem NegInftyLimitNegInfty.toNegInftyLimitInfty
   : NegInftyLimitNegInfty F → NegInftyLimitInfty F
 := by
   intro h
@@ -274,7 +299,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [h_abs]
   linarith [hM' x h_x]
 
-@theorem InftyLimitPosInfty.toInftyLimitInfty
+#page theorem InftyLimitPosInfty.toInftyLimitInfty
   : InftyLimitPosInfty F → InftyLimitInfty F
 := by
   intro h
@@ -286,7 +311,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   intro x h_x
   exact lt_of_lt_of_le (hM' x h_x) (le_abs_self _)
 
-@theorem InftyLimitNegInfty.toInftyLimitInfty
+#page theorem InftyLimitNegInfty.toInftyLimitInfty
   : InftyLimitNegInfty F → InftyLimitInfty F
 := by
   intro h
@@ -301,7 +326,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [abs_of_neg h_x_neg]
   linarith [hM' x h_x]
 
-@theorem SeqLimitPosInfty.Congr {B : RSequence}
+#page theorem SeqLimitPosInfty.Congr {B : RSequence}
     (h_lim : SeqLimitPosInfty A)
     (h_B_inf : B.final = none)
     (h_congr : ∃ N : ℕ, ∀ n > N, A.map n = B.map n)
@@ -317,7 +342,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [← hN n (lt_of_le_of_lt (Nat.le_max_left _ _) hn)]
   exact hK n (lt_of_le_of_lt (Nat.le_max_right _ _) hn)
 
-@theorem SeqLimitNegInfty.Congr {B : RSequence}
+#page theorem SeqLimitNegInfty.Congr {B : RSequence}
     (h_lim : SeqLimitNegInfty A)
     (h_B_inf : B.final = none)
     (h_congr : ∃ N : ℕ, ∀ n > N, A.map n = B.map n)
@@ -333,7 +358,7 @@ variable {A : RSequence} {F : RFunction} {x₀ : ℝ}
   rw [← hN n (lt_of_le_of_lt (Nat.le_max_left _ _) hn)]
   exact hK n (lt_of_le_of_lt (Nat.le_max_right _ _) hn)
 
-@theorem SeqLimitInfty.Congr {B : RSequence}
+#page theorem SeqLimitInfty.Congr {B : RSequence}
     (h_lim : SeqLimitInfty A)
     (h_B_inf : B.final = none)
     (h_congr : ∃ N : ℕ, ∀ n > N, A.map n = B.map n)
@@ -447,7 +472,7 @@ private theorem inftyLimitCongr
   exact ⟨⟨X, hX, fun x h_x => hdom (Or.inl h_x),
     fun x h_x => hdom (Or.inr h_x)⟩, h_result.2⟩
 
-@theorem FuncLimitPosInfty.Congr {G : RFunction}
+#page theorem FuncLimitPosInfty.Congr {G : RFunction}
     (h_lim : FuncLimitPosInfty F x₀)
     (h_congr : ∃ δ > 0, Nbhd x₀ δ ⊆ G.domain ∧
       ∀ x ∈ Nbhd x₀ δ, F.map x = G.map x)
@@ -457,7 +482,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, nbhdMinSubset⟩
 
-@theorem FuncLimitNegInfty.Congr {G : RFunction}
+#page theorem FuncLimitNegInfty.Congr {G : RFunction}
     (h_lim : FuncLimitNegInfty F x₀)
     (h_congr : ∃ δ > 0, Nbhd x₀ δ ⊆ G.domain ∧
       ∀ x ∈ Nbhd x₀ δ, F.map x = G.map x)
@@ -467,7 +492,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, nbhdMinSubset⟩
 
-@theorem FuncLimitInfty.Congr {G : RFunction}
+#page theorem FuncLimitInfty.Congr {G : RFunction}
     (h_lim : FuncLimitInfty F x₀)
     (h_congr : ∃ δ > 0, Nbhd x₀ δ ⊆ G.domain ∧
       ∀ x ∈ Nbhd x₀ δ, F.map x = G.map x)
@@ -477,7 +502,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, nbhdMinSubset⟩
 
-@theorem LeftLimitPosInfty.Congr {G : RFunction}
+#page theorem LeftLimitPosInfty.Congr {G : RFunction}
     (h_lim : LeftLimitPosInfty F x₀)
     (h_congr : ∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ G.domain ∧
       ∀ x ∈ Ioo (x₀ - δ) x₀, F.map x = G.map x)
@@ -487,7 +512,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, leftMinSubset⟩
 
-@theorem LeftLimitNegInfty.Congr {G : RFunction}
+#page theorem LeftLimitNegInfty.Congr {G : RFunction}
     (h_lim : LeftLimitNegInfty F x₀)
     (h_congr : ∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ G.domain ∧
       ∀ x ∈ Ioo (x₀ - δ) x₀, F.map x = G.map x)
@@ -497,7 +522,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, leftMinSubset⟩
 
-@theorem LeftLimitInfty.Congr {G : RFunction}
+#page theorem LeftLimitInfty.Congr {G : RFunction}
     (h_lim : LeftLimitInfty F x₀)
     (h_congr : ∃ δ > 0, Ioo (x₀ - δ) x₀ ⊆ G.domain ∧
       ∀ x ∈ Ioo (x₀ - δ) x₀, F.map x = G.map x)
@@ -507,7 +532,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, leftMinSubset⟩
 
-@theorem RightLimitPosInfty.Congr {G : RFunction}
+#page theorem RightLimitPosInfty.Congr {G : RFunction}
     (h_lim : RightLimitPosInfty F x₀)
     (h_congr : ∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ G.domain ∧
       ∀ x ∈ Ioo x₀ (x₀ + δ), F.map x = G.map x)
@@ -517,7 +542,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, rightMinSubset⟩
 
-@theorem RightLimitNegInfty.Congr {G : RFunction}
+#page theorem RightLimitNegInfty.Congr {G : RFunction}
     (h_lim : RightLimitNegInfty F x₀)
     (h_congr : ∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ G.domain ∧
       ∀ x ∈ Ioo x₀ (x₀ + δ), F.map x = G.map x)
@@ -527,7 +552,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, rightMinSubset⟩
 
-@theorem RightLimitInfty.Congr {G : RFunction}
+#page theorem RightLimitInfty.Congr {G : RFunction}
     (h_lim : RightLimitInfty F x₀)
     (h_congr : ∃ δ > 0, Ioo x₀ (x₀ + δ) ⊆ G.domain ∧
       ∀ x ∈ Ioo x₀ (x₀ + δ), F.map x = G.map x)
@@ -537,7 +562,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨min r s, lt_min h_r hs, rightMinSubset⟩
 
-@theorem PosInftyLimitPosInfty.Congr {G : RFunction}
+#page theorem PosInftyLimitPosInfty.Congr {G : RFunction}
     (h_lim : PosInftyLimitPosInfty F)
     (h_congr : ∃ X > 0, Ioi X ⊆ G.domain ∧
       ∀ x ∈ Ioi X, F.map x = G.map x)
@@ -547,7 +572,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨max r s, lt_of_lt_of_le h_r (le_max_left r s), ioiMaxSubset⟩
 
-@theorem PosInftyLimitNegInfty.Congr {G : RFunction}
+#page theorem PosInftyLimitNegInfty.Congr {G : RFunction}
     (h_lim : PosInftyLimitNegInfty F)
     (h_congr : ∃ X > 0, Ioi X ⊆ G.domain ∧
       ∀ x ∈ Ioi X, F.map x = G.map x)
@@ -557,7 +582,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨max r s, lt_of_lt_of_le h_r (le_max_left r s), ioiMaxSubset⟩
 
-@theorem PosInftyLimitInfty.Congr {G : RFunction}
+#page theorem PosInftyLimitInfty.Congr {G : RFunction}
     (h_lim : PosInftyLimitInfty F)
     (h_congr : ∃ X > 0, Ioi X ⊆ G.domain ∧
       ∀ x ∈ Ioi X, F.map x = G.map x)
@@ -567,7 +592,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨max r s, lt_of_lt_of_le h_r (le_max_left r s), ioiMaxSubset⟩
 
-@theorem NegInftyLimitPosInfty.Congr {G : RFunction}
+#page theorem NegInftyLimitPosInfty.Congr {G : RFunction}
     (h_lim : NegInftyLimitPosInfty F)
     (h_congr : ∃ X > 0, Iio (-X) ⊆ G.domain ∧
       ∀ x ∈ Iio (-X), F.map x = G.map x)
@@ -577,7 +602,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨max r s, lt_of_lt_of_le h_r (le_max_left r s), iioMaxSubset⟩
 
-@theorem NegInftyLimitNegInfty.Congr {G : RFunction}
+#page theorem NegInftyLimitNegInfty.Congr {G : RFunction}
     (h_lim : NegInftyLimitNegInfty F)
     (h_congr : ∃ X > 0, Iio (-X) ⊆ G.domain ∧
       ∀ x ∈ Iio (-X), F.map x = G.map x)
@@ -587,7 +612,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨max r s, lt_of_lt_of_le h_r (le_max_left r s), iioMaxSubset⟩
 
-@theorem NegInftyLimitInfty.Congr {G : RFunction}
+#page theorem NegInftyLimitInfty.Congr {G : RFunction}
     (h_lim : NegInftyLimitInfty F)
     (h_congr : ∃ X > 0, Iio (-X) ⊆ G.domain ∧
       ∀ x ∈ Iio (-X), F.map x = G.map x)
@@ -597,7 +622,7 @@ private theorem inftyLimitCongr
   intro r s h_r hs
   exact ⟨max r s, lt_of_lt_of_le h_r (le_max_left r s), iioMaxSubset⟩
 
-@theorem InftyLimitPosInfty.Congr {G : RFunction}
+#page theorem InftyLimitPosInfty.Congr {G : RFunction}
     (h_lim : InftyLimitPosInfty F)
     (h_congr : ∃ X > 0, Ioi X ⊆ G.domain ∧ Iio (-X) ⊆ G.domain ∧
       ∀ x ∈ Ioi X ∪ Iio (-X), F.map x = G.map x)
@@ -605,7 +630,7 @@ private theorem inftyLimitCongr
 := by
   exact inftyLimitCongr (q := fun M y => y > M) h_lim h_congr
 
-@theorem InftyLimitNegInfty.Congr {G : RFunction}
+#page theorem InftyLimitNegInfty.Congr {G : RFunction}
     (h_lim : InftyLimitNegInfty F)
     (h_congr : ∃ X > 0, Ioi X ⊆ G.domain ∧ Iio (-X) ⊆ G.domain ∧
       ∀ x ∈ Ioi X ∪ Iio (-X), F.map x = G.map x)
@@ -613,7 +638,7 @@ private theorem inftyLimitCongr
 := by
   exact inftyLimitCongr (q := fun M y => y < -M) h_lim h_congr
 
-@theorem InftyLimitInfty.Congr {G : RFunction}
+#page theorem InftyLimitInfty.Congr {G : RFunction}
     (h_lim : InftyLimitInfty F)
     (h_congr : ∃ X > 0, Ioi X ⊆ G.domain ∧ Iio (-X) ⊆ G.domain ∧
       ∀ x ∈ Ioi X ∪ Iio (-X), F.map x = G.map x)
@@ -621,7 +646,7 @@ private theorem inftyLimitCongr
 := by
   exact inftyLimitCongr (q := fun M y => |y| > M) h_lim h_congr
 
-@theorem SeqLimitPosInfty.neg
+#page theorem SeqLimitPosInfty.neg
   : SeqLimitPosInfty A → SeqLimitNegInfty (-A)
 := by
   intro ⟨h_final, h_pos⟩
@@ -633,7 +658,7 @@ private theorem inftyLimitCongr
   change -A.map n < -M
   linarith [hN n hn]
 
-@theorem SeqLimitNegInfty.neg
+#page theorem SeqLimitNegInfty.neg
   : SeqLimitNegInfty A → SeqLimitPosInfty (-A)
 := by
   intro ⟨h_final, h_neg⟩
@@ -645,7 +670,7 @@ private theorem inftyLimitCongr
   change M < -A.map n
   linarith [hN n hn]
 
-@theorem FuncLimitPosInfty.neg
+#page theorem FuncLimitPosInfty.neg
   : FuncLimitPosInfty F x₀ → FuncLimitNegInfty (-F) x₀
 := by
   intro ⟨h_dom, h_pos⟩
@@ -657,7 +682,7 @@ private theorem inftyLimitCongr
   change -F.map x < -M
   linarith [hδ' x h_x]
 
-@theorem FuncLimitNegInfty.neg
+#page theorem FuncLimitNegInfty.neg
   : FuncLimitNegInfty F x₀ → FuncLimitPosInfty (-F) x₀
 := by
   intro ⟨h_dom, h_neg⟩
@@ -669,7 +694,7 @@ private theorem inftyLimitCongr
   change M < -F.map x
   linarith [hδ' x h_x]
 
-@theorem LeftLimitPosInfty.neg
+#page theorem LeftLimitPosInfty.neg
   : LeftLimitPosInfty F x₀ → LeftLimitNegInfty (-F) x₀
 := by
   intro ⟨h_dom, h_pos⟩
@@ -681,7 +706,7 @@ private theorem inftyLimitCongr
   change -F.map x < -M
   linarith [hδ' x h_x]
 
-@theorem LeftLimitNegInfty.neg
+#page theorem LeftLimitNegInfty.neg
   : LeftLimitNegInfty F x₀ → LeftLimitPosInfty (-F) x₀
 := by
   intro ⟨h_dom, h_neg⟩
@@ -693,7 +718,7 @@ private theorem inftyLimitCongr
   change M < -F.map x
   linarith [hδ' x h_x]
 
-@theorem RightLimitPosInfty.neg
+#page theorem RightLimitPosInfty.neg
   : RightLimitPosInfty F x₀ → RightLimitNegInfty (-F) x₀
 := by
   intro ⟨h_dom, h_pos⟩
@@ -705,7 +730,7 @@ private theorem inftyLimitCongr
   change -F.map x < -M
   linarith [hδ' x h_x]
 
-@theorem RightLimitNegInfty.neg
+#page theorem RightLimitNegInfty.neg
   : RightLimitNegInfty F x₀ → RightLimitPosInfty (-F) x₀
 := by
   intro ⟨h_dom, h_neg⟩
@@ -717,7 +742,7 @@ private theorem inftyLimitCongr
   change M < -F.map x
   linarith [hδ' x h_x]
 
-@theorem PosInftyLimitPosInfty.neg
+#page theorem PosInftyLimitPosInfty.neg
   : PosInftyLimitPosInfty F → PosInftyLimitNegInfty (-F)
 := by
   intro ⟨h_dom, h_pos⟩
@@ -729,7 +754,7 @@ private theorem inftyLimitCongr
   change -F.map x < -K
   linarith [hM' x h_x]
 
-@theorem PosInftyLimitNegInfty.neg
+#page theorem PosInftyLimitNegInfty.neg
   : PosInftyLimitNegInfty F → PosInftyLimitPosInfty (-F)
 := by
   intro ⟨h_dom, h_neg⟩
@@ -741,7 +766,7 @@ private theorem inftyLimitCongr
   change K < -F.map x
   linarith [hM' x h_x]
 
-@theorem NegInftyLimitPosInfty.neg
+#page theorem NegInftyLimitPosInfty.neg
   : NegInftyLimitPosInfty F → NegInftyLimitNegInfty (-F)
 := by
   intro ⟨h_dom, h_pos⟩
@@ -753,7 +778,7 @@ private theorem inftyLimitCongr
   change -F.map x < -K
   linarith [hM' x h_x]
 
-@theorem NegInftyLimitNegInfty.neg
+#page theorem NegInftyLimitNegInfty.neg
   : NegInftyLimitNegInfty F → NegInftyLimitPosInfty (-F)
 := by
   intro ⟨h_dom, h_neg⟩
@@ -765,7 +790,7 @@ private theorem inftyLimitCongr
   change K < -F.map x
   linarith [hM' x h_x]
 
-@theorem InftyLimitPosInfty.neg
+#page theorem InftyLimitPosInfty.neg
   : InftyLimitPosInfty F → InftyLimitNegInfty (-F)
 := by
   intro ⟨h_dom, h_pos⟩
@@ -777,7 +802,7 @@ private theorem inftyLimitCongr
   change -F.map x < -K
   linarith [hM' x h_x]
 
-@theorem InftyLimitNegInfty.neg
+#page theorem InftyLimitNegInfty.neg
   : InftyLimitNegInfty F → InftyLimitPosInfty (-F)
 := by
   intro ⟨h_dom, h_neg⟩
@@ -789,12 +814,12 @@ private theorem inftyLimitCongr
   change K < -F.map x
   linarith [hM' x h_x]
 
-@theorem SeqLimitInfty.notBounded
-  : SeqLimitInfty A → ¬ SeqBounded A
+#page theorem SeqLimitInfty.notBounded
+  : SeqLimitInfty A → ¬ A.isBounded
 := by
   intro ⟨h_final, h⟩ h_bounded
   have h_bounded' : ∃ B > 0, ∀ n ∈ Ici A.init, |A.map n| < B := by
-    simpa [SeqBounded, h_final] using h_bounded
+    simpa [RSequence.isBounded, h_final] using h_bounded
   rcases h_bounded' with ⟨B, hB, h_bound⟩
   rcases h B hB with ⟨N, hN⟩
   have hn_init : N + A.init + 1 ∈ Ici A.init := by
@@ -806,8 +831,8 @@ private theorem inftyLimitCongr
   have h_large := hN (N + A.init + 1) hn_gt
   linarith
 
-@theorem FuncLimitInfty.notBounded
-  : FuncLimitInfty F x₀ → ¬ FuncLocalBounded F x₀
+#page theorem FuncLimitInfty.notBounded
+  : FuncLimitInfty F x₀ → ¬ F.isLocallyBounded x₀
 := by
   intro ⟨h_dom, h_inf⟩ ⟨δ₀, hδ₀, M, hM, h_bound⟩
   rcases h_dom with ⟨δ₁, hδ₁, hδ₁'⟩
@@ -848,8 +873,8 @@ private theorem inftyLimitCongr
     exact hδ₂' x h_x_nbhd₂
   linarith
 
-@theorem LeftLimitInfty.notBounded
-  : LeftLimitInfty F x₀ → ¬ FuncLocalBounded F x₀
+#page theorem LeftLimitInfty.notBounded
+  : LeftLimitInfty F x₀ → ¬ F.isLocallyBounded x₀
 := by
   intro ⟨h_dom, h_inf⟩ ⟨δ₀, hδ₀, M, hM, h_bound⟩
   rcases h_dom with ⟨δ₁, hδ₁, hδ₁'⟩
@@ -883,8 +908,8 @@ private theorem inftyLimitCongr
   have h_large : M + 1 < |F.map x| := hδ₂' x h_x_left
   linarith
 
-@theorem RightLimitInfty.notBounded
-  : RightLimitInfty F x₀ → ¬ FuncLocalBounded F x₀
+#page theorem RightLimitInfty.notBounded
+  : RightLimitInfty F x₀ → ¬ F.isLocallyBounded x₀
 := by
   intro ⟨h_dom, h_inf⟩ ⟨δ₀, hδ₀, M, hM, h_bound⟩
   rcases h_dom with ⟨δ₁, hδ₁, hδ₁'⟩
@@ -924,8 +949,8 @@ private theorem inftyLimitCongr
   have h_large : M + 1 < |F.map x| := hδ₂' x h_x_right
   linarith
 
-@theorem PosInftyLimitInfty.notBounded
-  : PosInftyLimitInfty F → ¬ FuncLocalBounded_PosInfty F
+#page theorem PosInftyLimitInfty.notBounded
+  : PosInftyLimitInfty F → ¬ F.isLocallyBoundedAtPosInfty
 := by
   intro ⟨h_dom, h_inf⟩ ⟨M₁, hM₁, M₂, hM₂, h_bound⟩
   rcases h_dom with ⟨M₃, hM₃, hM₃'⟩
@@ -952,8 +977,8 @@ private theorem inftyLimitCongr
   have h_large : M₂ + 1 < |F.map x| := hM₄' x h_x
   linarith
 
-@theorem NegInftyLimitInfty.notBounded
-  : NegInftyLimitInfty F → ¬ FuncLocalBounded_NegInfty F
+#page theorem NegInftyLimitInfty.notBounded
+  : NegInftyLimitInfty F → ¬ F.isLocallyBoundedAtNegInfty
 := by
   intro ⟨h_dom, h_inf⟩ ⟨M₁, hM₁, M₂, hM₂, h_bound⟩
   rcases h_dom with ⟨M₃, hM₃, hM₃'⟩
@@ -980,8 +1005,8 @@ private theorem inftyLimitCongr
   have h_large : M₂ + 1 < |F.map x| := hM₄' x h_x
   linarith
 
-@theorem InftyLimitInfty.notBounded
-  : InftyLimitInfty F → ¬ FuncBounded F
+#page theorem InftyLimitInfty.notBounded
+  : InftyLimitInfty F → ¬ F.isBounded
 := by
   intro ⟨h_dom, h_inf⟩ ⟨B, hB, h_bound⟩
   rcases h_inf (B + 1) (by linarith) with ⟨M, hM, hM'⟩
@@ -1440,8 +1465,8 @@ theorem InftyLimitPosInfty.notNegInfty
 theorem InftyLimitNegInfty.notPosInfty
   : InftyLimitNegInfty F → ¬ InftyLimitPosInfty F
 := Imp.swap.mp InftyLimitPosInfty.notNegInfty
+-/
 
 end
 
-
-page_end
+end Calculus_21

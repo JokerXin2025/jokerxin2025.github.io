@@ -1,28 +1,81 @@
-import «Calculus_21».Integral.Defs
-import «Calculus_21».Limit.Expr.Init
+/-
+    «Calculus_21».Integral.Expr.Init
+    Released under Apache 2.0 license as described in the file LICENSE.
+    Authors: JokerXin
+-/
 
+import PolyCalc
+import «Calculus_21».Integral.Defs
+
+/-- Abstract results for definite integrals. The failure cases refer to the
+absence of a finite proper Riemann integral, not to failure of an antiderivative. -/
+inductive IntegralValue
+| finite (a : ℝ)
+| posInfty
+| negInfty
+/-- The integrand is unbounded on the open integration interval.
+This does not assert divergence of an improper integral. -/
+| unbounded
+/-- The Riemann sums fail to converge through oscillation.
+Oscillation of the integrand alone does not imply this result. -/
+| oscillatory
+/-- No finite proper integral exists; the cause is unspecified. -/
+| nonIntegrable
+| unknown
+
+namespace IntegralValue
+
+inductive fallbackCore : IntegralValue → IntegralValue → Prop
+| pos_infty_nonIntegrable : fallbackCore .posInfty .nonIntegrable
+| neg_infty_nonIntegrable : fallbackCore .negInfty .nonIntegrable
+| unbounded_nonIntegrable : fallbackCore .unbounded .nonIntegrable
+| oscillatory_nonIntegrable : fallbackCore .oscillatory .nonIntegrable
+| unknown (A : IntegralValue) : fallbackCore A .unknown
+
+def isProper : IntegralValue → Prop
+| finite _  => True
+| _         => False
+
+instance : PolySystem IntegralValue where
+  fallbackCore := fallbackCore
+
+instance : PolySystemWithTop IntegralValue where
+  top := .unknown
+  terminal := fun A => PolyCalc.pe_of_fallbackCore <| .unknown A
+
+instance : PolySystemWithProper IntegralValue where
+  isProper := isProper
+  rigid A B := fun h _ => by cases B <;> cases h <;> trivial
+
+instance : PolySystemWithProperCtor IntegralValue ℝ where
+  ctor := .finite
+  ctor_isProper _ := by constructor
+
+notation "pos_infty"  => IntegralValue.posInfty
+notation "+∞"         => IntegralValue.posInfty
+notation "neg_infty"  => IntegralValue.negInfty
+notation "-∞"         => IntegralValue.negInfty
+notation "non_integrable" => IntegralValue.nonIntegrable
+notation "non_integrable" => IntegralValue.nonIntegrable
+
+end IntegralValue
 
 open Classical in
-noncomputable def IntegralExpr (f : ℝ → ℝ) (a b : ℝ) : LimitValue :=
+/-- Evaluate the proper Riemann integral, recording known nonintegrability.
+The more specific failure constructors are reserved for future refinements
+of the evaluator; this definition returns only `finite` or `nonIntegrable`. -/
+noncomputable def IntegralExpr (f : ℝ → ℝ) (a b : ℝ) : IntegralValue :=
   if h : (total f).isIntegrableOn a b then the (choose h)
-  else unknown
+  else .nonIntegrable
 
 notation "∫" "_[" a "," b "]" => (IntegralExpr · a b)
 
--- The binder scopes over the body only; both bounds retain their outer scope.
--- Backtrack to the function notation when there is no trailing differential.
-syntax:max atomic("∫" "_[" term "," term "]" term "d" ident) : term
-macro_rules
-| `(∫_[$a,$b] $body:term d $x:ident) => `(
-  IntegralExpr (fun $x : ℝ => $body) $a $b
-)
-
 section
-variable {F : RFunction} {f g : ℝ → ℝ} {a b k : ℝ}
+variable {F : RFunction} {f g : ℝ → ℝ} {a b k I₁ : ℝ}
 
 open Classical in
-theorem IntegralExpr.finite_iff {value : ℝ}
-  : ∫_[a,b] f = the value ↔ DefIntegral (total f) a b value
+theorem IntegralExpr.pe_finite_iff
+  : ∫_[a,b] f = the I₁ ↔ Integral (total f) a b I₁
 := by
   beta_reduce
   unfold IntegralExpr
@@ -30,7 +83,7 @@ theorem IntegralExpr.finite_iff {value : ℝ}
   · rename_i h
     constructor
     · intro heq
-      have hv := LimitValue.finite.inj heq
+      have hv := IntegralValue.finite.inj heq
       exact hv ▸ choose_spec h
     · intro hv
       exact congrArg the ((choose_spec h).unique hv)
@@ -39,119 +92,35 @@ theorem IntegralExpr.finite_iff {value : ℝ}
     · intro heq
       cases heq
     · intro hv
-      exact (h hv.isIntegrableOn).elim
+      exact (h ⟨I₁, hv⟩).elim
 
-theorem IntegralExpr.unknown_iff : ∫_[a,b] f = unknown ↔
-    ¬ (total f).isIntegrableOn a b
+theorem IntegralExpr.nonIntegrable_iff
+  : ∫_[a,b] f = .nonIntegrable ↔ ¬ (total f).isIntegrableOn a b
 := by
   beta_reduce
   unfold IntegralExpr
-  grind
+  split
+  · rename_i h
+    constructor
+    · intro heq
+      cases heq
+    · exact fun hn => (hn h).elim
+  · rename_i h
+    exact ⟨fun _ => h, fun _ => rfl⟩
 
-theorem IntegralExpr.finite_iff_of_domain {value : ℝ}
-    (hdom : Integral.interval a b ⊆ F.domain)
-  : ∫_[a,b] F.map = the value ↔ DefIntegral F a b value
+open Classical in
+theorem IntegralExpr.ne_unknown
+  : ∫_[a,b] f ≠ unknown
 := by
-  rw [finite_iff]
+  beta_reduce
+  unfold IntegralExpr
+  split <;> intro h <;> cases h
+
+theorem IntegralExpr.finite_iff_of_domain
+    (hdom : Ioo' a b ⊆ F.domain)
+  : ∫_[a,b] F.map = the I₁ ↔ Integral F a b I₁
+:= by
+  rw [pe_finite_iff]
   exact ⟨fun h => h.congr hdom (fun _ _ => rfl), fun h => h.total⟩
-
-theorem IntegralExpr.emptyInternal
-  : ∫_[a,a] f = the 0
-:= finite_iff.mpr (DefIntegral.same trivial)
-
-theorem IntegralExpr.Constant
-  : ∫_[a,b] (fun _ ↦ k) = the (k * (b - a))
-:= finite_iff.mpr (DefIntegral.const k a b)
-
-theorem IntegralExpr.reverseInternal
-  : ∫_[b,a] f = - ∫_[a,b] f
-:= by
-  classical
-  by_cases h : (total f).isIntegrableOn a b
-  · obtain ⟨v, hv⟩ := h
-    rw [finite_iff.mpr hv, finite_iff.mpr hv.reverse]
-    rfl
-  · have hr : ¬ (total f).isIntegrableOn b a := fun hr => h hr.reverse
-    rw [unknown_iff.mpr h, unknown_iff.mpr hr]
-    rfl
-
-theorem IntegralExpr.SMul
-  : ∫_[a,b] (k • f) =. the k * ∫_[a,b] f
-:= by
-  classical
-  by_cases h : (total f).isIntegrableOn a b
-  · obtain ⟨v, hv⟩ := h
-    rw [finite_iff.mpr hv]
-    apply PolyCalc.pe_of_eq
-    exact finite_iff.mpr (hv.smul k).total
-  · rw [unknown_iff.mpr h]
-    exact PolyCalc.pe_unknown _
-
-theorem IntegralExpr.Neg
-  : ∫_[a,b] (-f) =. - ∫_[a,b] f
-:= by
-  classical
-  by_cases h : (total f).isIntegrableOn a b
-  · obtain ⟨v, hv⟩ := h
-    rw [finite_iff.mpr hv]
-    apply PolyCalc.pe_of_eq
-    apply finite_iff.mpr
-    have hn := (hv.smul (-1)).congr (G := total (-f))
-      (fun _ _ => trivial) (fun x _ => by change -1 * f x = -f x; ring)
-    simpa only [neg_one_mul] using hn
-  · rw [unknown_iff.mpr h]
-    exact PolyCalc.pe_unknown _
-
-theorem IntegralExpr.Add
-  : ∫_[a,b] (f + g) =. ∫_[a,b] f + ∫_[a,b] g
-:= by
-  classical
-  by_cases hf : (total f).isIntegrableOn a b
-  · obtain ⟨v, hv⟩ := hf
-    rw [finite_iff.mpr hv]
-    by_cases hg : (total g).isIntegrableOn a b
-    · obtain ⟨w, hw⟩ := hg
-      rw [finite_iff.mpr hw]
-      exact PolyCalc.pe_of_eq (finite_iff.mpr (hv.add hw).total)
-    · rw [unknown_iff.mpr hg]
-      exact PolyCalc.pe_unknown _
-  · rw [unknown_iff.mpr hf]
-    have h : unknown + IntegralExpr g a b = (unknown : LimitValue) := by
-      cases IntegralExpr g a b <;> rfl
-    rw [h]
-    exact PolyCalc.pe_unknown _
-
-theorem IntegralExpr.Sub
-  : ∫_[a,b] (f - g) =. ∫_[a,b] f - ∫_[a,b] g
-:= by
-  classical
-  by_cases hf : (total f).isIntegrableOn a b
-  · obtain ⟨v, hv⟩ := hf
-    rw [finite_iff.mpr hv]
-    by_cases hg : (total g).isIntegrableOn a b
-    · obtain ⟨w, hw⟩ := hg
-      rw [finite_iff.mpr hw]
-      apply PolyCalc.pe_of_eq
-      apply finite_iff.mpr
-      convert (hv.add (hw.smul (-1))).congr (G := total (f - g))
-        (fun _ _ => trivial) (fun x _ => by change f x + -1 * g x = f x - g x; ring)
-        using 1
-      ring
-    · rw [unknown_iff.mpr hg]
-      exact PolyCalc.pe_unknown _
-  · rw [unknown_iff.mpr hf]
-    have h : unknown - IntegralExpr g a b = (unknown : LimitValue) := by
-      cases IntegralExpr g a b <;> rfl
-    rw [h]
-    exact PolyCalc.pe_unknown _
-
-theorem Integral.toIntegralExpr {value : ℝ}
-  : DefIntegral F a b value → ∫_[a,b] F.map =. the value
-:= fun h => LimitValue.finite_iff.mpr (IntegralExpr.finite_iff.mpr h.total)
-
-theorem Integral.fromIntegralExpr {value : ℝ}
-    (h_dom : Integral.interval a b ⊆ F.domain)
-  : ∫_[a,b] F.map =. the value → DefIntegral F a b value
-:= fun h => (IntegralExpr.finite_iff_of_domain h_dom).mp (LimitValue.finite_iff.mp h)
 
 end

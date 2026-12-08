@@ -1,170 +1,171 @@
 /-
     «Calculus_21».Integral.Tactics.Table
-    Released under MIT license as described in the file LICENSE.
+    Released under Apache 2.0 license as described in the file LICENSE.
     Authors: JokerXin
 -/
 
-import «Calculus_21».Integral.Expr.Indefinite
-import «Calculus_21».Differential.Tactics.Calc
-import Calculus_21.Function.Tactics.CountableZeros
-set_option linter.style.header false
+import «Calculus_21».Integral.PrimitiveExpr.Init
+import «Calculus_21».Derivative.Tactics.Calc
+import «Calculus_21».Function.Tactics.CountableZeros
 
-
-/-! # Preparations -/
 
 class AutoPrimitive (f : ℝ → ℝ)
     (f' : outParam (ℝ → ℝ)) (cond : outParam Prop) where
   eq : cond → ∫ f' =. prim f
 
-private instance primitive_patch₁ {k : ℝ}
-  : AutoPrimitive (k + ·) (fun _ ↦ 1) True where
-  eq := sorry
+section
 
-private instance primitive_patch₁' {f F : ℝ → ℝ} {k : ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive ((k + ·) ∘ F) (fun x ↦ f x) c where
-  eq := sorry
+variable {C k a : ℝ} {f g f' g' : ℝ → ℝ} {c₁ c₂ : Prop}
+-- Integral exceptions are counted on all of `ℝ`, including points where a
+-- partially defined expression's natural domain would exclude its zeros.
+local notation "CZ" => (fun f : ℝ → ℝ => RFunction.CountableZeros (total f))
 
-private instance primitive_patch₂ {k : ℝ}
-  : AutoPrimitive (k - ·) (fun _ ↦ -1) True where
-  eq := sorry
+private instance primitive_patch₁
+  : AutoPrimitive (k + ·) (fun _ ↦ 1) True
+:= sorry
 
-private instance primitive_patch₂' {f F : ℝ → ℝ} {k : ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive ((k - ·) ∘ F) (fun x ↦ - f x) c where
-  eq := sorry
+private instance primitive_patch₁'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((k + ·) ∘ f) (fun x ↦ f' x) c₁
+:= sorry
 
-private instance primitive_patch₃ {k : ℝ}
-  : AutoPrimitive (k * ·) (fun _ ↦ k) True where
-  eq := sorry
+private instance primitive_patch₂
+  : AutoPrimitive (k - ·) (fun _ ↦ -1) True
+:= sorry
 
-private instance primitive_patch₃' {f F : ℝ → ℝ} {k : ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive ((k * ·) ∘ F) (fun x ↦ k * f x) c where
-  eq := sorry
+private instance primitive_patch₂'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((k - ·) ∘ f) (fun x ↦ - f' x) c₁
+:= sorry
 
-private instance primitive_patch₄ {k : ℝ}
-  : AutoPrimitive (k / ·) (fun x ↦ -k / x ^ 2) True where
-  eq := sorry
+private instance primitive_patch₃
+  : AutoPrimitive (k * ·) (fun _ ↦ k) True
+:= sorry
 
-private instance primitive_patch₄' {f F : ℝ → ℝ} {k : ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive ((k / ·) ∘ F) (fun x ↦ -k * f x / F x ^ 2)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq h := by
-    have hk : ∫ (fun _ ↦ (0 : ℝ)) =. prim (fun _ ↦ k) :=
-      IndefiniteExpr.spec.mpr ⟨∅, Set.countable_empty, fun _ _ => DerivExpr.Constant⟩
-    have hd := IndefiniteExpr.Div hk (AutoPrimitive.eq h.1) h.2
-    simpa only [Function.comp_def, zero_mul, zero_sub, neg_mul] using hd
+private instance primitive_patch₃'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((k * ·) ∘ f) (fun x ↦ k * f' x) c₁
+:= sorry
+
+private instance primitive_patch₄
+  : AutoPrimitive (k / ·) (fun x ↦ -k / x ^ 2) True
+:= sorry
+
+private instance primitive_patch₄'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((k / ·) ∘ f) (fun x ↦ -k * f' x / f x ^ 2) (c₁ ∧ CZ f)
+:= sorry
 
 private instance primitive_patch₅
-  : AutoPrimitive (-·) (fun _ ↦ -1) True where
-  eq := sorry
+  : AutoPrimitive (-·) (fun _ ↦ -1) True
+:= sorry
 
-private instance primitive_patch₅' {f F : ℝ → ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive ((-·) ∘ F) (fun x ↦ - f x) c where
-  eq := sorry
+private instance primitive_patch₅'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((-·) ∘ f) (fun x ↦ - f' x) c₁
+:= sorry
 
 private instance primitive_patch₆
-  : AutoPrimitive (·⁻¹) (fun x ↦ -1 / x ^ 2) True where
-  eq := sorry
+  : AutoPrimitive (·⁻¹) (fun x ↦ -1 / x ^ 2) True
+:= sorry
 
-private instance primitive_patch₆' {f F : ℝ → ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive ((·⁻¹) ∘ F) (fun x ↦ - f x / F x ^ 2)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq h := IndefiniteExpr.Inv (AutoPrimitive.eq h.1) h.2
+private instance primitive_patch₆'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((·⁻¹) ∘ f) (fun x ↦ - f' x / f x ^ 2) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_Constant {C : ℝ}
-  : AutoPrimitive (const C) (fun _ ↦ 0) True := sorry
+private instance primitive_Constant
+  : AutoPrimitive (const C) (fun _ ↦ 0) True
+:= sorry
 
-private instance primitive_Constant' {C : ℝ}
+private instance primitive_Constant'
   : AutoPrimitive (fun _ ↦ C) (fun _ ↦ 0) True
-:= ⟨primitive_Constant.eq⟩
+:= primitive_Constant
 
 private instance primitive_Identity
-  : AutoPrimitive id (fun _ ↦ 1) True := sorry
+  : AutoPrimitive id (fun _ ↦ 1) True
+:= sorry
 
 private instance primitive_Identity'
   : AutoPrimitive (·) (fun _ ↦ 1) True
-:= ⟨primitive_Identity.eq⟩
+:= primitive_Identity
 
-private instance primitive_SMul {f F : ℝ → ℝ} {k : ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ k * F x) (fun x ↦ k * f x) c where
-  eq := sorry
+private instance primitive_SMul
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (k • f) (fun x ↦ k * f' x) c₁
+:= sorry
 
-private instance primitive_SMul' {f F : ℝ → ℝ} {k : ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive (k • F) (fun x ↦ k * f x) c := primitive_SMul
+private instance primitive_Add
+    [h_f : AutoPrimitive f f' c₁] [h_g : AutoPrimitive g g' c₂]
+  : AutoPrimitive (f + g) (fun x ↦ f' x + g' x) (c₁ ∧ c₂)
+:= sorry
 
-private instance primitive_Neg {f F : ℝ → ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ - F x) (fun x ↦ - f x) c where
-  eq := sorry
+private instance primitive_Add'
+    [h_f : AutoPrimitive f f' c₁] [h_g : AutoPrimitive g g' c₂]
+  : AutoPrimitive (fun x ↦ f x + g x) (fun x ↦ f' x + g' x) (c₁ ∧ c₂)
+:= primitive_Add
 
-private instance primitive_Neg' {f F : ℝ → ℝ} {c : Prop} [AutoPrimitive F f c]
-  : AutoPrimitive (-F) (fun x ↦ -f x) c := primitive_Neg
+private instance primitive_Neg
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (-f) (fun x ↦ - f' x) c₁
+:= sorry
 
-private instance primitive_Inv {f F : ℝ → ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ (F x)⁻¹) (fun x ↦ - f x / F x ^ 2)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq h := IndefiniteExpr.Inv (AutoPrimitive.eq h.1) h.2
+private instance primitive_Neg'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ - f x) (fun x ↦ - f' x) c₁
+:= primitive_Neg
 
-private instance primitive_Inv' {f F : ℝ → ℝ} {c : Prop} [AutoPrimitive F f c]
-  : AutoPrimitive F⁻¹ (fun x ↦ -f x / F x ^ 2)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_Inv
+private instance primitive_Sub
+    [h_f : AutoPrimitive f f' c₁] [h_g : AutoPrimitive g g' c₂]
+  : AutoPrimitive (f - g) (fun x ↦ f' x - g' x) (c₁ ∧ c₂)
+:= sorry
 
-private instance primitive_Add {f g F G : ℝ → ℝ} {c₁ c₂ : Prop}
-    [AutoPrimitive F f c₁] [AutoPrimitive G g c₂]
-  : AutoPrimitive (fun x ↦ F x + G x) (fun x ↦ f x + g x) (c₁ ∧ c₂) where
-  eq := sorry
+private instance primitive_Sub'
+    [h_f : AutoPrimitive f f' c₁] [h_g : AutoPrimitive g g' c₂]
+  : AutoPrimitive (fun x ↦ f x - g x) (fun x ↦ f' x - g' x) (c₁ ∧ c₂)
+:= primitive_Sub
 
-private instance primitive_Add' {f g F G : ℝ → ℝ} {c₁ c₂ : Prop}
-    [AutoPrimitive F f c₁] [AutoPrimitive G g c₂]
-  : AutoPrimitive (F + G) (fun x ↦ f x + g x) (c₁ ∧ c₂) := primitive_Add
+private instance primitive_Mul
+    [h_f : AutoPrimitive f f' c₁] [h_g : AutoPrimitive g g' c₂]
+  : AutoPrimitive (f * g) (fun x ↦ f' x * g x + f x * g' x) (c₁ ∧ c₂)
+:= sorry
 
-private instance primitive_Sub {f g F G : ℝ → ℝ} {c₁ c₂ : Prop}
-    [AutoPrimitive F f c₁] [AutoPrimitive G g c₂]
-  : AutoPrimitive (fun x ↦ F x - G x) (fun x ↦ f x - g x) (c₁ ∧ c₂) where
-  eq := sorry
+private instance primitive_Mul'
+    [h_f : AutoPrimitive f f' c₁] [h_g : AutoPrimitive g g' c₂]
+  : AutoPrimitive (fun x ↦ f x * g x) (fun x ↦ f' x * g x + f x * g' x) (c₁ ∧ c₂)
+:= primitive_Mul
 
-private instance primitive_Sub' {f g F G : ℝ → ℝ} {c₁ c₂ : Prop}
-    [AutoPrimitive F f c₁] [AutoPrimitive G g c₂]
-  : AutoPrimitive (F - G) (fun x ↦ f x - g x) (c₁ ∧ c₂) := primitive_Sub
+private instance primitive_Inv
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive f⁻¹ (fun x ↦ - f' x / f x ^ 2) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_Mul {f g F G : ℝ → ℝ} {c₁ c₂ : Prop}
-    [AutoPrimitive F f c₁] [AutoPrimitive G g c₂]
-  : AutoPrimitive (fun x ↦ F x * G x) (fun x ↦ f x * G x + F x * g x) (c₁ ∧ c₂) where
-  eq := sorry
+private instance primitive_Inv'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ (f x)⁻¹) (fun x ↦ - f' x / f x ^ 2) (c₁ ∧ CZ f)
+:= primitive_Inv
 
-private instance primitive_Mul' {f g F G : ℝ → ℝ} {c₁ c₂ : Prop}
-    [AutoPrimitive F f c₁] [AutoPrimitive G g c₂]
-  : AutoPrimitive (F * G) (fun x ↦ f x * G x + F x * g x) (c₁ ∧ c₂) := primitive_Mul
+private instance primitive_Div
+    [h_f : AutoPrimitive f f' c₁] [h_g : AutoPrimitive g g' c₂]
+  : AutoPrimitive (f / g) (fun x ↦ (f' x * g x - f x * g' x) / g x ^ 2)
+      (c₁ ∧ c₂ ∧ CZ g)
+:= sorry
 
-private instance primitive_Div {f g F G : ℝ → ℝ} {c₁ c₂ : Prop}
-    [AutoPrimitive F f c₁] [AutoPrimitive G g c₂]
-  : AutoPrimitive (fun x ↦ F x / G x)
-    (fun x ↦ (f x * G x - F x * g x) / G x ^ 2)
-    (c₁ ∧ c₂ ∧ IndefiniteExpr.CountableZeros G) where
-  eq h := IndefiniteExpr.Div (AutoPrimitive.eq h.1) (AutoPrimitive.eq h.2.1) h.2.2
-
-private instance primitive_Div' {f g F G : ℝ → ℝ} {c₁ c₂ : Prop}
-    [AutoPrimitive F f c₁] [AutoPrimitive G g c₂]
-  : AutoPrimitive (F / G) (fun x ↦ (f x * G x - F x * g x) / G x ^ 2)
-      (c₁ ∧ c₂ ∧ IndefiniteExpr.CountableZeros G) := primitive_Div
+private instance primitive_Div'
+    [h_f : AutoPrimitive f f' c₁] [h_g : AutoPrimitive g g' c₂]
+  : AutoPrimitive (fun x ↦ f x / g x) (fun x ↦ (f' x * g x - f x * g' x) / g x ^ 2)
+      (c₁ ∧ c₂ ∧ CZ g)
+:= primitive_Div
 
 private instance primitive_Abs
-  : AutoPrimitive (|·|) (fun x ↦ x / |x|) True where
-  eq := sorry
+  : AutoPrimitive abs (fun x ↦ x / |x|) True
+:= sorry
 
 private instance primitive_Sqrt
-  : AutoPrimitive (√·) (fun x ↦ 1 / (2 * √x)) True where
-  eq := sorry
+  : AutoPrimitive sqrt (fun x ↦ 1 / (2 * √x)) True
+:= sorry
 
-private instance primitive_Power {a : ℝ}
+private instance primitive_Power
   : AutoPrimitive (pow a) (fun x ↦ a * x ^ (a - 1)) True
 := sorry
 
@@ -177,392 +178,430 @@ private instance primitive_Power_ℕ {n : ℕ}
 := sorry
 
 private instance primitive_Exp
-  : AutoPrimitive exp (fun x ↦ exp x) True where
-  eq := sorry
+  : AutoPrimitive exp (fun x ↦ exp x) True
+:= sorry
 
-private instance primitive_Expow {a : ℝ}
-  : AutoPrimitive (a ^ ·) (fun x ↦ ln a * a ^ x) (a > 0) where
-  eq := sorry
+private instance primitive_Expow
+  : AutoPrimitive (a ^ ·) (fun x ↦ ln a * a ^ x) (a > 0)
+:= sorry
 
 private instance primitive_Ln
-  : AutoPrimitive ln (fun x ↦ x⁻¹) True where
-  eq := sorry
+  : AutoPrimitive ln (fun x ↦ x⁻¹) True
+:= sorry
 
-private instance primitive_LnAbs
-  : AutoPrimitive (ln |·|) (fun x ↦ x⁻¹) True where
-  eq := sorry
-
-private instance primitive_Log {a : ℝ}
-  : AutoPrimitive (log a) (fun x ↦ (ln a * x)⁻¹) (a > 0 ∧ a ≠ 1) where
-  eq := sorry
-
-private instance primitive_LogAbs {a : ℝ}
-  : AutoPrimitive (log a |·|) (fun x ↦ (ln a * x)⁻¹) (a > 0 ∧ a ≠ 1) where
-  eq := sorry
+private instance primitive_Log
+  : AutoPrimitive (log a) (fun x ↦ (ln a * x)⁻¹) (a > 0 ∧ a ≠ 1)
+:= sorry
 
 private instance primitive_Sin
-  : AutoPrimitive sin (fun x ↦ cos x) True where
-  eq := sorry
+  : AutoPrimitive sin (fun x ↦ cos x) True
+:= sorry
 
 private instance primitive_Cos
-  : AutoPrimitive cos (fun x ↦ - sin x) True where
-  eq := sorry
+  : AutoPrimitive cos (fun x ↦ - sin x) True
+:= sorry
 
 private instance primitive_Tan
-  : AutoPrimitive tan (fun x ↦ sec x ^ 2) True where
-  eq := sorry
+  : AutoPrimitive tan (fun x ↦ sec x ^ 2) True
+:= sorry
 
 private instance primitive_Cot
-  : AutoPrimitive cot (fun x ↦ - csc x ^ 2) True where
-  eq := sorry
+  : AutoPrimitive cot (fun x ↦ - csc x ^ 2) True
+:= sorry
 
 private instance primitive_Sec
-  : AutoPrimitive sec (fun x ↦ tan x * sec x) True where
-  eq := sorry
+  : AutoPrimitive sec (fun x ↦ tan x * sec x) True
+:= sorry
 
 private instance primitive_Csc
-  : AutoPrimitive csc (fun x ↦ - cot x * csc x) True where
-  eq := sorry
+  : AutoPrimitive csc (fun x ↦ - cot x * csc x) True
+:= sorry
 
 private instance primitive_Sinh
-  : AutoPrimitive sinh (fun x ↦ cosh x) True where
-  eq := sorry
+  : AutoPrimitive sinh (fun x ↦ cosh x) True
+:= sorry
 
 private instance primitive_Cosh
-  : AutoPrimitive cosh (fun x ↦ sinh x) True where
-  eq := sorry
+  : AutoPrimitive cosh (fun x ↦ sinh x) True
+:= sorry
 
 private instance primitive_Tanh
-  : AutoPrimitive tanh (fun x ↦ sech x ^ 2) True where
-  eq := sorry
+  : AutoPrimitive tanh (fun x ↦ sech x ^ 2) True
+:= sorry
 
 private instance primitive_Coth
-  : AutoPrimitive coth (fun x ↦ - csch x ^ 2) True where
-  eq := sorry
+  : AutoPrimitive coth (fun x ↦ - csch x ^ 2) True
+:= sorry
 
 private instance primitive_Sech
-  : AutoPrimitive sech (fun x ↦ - tanh x * sech x) True where
-  eq := sorry
+  : AutoPrimitive sech (fun x ↦ - tanh x * sech x) True
+:= sorry
 
 private instance primitive_Csch
-  : AutoPrimitive csch (fun x ↦ - coth x * csch x) True where
-  eq := sorry
+  : AutoPrimitive csch (fun x ↦ - coth x * csch x) True
+:= sorry
 
 private instance primitive_Arcsin
-  : AutoPrimitive arcsin (fun x ↦ 1 / √(1 - x ^ 2)) True where
-  eq := sorry
+  : AutoPrimitive arcsin (fun x ↦ 1 / √(1 - x ^ 2)) True
+:= sorry
 
 private instance primitive_Arccos
-  : AutoPrimitive arccos (fun x ↦ -1 / √(1 - x ^ 2)) True where
-  eq := sorry
+  : AutoPrimitive arccos (fun x ↦ -1 / √(1 - x ^ 2)) True
+:= sorry
 
 private instance primitive_Arctan
-  : AutoPrimitive arctan (fun x ↦ (1 + x ^ 2)⁻¹) True where
-  eq := sorry
+  : AutoPrimitive arctan (fun x ↦ (1 + x ^ 2)⁻¹) True
+:= sorry
 
 private instance primitive_Arccot
-  : AutoPrimitive arccot (fun x ↦ -1 / (1 + x ^ 2)) True where
-  eq := sorry
+  : AutoPrimitive arccot (fun x ↦ -1 / (1 + x ^ 2)) True
+:= sorry
 
 private instance primitive_Arcsec
-  : AutoPrimitive arcsec (fun x ↦ 1 / (|x| * √(x ^ 2 - 1))) True where
-  eq := sorry
+  : AutoPrimitive arcsec (fun x ↦ 1 / (|x| * √(x ^ 2 - 1))) True
+:= sorry
 
 private instance primitive_Arccsc
-  : AutoPrimitive arccsc (fun x ↦ -1 / (|x| * √(x ^ 2 - 1))) True where
-  eq := sorry
+  : AutoPrimitive arccsc (fun x ↦ -1 / (|x| * √(x ^ 2 - 1))) True
+:= sorry
 
-/-! Composite instances fix the outer function so that instance search can
-recognize both explicit compositions and lambda expressions. Conditions concern
-exceptional points in the inner variable, not just the outer function's poles. -/
+private instance primitive_compAbs
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (abs ∘ f) (fun x ↦ f x / |f x| * f' x) (c₁ ∧ CZ f)
+:= sorry
 
-section
-variable {f F : ℝ → ℝ} {c : Prop}
+private instance primitive_compAbs'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ |f x|) (fun x ↦ f x / |f x| * f' x) (c₁ ∧ CZ f)
+:= primitive_compAbs
 
-private instance primitive_compAbs [AutoPrimitive F f c]
-  : AutoPrimitive (abs ∘ F) (fun x ↦ F x / |F x| * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compSqrt
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (sqrt ∘ f) (fun x ↦ 1 / (2 * √(f x)) * f' x) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_compAbs' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ |F x|) (fun x ↦ F x / |F x| * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compAbs
+private instance primitive_compSqrt'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ √(f x)) (fun x ↦ 1 / (2 * √(f x)) * f' x) (c₁ ∧ CZ f)
+:= primitive_compSqrt
 
-private instance primitive_compSqrt [AutoPrimitive F f c]
-  : AutoPrimitive (sqrt ∘ F) (fun x ↦ 1 / (2 * √(F x)) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compPower
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((· ^ a) ∘ f) (fun x ↦ a * f x ^ (a - 1) * f' x) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_compSqrt' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ √(F x)) (fun x ↦ 1 / (2 * √(F x)) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compSqrt
+private instance primitive_compPower'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ f x ^ a) (fun x ↦ a * f x ^ (a - 1) * f' x) (c₁ ∧ CZ f)
+:= primitive_compPower
 
-private instance primitive_compPower {a : ℝ} [AutoPrimitive F f c]
-  : AutoPrimitive ((· ^ a) ∘ F) (fun x ↦ a * F x ^ (a - 1) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compPower_ℤ {n : ℤ}
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((· ^ n) ∘ f) (fun x ↦ n * f x ^ (n - 1) * f' x) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_compPower' {a : ℝ} [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ F x ^ a) (fun x ↦ a * F x ^ (a - 1) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compPower
+private instance primitive_compPower_ℤ' {n : ℤ}
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ f x ^ n) (fun x ↦ n * f x ^ (n - 1) * f' x) (c₁ ∧ CZ f)
+:= primitive_compPower_ℤ
 
-private instance primitive_compPower_ℤ {n : ℤ} [AutoPrimitive F f c]
-  : AutoPrimitive ((· ^ n) ∘ F) (fun x ↦ n * F x ^ (n - 1) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compPower_ℕ {n : ℕ}
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((· ^ n) ∘ f) (fun x ↦ n * f x ^ (n - 1) * f' x) c₁
+:= sorry
 
-private instance primitive_compPower_ℤ' {n : ℤ} [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ F x ^ n) (fun x ↦ n * F x ^ (n - 1) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compPower_ℤ
+private instance primitive_compPower_ℕ' {n : ℕ}
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ f x ^ n) (fun x ↦ n * f x ^ (n - 1) * f' x) c₁
+:= primitive_compPower_ℕ
 
-private instance primitive_compPower_ℕ {n : ℕ} [AutoPrimitive F f c]
-  : AutoPrimitive ((· ^ n) ∘ F) (fun x ↦ n * F x ^ (n - 1) * f x) c where
-  eq := sorry
+private instance primitive_compExp
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (exp ∘ f) (fun x ↦ exp (f x) * f' x) c₁
+:= sorry
 
-private instance primitive_compPower_ℕ' {n : ℕ} [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ F x ^ n) (fun x ↦ n * F x ^ (n - 1) * f x) c :=
-  primitive_compPower_ℕ
+private instance primitive_compExp'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ exp (f x)) (fun x ↦ exp (f x) * f' x) c₁
+:= primitive_compExp
 
-private instance primitive_compExp [AutoPrimitive F f c]
-  : AutoPrimitive (exp ∘ F) (fun x ↦ exp (F x) * f x) c where
-  eq h := IndefiniteExpr.Comp (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Exp))
+private instance primitive_compExpow
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((a ^ ·) ∘ f) (fun x ↦ ln a * a ^ f x * f' x) (c₁ ∧ a > 0)
+:= sorry
 
-private instance primitive_compExp' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ exp (F x)) (fun x ↦ exp (F x) * f x) c := primitive_compExp
+private instance primitive_compExpow'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ a ^ f x) (fun x ↦ ln a * a ^ f x * f' x) (c₁ ∧ a > 0)
+:= primitive_compExpow
 
-private instance primitive_compExpow {a : ℝ} [AutoPrimitive F f c]
-  : AutoPrimitive ((a ^ ·) ∘ F) (fun x ↦ ln a * a ^ F x * f x) (c ∧ a > 0) where
-  eq h := IndefiniteExpr.Comp (f := fun y ↦ ln a * a ^ y) (AutoPrimitive.eq h.1)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Expow h.2))
+private instance primitive_compLn
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (ln ∘ f) (fun x ↦ (f x)⁻¹ * f' x) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_compExpow' {a : ℝ} [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ a ^ F x) (fun x ↦ ln a * a ^ F x * f x) (c ∧ a > 0) :=
-  primitive_compExpow
+private instance primitive_compLn'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ ln (f x)) (fun x ↦ (f x)⁻¹ * f' x) (c₁ ∧ CZ f)
+:= primitive_compLn
 
-private instance primitive_compLn [AutoPrimitive F f c]
-  : AutoPrimitive (ln ∘ F) (fun x ↦ (F x)⁻¹ * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compLnAbs
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((ln |·|) ∘ f) (fun x ↦ (f x)⁻¹ * f' x) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_compLn' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ ln (F x)) (fun x ↦ (F x)⁻¹ * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compLn
+private instance primitive_compLnAbs'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ ln |f x|) (fun x ↦ (f x)⁻¹ * f' x) (c₁ ∧ CZ f)
+:= primitive_compLnAbs
 
-private instance primitive_compLnAbs [AutoPrimitive F f c]
-  : AutoPrimitive ((ln |·|) ∘ F) (fun x ↦ (F x)⁻¹ * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compLog
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (log a ∘ f) (fun x ↦ (ln a * f x)⁻¹ * f' x)
+      (c₁ ∧ a > 0 ∧ a ≠ 1 ∧ CZ f)
+:= sorry
 
-private instance primitive_compLnAbs' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ ln |F x|) (fun x ↦ (F x)⁻¹ * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compLnAbs
+private instance primitive_compLog'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ log a (f x)) (fun x ↦ (ln a * f x)⁻¹ * f' x)
+      (c₁ ∧ a > 0 ∧ a ≠ 1 ∧ CZ f)
+:= primitive_compLog
 
-private instance primitive_compLog {a : ℝ} [AutoPrimitive F f c]
-  : AutoPrimitive (log a ∘ F) (fun x ↦ (ln a * F x)⁻¹ * f x)
-      (c ∧ a > 0 ∧ a ≠ 1 ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compLogAbs
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive ((log a |·|) ∘ f) (fun x ↦ (ln a * f x)⁻¹ * f' x)
+      (c₁ ∧ a > 0 ∧ a ≠ 1 ∧ CZ f)
+:= sorry
 
-private instance primitive_compLog' {a : ℝ} [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ log a (F x)) (fun x ↦ (ln a * F x)⁻¹ * f x)
-      (c ∧ a > 0 ∧ a ≠ 1 ∧ IndefiniteExpr.CountableZeros F) := primitive_compLog
+private instance primitive_compLogAbs'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ log a |f x|) (fun x ↦ (ln a * f x)⁻¹ * f' x)
+      (c₁ ∧ a > 0 ∧ a ≠ 1 ∧ CZ f)
+:= primitive_compLogAbs
 
-private instance primitive_compLogAbs {a : ℝ} [AutoPrimitive F f c]
-  : AutoPrimitive ((log a |·|) ∘ F) (fun x ↦ (ln a * F x)⁻¹ * f x)
-      (c ∧ a > 0 ∧ a ≠ 1 ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compSin
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (sin ∘ f) (fun x ↦ cos (f x) * f' x) c₁
+:= sorry
 
-private instance primitive_compLogAbs' {a : ℝ} [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ log a |F x|) (fun x ↦ (ln a * F x)⁻¹ * f x)
-      (c ∧ a > 0 ∧ a ≠ 1 ∧ IndefiniteExpr.CountableZeros F) := primitive_compLogAbs
+private instance primitive_compSin'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ sin (f x)) (fun x ↦ cos (f x) * f' x) c₁
+:= primitive_compSin
 
-private instance primitive_compSin [AutoPrimitive F f c]
-  : AutoPrimitive (sin ∘ F) (fun x ↦ cos (F x) * f x) c where
-  eq h := IndefiniteExpr.Comp (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Sin))
+private instance primitive_compCos
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (cos ∘ f) (fun x ↦ -sin (f x) * f' x) c₁
+:= sorry
 
-private instance primitive_compSin' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ sin (F x)) (fun x ↦ cos (F x) * f x) c := primitive_compSin
+private instance primitive_compCos'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ cos (f x)) (fun x ↦ -sin (f x) * f' x) c₁
+:= primitive_compCos
 
-private instance primitive_compCos [AutoPrimitive F f c]
-  : AutoPrimitive (cos ∘ F) (fun x ↦ -sin (F x) * f x) c where
-  eq h := IndefiniteExpr.Comp (f := fun y ↦ -sin y) (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Cos))
+private instance primitive_compTan
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (tan ∘ f) (fun x ↦ sec (f x) ^ 2 * f' x) (c₁ ∧ CZ (cos ∘ f))
+:= sorry
 
-private instance primitive_compCos' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ cos (F x)) (fun x ↦ -sin (F x) * f x) c := primitive_compCos
+private instance primitive_compTan'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ tan (f x)) (fun x ↦ sec (f x) ^ 2 * f' x)
+      (c₁ ∧ CZ (cos ∘ f))
+:= primitive_compTan
 
-private instance primitive_compTan [AutoPrimitive F f c]
-  : AutoPrimitive (tan ∘ F) (fun x ↦ sec (F x) ^ 2 * f x)
-      (c ∧ IndefiniteExpr.CountableZeros (cos ∘ F)) where
-  eq := sorry
+private instance primitive_compCot
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (cot ∘ f) (fun x ↦ -csc (f x) ^ 2 * f' x) (c₁ ∧ CZ (sin ∘ f))
+:= sorry
 
-private instance primitive_compTan' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ tan (F x)) (fun x ↦ sec (F x) ^ 2 * f x)
-      (c ∧ IndefiniteExpr.CountableZeros (cos ∘ F)) := primitive_compTan
+private instance primitive_compCot'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ cot (f x)) (fun x ↦ -csc (f x) ^ 2 * f' x)
+      (c₁ ∧ CZ (sin ∘ f))
+:= primitive_compCot
 
-private instance primitive_compCot [AutoPrimitive F f c]
-  : AutoPrimitive (cot ∘ F) (fun x ↦ -csc (F x) ^ 2 * f x)
-      (c ∧ IndefiniteExpr.CountableZeros (sin ∘ F)) where
-  eq := sorry
+private instance primitive_compSec
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (sec ∘ f) (fun x ↦ tan (f x) * sec (f x) * f' x)
+      (c₁ ∧ CZ (cos ∘ f))
+:= sorry
 
-private instance primitive_compCot' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ cot (F x)) (fun x ↦ -csc (F x) ^ 2 * f x)
-      (c ∧ IndefiniteExpr.CountableZeros (sin ∘ F)) := primitive_compCot
+private instance primitive_compSec'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ sec (f x)) (fun x ↦ tan (f x) * sec (f x) * f' x)
+      (c₁ ∧ CZ (cos ∘ f))
+:= primitive_compSec
 
-private instance primitive_compSec [AutoPrimitive F f c]
-  : AutoPrimitive (sec ∘ F) (fun x ↦ tan (F x) * sec (F x) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros (cos ∘ F)) where
-  eq := sorry
+private instance primitive_compCsc
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (csc ∘ f) (fun x ↦ -cot (f x) * csc (f x) * f' x)
+      (c₁ ∧ CZ (sin ∘ f))
+:= sorry
 
-private instance primitive_compSec' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ sec (F x)) (fun x ↦ tan (F x) * sec (F x) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros (cos ∘ F)) := primitive_compSec
+private instance primitive_compCsc'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ csc (f x)) (fun x ↦ -cot (f x) * csc (f x) * f' x)
+      (c₁ ∧ CZ (sin ∘ f))
+:= primitive_compCsc
 
-private instance primitive_compCsc [AutoPrimitive F f c]
-  : AutoPrimitive (csc ∘ F) (fun x ↦ -cot (F x) * csc (F x) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros (sin ∘ F)) where
-  eq := sorry
+private instance primitive_compSinh
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (sinh ∘ f) (fun x ↦ cosh (f x) * f' x) c₁
+:= sorry
 
-private instance primitive_compCsc' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ csc (F x)) (fun x ↦ -cot (F x) * csc (F x) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros (sin ∘ F)) := primitive_compCsc
+private instance primitive_compSinh'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ sinh (f x)) (fun x ↦ cosh (f x) * f' x) c₁
+:= primitive_compSinh
 
-private instance primitive_compSinh [AutoPrimitive F f c]
-  : AutoPrimitive (sinh ∘ F) (fun x ↦ cosh (F x) * f x) c where
-  eq h := IndefiniteExpr.Comp (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Sinh))
+private instance primitive_compCosh
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (cosh ∘ f) (fun x ↦ sinh (f x) * f' x) c₁
+:= sorry
 
-private instance primitive_compSinh' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ sinh (F x)) (fun x ↦ cosh (F x) * f x) c := primitive_compSinh
+private instance primitive_compCosh'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ cosh (f x)) (fun x ↦ sinh (f x) * f' x) c₁
+:= primitive_compCosh
 
-private instance primitive_compCosh [AutoPrimitive F f c]
-  : AutoPrimitive (cosh ∘ F) (fun x ↦ sinh (F x) * f x) c where
-  eq h := IndefiniteExpr.Comp (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Cosh))
+private instance primitive_compTanh
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (tanh ∘ f) (fun x ↦ sech (f x) ^ 2 * f' x) c₁
+:= sorry
 
-private instance primitive_compCosh' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ cosh (F x)) (fun x ↦ sinh (F x) * f x) c := primitive_compCosh
+private instance primitive_compTanh'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ tanh (f x)) (fun x ↦ sech (f x) ^ 2 * f' x) c₁
+:= primitive_compTanh
 
-private instance primitive_compTanh [AutoPrimitive F f c]
-  : AutoPrimitive (tanh ∘ F) (fun x ↦ sech (F x) ^ 2 * f x) c where
-  eq h := IndefiniteExpr.Comp (f := fun y ↦ sech y ^ 2) (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Tanh))
+private instance primitive_compCoth
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (coth ∘ f) (fun x ↦ -csch (f x) ^ 2 * f' x) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_compTanh' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ tanh (F x)) (fun x ↦ sech (F x) ^ 2 * f x) c := primitive_compTanh
+private instance primitive_compCoth'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ coth (f x)) (fun x ↦ -csch (f x) ^ 2 * f' x) (c₁ ∧ CZ f)
+:= primitive_compCoth
 
-private instance primitive_compCoth [AutoPrimitive F f c]
-  : AutoPrimitive (coth ∘ F) (fun x ↦ -csch (F x) ^ 2 * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compSech
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (sech ∘ f) (fun x ↦ -tanh (f x) * sech (f x) * f' x) c₁
+:= sorry
 
-private instance primitive_compCoth' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ coth (F x)) (fun x ↦ -csch (F x) ^ 2 * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compCoth
+private instance primitive_compSech'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ sech (f x)) (fun x ↦ -tanh (f x) * sech (f x) * f' x) c₁
+:= primitive_compSech
 
-private instance primitive_compSech [AutoPrimitive F f c]
-  : AutoPrimitive (sech ∘ F) (fun x ↦ -tanh (F x) * sech (F x) * f x) c where
-  eq h := IndefiniteExpr.Comp (f := fun y ↦ -tanh y * sech y) (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Sech))
+private instance primitive_compCsch
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (csch ∘ f) (fun x ↦ -coth (f x) * csch (f x) * f' x) (c₁ ∧ CZ f)
+:= sorry
 
-private instance primitive_compSech' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ sech (F x)) (fun x ↦ -tanh (F x) * sech (F x) * f x) c :=
-  primitive_compSech
+private instance primitive_compCsch'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ csch (f x)) (fun x ↦ -coth (f x) * csch (f x) * f' x)
+      (c₁ ∧ CZ f)
+:= primitive_compCsch
 
-private instance primitive_compCsch [AutoPrimitive F f c]
-  : AutoPrimitive (csch ∘ F) (fun x ↦ -coth (F x) * csch (F x) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) where
-  eq := sorry
+private instance primitive_compArcsin
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (arcsin ∘ f) (fun x ↦ 1 / √(1 - f x ^ 2) * f' x)
+      (c₁ ∧ {x | f x = -1 ∨ f x = 1}.Countable)
+:= sorry
 
-private instance primitive_compCsch' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ csch (F x)) (fun x ↦ -coth (F x) * csch (F x) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compCsch
+private instance primitive_compArcsin'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ arcsin (f x)) (fun x ↦ 1 / √(1 - f x ^ 2) * f' x)
+      (c₁ ∧ {x | f x = -1 ∨ f x = 1}.Countable)
+:= primitive_compArcsin
 
-private instance primitive_compArcsin [AutoPrimitive F f c]
-  : AutoPrimitive (arcsin ∘ F) (fun x ↦ 1 / √(1 - F x ^ 2) * f x)
-      (c ∧ {x | F x = -1 ∨ F x = 1}.Countable) where
-  eq := sorry
+private instance primitive_compArccos
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (arccos ∘ f) (fun x ↦ -1 / √(1 - f x ^ 2) * f' x)
+      (c₁ ∧ {x | f x = -1 ∨ f x = 1}.Countable)
+:= sorry
 
-private instance primitive_compArcsin' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ arcsin (F x)) (fun x ↦ 1 / √(1 - F x ^ 2) * f x)
-      (c ∧ {x | F x = -1 ∨ F x = 1}.Countable) := primitive_compArcsin
+private instance primitive_compArccos'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ arccos (f x)) (fun x ↦ -1 / √(1 - f x ^ 2) * f' x)
+      (c₁ ∧ {x | f x = -1 ∨ f x = 1}.Countable)
+:= primitive_compArccos
 
-private instance primitive_compArccos [AutoPrimitive F f c]
-  : AutoPrimitive (arccos ∘ F) (fun x ↦ -1 / √(1 - F x ^ 2) * f x)
-      (c ∧ {x | F x = -1 ∨ F x = 1}.Countable) where
-  eq := sorry
+private instance primitive_compArctan
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (arctan ∘ f) (fun x ↦ (1 + f x ^ 2)⁻¹ * f' x) c₁
+:= sorry
 
-private instance primitive_compArccos' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ arccos (F x)) (fun x ↦ -1 / √(1 - F x ^ 2) * f x)
-      (c ∧ {x | F x = -1 ∨ F x = 1}.Countable) := primitive_compArccos
+private instance primitive_compArctan'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ arctan (f x)) (fun x ↦ (1 + f x ^ 2)⁻¹ * f' x) c₁
+:= primitive_compArctan
 
-private instance primitive_compArctan [AutoPrimitive F f c]
-  : AutoPrimitive (arctan ∘ F) (fun x ↦ (1 + F x ^ 2)⁻¹ * f x) c where
-  eq h := IndefiniteExpr.Comp (f := fun y ↦ (1 + y ^ 2)⁻¹) (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Arctan))
+private instance primitive_compArccot
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (arccot ∘ f) (fun x ↦ -1 / (1 + f x ^ 2) * f' x) c₁
+:= sorry
 
-private instance primitive_compArctan' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ arctan (F x)) (fun x ↦ (1 + F x ^ 2)⁻¹ * f x) c :=
-  primitive_compArctan
+private instance primitive_compArccot'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ arccot (f x)) (fun x ↦ -1 / (1 + f x ^ 2) * f' x) c₁
+:= primitive_compArccot
 
-private instance primitive_compArccot [AutoPrimitive F f c]
-  : AutoPrimitive (arccot ∘ F) (fun x ↦ -1 / (1 + F x ^ 2) * f x) c where
-  eq h := IndefiniteExpr.Comp (f := fun y ↦ -1 / (1 + y ^ 2)) (AutoPrimitive.eq h)
-    (IndefiniteExpr.countableDerivativePreimage_of_deriv (fun _ => DerivExpr.Arccot))
+private instance primitive_compArcsec
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (arcsec ∘ f) (fun x ↦ 1 / (|f x| * √(f x ^ 2 - 1)) * f' x)
+      (c₁ ∧ {x | f x = 0 ∨ f x = -1 ∨ f x = 1}.Countable)
+:= sorry
 
-private instance primitive_compArccot' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ arccot (F x)) (fun x ↦ -1 / (1 + F x ^ 2) * f x) c :=
-  primitive_compArccot
+private instance primitive_compArcsec'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ arcsec (f x))
+      (fun x ↦ 1 / (|f x| * √(f x ^ 2 - 1)) * f' x)
+      (c₁ ∧ {x | f x = 0 ∨ f x = -1 ∨ f x = 1}.Countable)
+:= primitive_compArcsec
 
-private instance primitive_compArcsec [AutoPrimitive F f c]
-  : AutoPrimitive (arcsec ∘ F) (fun x ↦ 1 / (|F x| * √(F x ^ 2 - 1)) * f x)
-      (c ∧ {x | F x = 0 ∨ F x = -1 ∨ F x = 1}.Countable) where
-  eq := sorry
+private instance primitive_compArccsc
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (arccsc ∘ f) (fun x ↦ -1 / (|f x| * √(f x ^ 2 - 1)) * f' x)
+      (c₁ ∧ {x | f x = 0 ∨ f x = -1 ∨ f x = 1}.Countable)
+:= sorry
 
-private instance primitive_compArcsec' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ arcsec (F x)) (fun x ↦ 1 / (|F x| * √(F x ^ 2 - 1)) * f x)
-      (c ∧ {x | F x = 0 ∨ F x = -1 ∨ F x = 1}.Countable) := primitive_compArcsec
+private instance primitive_compArccsc'
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (fun x ↦ arccsc (f x))
+      (fun x ↦ -1 / (|f x| * √(f x ^ 2 - 1)) * f' x)
+      (c₁ ∧ {x | f x = 0 ∨ f x = -1 ∨ f x = 1}.Countable)
+:= primitive_compArccsc
 
-private instance primitive_compArccsc [AutoPrimitive F f c]
-  : AutoPrimitive (arccsc ∘ F) (fun x ↦ -1 / (|F x| * √(F x ^ 2 - 1)) * f x)
-      (c ∧ {x | F x = 0 ∨ F x = -1 ∨ F x = 1}.Countable) where
-  eq := sorry
+private instance primitive_compPower_named
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (pow a ∘ f) (fun x ↦ a * f x ^ (a - 1) * f' x) (c₁ ∧ CZ f)
+:= primitive_compPower
 
-private instance primitive_compArccsc' [AutoPrimitive F f c]
-  : AutoPrimitive (fun x ↦ arccsc (F x)) (fun x ↦ -1 / (|F x| * √(F x ^ 2 - 1)) * f x)
-      (c ∧ {x | F x = 0 ∨ F x = -1 ∨ F x = 1}.Countable) := primitive_compArccsc
+private instance primitive_compPower_named_ℤ {n : ℤ}
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (npow n ∘ f) (fun x ↦ n * f x ^ (n - 1) * f' x) (c₁ ∧ CZ f)
+:= primitive_compPower_ℤ
+
+private instance primitive_compPower_named_ℕ {n : ℕ}
+    [h_f : AutoPrimitive f f' c₁]
+  : AutoPrimitive (npow n ∘ f) (fun x ↦ (n : ℝ) * f x ^ ((n : ℤ) - 1) * f' x)
+      (c₁ ∧ CZ f)
+:= primitive_compPower_ℤ
 
 end
 
-private instance primitive_compPower_named {a : ℝ} {f F : ℝ → ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive (pow a ∘ F) (fun x ↦ a * F x ^ (a - 1) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compPower
-
-private instance primitive_compPower_named_ℤ {n : ℤ} {f F : ℝ → ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive (npow n ∘ F) (fun x ↦ n * F x ^ (n - 1) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compPower_ℤ
-
-private instance primitive_compPower_named_ℕ {n : ℕ} {f F : ℝ → ℝ} {c : Prop}
-    [AutoPrimitive F f c]
-  : AutoPrimitive (npow n ∘ F) (fun x ↦ (n : ℝ) * F x ^ ((n : ℤ) - 1) * f x)
-      (c ∧ IndefiniteExpr.CountableZeros F) := primitive_compPower_ℤ
-
-/-- Transport a synthesized primitive across equality outside a countable set.
-The exceptional set belongs to the integrand comparison and is independent of
-the derivative's own exceptional set. -/
-lemma autoPrimitive {f g F : ℝ → ℝ} {cond : Prop}
-    [AutoPrimitive F f cond]
-    (h_eq : ∃ s : Set ℝ, s.Countable ∧ ∀ x ∉ s, f x = g x) (h_cond : cond)
-  : ∫ g =. prim F
+lemma autoPrimitive {f' g' f : ℝ → ℝ} {cond : Prop}
+    [AutoPrimitive f f' cond]
+    (h_eq : ∃ s : Set ℝ, s.Countable ∧ ∀ x ∉ s, f' x = g' x) (h_cond : cond)
+  : ∫ g' =. prim f
 := by
   obtain ⟨s, hs, hfg⟩ := h_eq
-  exact IndefiniteExpr.CongrOutside hs (fun x hx => (hfg x hx).symm) (AutoPrimitive.eq h_cond)
+  exact PrimitiveExpr.CongrOutside hs (fun x hx => (hfg x hx).symm) (AutoPrimitive.eq h_cond)
 
-
-/-! # Tactics -/
 
 macro "int_table" : tactic => `(tactic|
   focus
@@ -601,6 +640,3 @@ macro "int_table" "except" excepts:term : tactic => `(tactic|
       all_goals try trivial
       all_goals try countable_zeros
 )
-
-
-page_end

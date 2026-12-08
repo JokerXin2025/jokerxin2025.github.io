@@ -1,16 +1,15 @@
 /-
     «Calculus_21».Integral.Continuous
-    Released under MIT license as described in the file LICENSE.
+    Released under Apache 2.0 license as described in the file LICENSE.
+    Authors: JokerXin
 -/
 
 import «Calculus_21».Integral.Comparison
 import «Calculus_21».Limit.Continuity
-set_option linter.style.header false
 
 
 /-! # Continuous RFunctions on Closed Intervals -/
 
-namespace Integral
 
 private theorem continuous_local {F : RFunction} {a b : ℝ} (_hab : a < b)
     (h : F.isContinuousInIcc a b) {s : ℝ} (hs : s ∈ Icc a b)
@@ -121,8 +120,3 @@ theorem PositiveIntegral.of_continuousInIcc {F : RFunction} {a b : ℝ}
     · exact hb ▸ h.2.2.1
     exact (h.1 x ⟨lt_of_le_of_ne hx.1 (Ne.symm ha), lt_of_le_of_ne hx.2 hb⟩).1
   · exact uniform_of_continuousInIcc hab h
-
-end Integral
-
-
-page_end

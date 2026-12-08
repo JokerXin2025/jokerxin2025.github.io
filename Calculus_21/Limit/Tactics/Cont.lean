@@ -1,2076 +1,608 @@
 /-
     «Calculus_21».Limit.Tactics.Cont
-    Released under MIT license as described in the file LICENSE.
+    Released under Apache 2.0 license as described in the file LICENSE.
     Authors: JokerXin
 -/
 
-import «Calculus_21».PolyCalc
+import «Calculus_21».Limit.Expr.Rules
 import «Calculus_21».Limit.Expr.Elementary
-import «Calculus_21».Limit.Tactics.Rules
-set_option linter.style.header false
 
-open LimitValue (finite_iff finite_div)
 
+namespace Calculus_21
 
-class AutoLimit (f : ℝ → ℝ) (x₀ : ℝ)
-    (val : outParam ℝ) (cond : outParam Prop) where
-  eq : cond → lim x₀ f =. the val
+section
+variable (f : RFunction) (x₀ : ℝ) (cond : outParam Prop) (val : outParam ℝ)
 
-class AutoLeftLimit (f : ℝ → ℝ) (x₀ : ℝ)
-    (val : outParam ℝ) (cond : outParam Prop) where
-  eq : cond → lim₋ x₀ f =. the val
+class AutoFuncLimit where
+  eq : cond → lim x₀ f = the val
 
-class AutoRightLimit (f : ℝ → ℝ) (x₀ : ℝ)
-    (val : outParam ℝ) (cond : outParam Prop) where
-  eq : cond → lim₊ x₀ f =. the val
+class AutoLeftLimit where
+  eq : cond → lim₋ x₀ f = the val
 
-open FuncLimitExpr in section
-variable {C k a x₀ L₁ L₂ : ℝ} {f g : ℝ → ℝ} {c₁ c₂ : Prop}
-
-private instance funclimit_patch₁
-  : AutoLimit (k + ·) x₀ (k + x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. lim x₀ (const k) + lim x₀ id
-          := by lim_add
-    _  =  the k + the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k + x₀)
-          := rfl
-
-private instance funclimit_patch₁'
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((k + ·) ∘ f) x₀ (k + L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₁.eq trivial)⟩
-
-private instance funclimit_patch₂
-  : AutoLimit (k - ·) x₀ (k - x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. lim x₀ (const k) - lim x₀ id
-          := by lim_sub
-    _  =  the k - the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k - x₀)
-          := rfl
-
-private instance funclimit_patch₂'
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((k - ·) ∘ f) x₀ (k - L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₂.eq trivial)⟩
-
-private instance funclimit_patch₃
-  : AutoLimit (k * ·) x₀ (k * x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. lim x₀ (const k) * lim x₀ id
-          := by lim_mul
-    _  =  the k * the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k * x₀)
-          := rfl
-
-private instance funclimit_patch₃'
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((k * ·) ∘ f) x₀ (k * L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₃.eq trivial)⟩
-
-private instance funclimit_patch₄
-  : AutoLimit (k / ·) x₀ (k / x₀) (x₀ ≠ 0)
-:= by
-  constructor
-  intro h_dom
-  calc
-    _  =. lim x₀ (const k) / lim x₀ id
-          := by lim_div
-    _  =  the k / the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k / x₀)
-          := by poly_rw [finite_div h_dom]
-
-private instance funclimit_patch₄'
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((k / ·) ∘ f) x₀ (k / L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (funclimit_patch₄.eq h_dom)⟩
-
-private instance funclimit_patch₅
-  : AutoLimit (-·) x₀ (-x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. - lim x₀ id
-          := by lim_neg
-    _  =  - the x₀
-          := by poly_rw [Identity]
-    _  =  the (-x₀)
-          := rfl
-
-private instance funclimit_patch₅'
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((-·) ∘ f) x₀ (-L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₅.eq trivial)⟩
-
-private instance funclimit_patch₆
-  : AutoLimit (·⁻¹) x₀ (x₀⁻¹) (x₀ ≠ 0)
-:= by
-  constructor
-  intro h_dom
-  calc
-    _  =. (lim x₀ id)⁻¹
-          := by lim_inv
-    _  =  (the x₀)⁻¹
-          := by poly_rw [Identity]
-    _  =  the x₀⁻¹
-          := by
-            change (if x₀ ≠ 0 then the x₀⁻¹ else infty) = the x₀⁻¹
-            rw_pos h_dom
-
-private instance funclimit_patch₆'
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((·⁻¹) ∘ f) x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (funclimit_patch₆.eq h_dom)⟩
-
-private instance funclimit_Constant
-  : AutoLimit (const C) x₀ C True
-:= ⟨directly Constant⟩
-
-private instance funclimit_Constant'
-  : AutoLimit (fun _ ↦ C) x₀ C True
-:= funclimit_Constant
-
-private instance funclimit_Identity
-  : AutoLimit id x₀ x₀ True
-:= ⟨directly Identity⟩
-
-private instance funclimit_Identity'
-  : AutoLimit (·) x₀ x₀ True
-:= funclimit_Identity
-
-private instance funclimit_Neg
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (-f) x₀ (-L₁) c₁
-:= by
-  constructor
-  intro h₁
-  calc
-    _  =. - lim x₀ f
-          := by lim_neg
-    _  =  - the L₁
-          := by poly_rw [AutoLimit.eq h₁]
-    _  =  the (-L₁)
-          := rfl
-
-private instance funclimit_Neg'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ - f x) x₀ (-L₁) c₁
-:= funclimit_Neg
-
-private instance funclimit_SMul
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (k • f) x₀ (k * L₁) c₁
-:= by
-  constructor
-  intro h₁
-  calc
-    _  =. the k * lim x₀ f
-          := by lim_smul
-    _  =  the k * the L₁
-          := by poly_rw [AutoLimit.eq h₁]
-    _  =  the (k * L₁)
-          := rfl
-
-private instance funclimit_Inv
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit f⁻¹ x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= by
-  constructor
-  intro ⟨h₁, h_dom⟩
-  calc
-    _  =. (lim x₀ f)⁻¹
-          := by lim_inv
-    _  =  (the L₁)⁻¹
-          := by poly_rw [AutoLimit.eq h₁]
-    _  =  the L₁⁻¹
-          := by
-            change (if L₁ ≠ 0 then the L₁⁻¹ else infty) = the L₁⁻¹
-            rw_pos h_dom
-
-private instance funclimit_Inv'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ (f x)⁻¹) x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= funclimit_Inv
-
-private instance funclimit_Add
-    [AutoLimit f x₀ L₁ c₁] [AutoLimit g x₀ L₂ c₂]
-  : AutoLimit (f + g) x₀ (L₁ + L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim x₀ f + lim x₀ g
-          := by lim_add
-    _  =  the L₁ + the L₂
-          := by poly_rw [AutoLimit.eq h₁, AutoLimit.eq h₂]
-    _  =  the (L₁ + L₂)
-          := rfl
-
-private instance funclimit_Add'
-    [AutoLimit f x₀ L₁ c₁] [AutoLimit g x₀ L₂ c₂]
-  : AutoLimit (fun x ↦ f x + g x) x₀ (L₁ + L₂) (c₁ ∧ c₂)
-:= funclimit_Add
-
-private instance funclimit_Sub
-    [AutoLimit f x₀ L₁ c₁] [AutoLimit g x₀ L₂ c₂]
-  : AutoLimit (f - g) x₀ (L₁ - L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim x₀ f - lim x₀ g
-          := by lim_sub
-    _  =  the L₁ - the L₂
-          := by poly_rw [AutoLimit.eq h₁, AutoLimit.eq h₂]
-    _  =  the (L₁ - L₂)
-          := rfl
-
-private instance funclimit_Sub'
-    [AutoLimit f x₀ L₁ c₁] [AutoLimit g x₀ L₂ c₂]
-  : AutoLimit (fun x ↦ f x - g x) x₀ (L₁ - L₂) (c₁ ∧ c₂)
-:= funclimit_Sub
-
-private instance funclimit_Mul
-    [AutoLimit f x₀ L₁ c₁] [AutoLimit g x₀ L₂ c₂]
-  : AutoLimit (f * g) x₀ (L₁ * L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim x₀ f * lim x₀ g
-          := by lim_mul
-    _  =  the L₁ * the L₂
-          := by poly_rw [AutoLimit.eq h₁, AutoLimit.eq h₂]
-    _  =  the (L₁ * L₂)
-          := rfl
-
-private instance funclimit_Mul'
-    [AutoLimit f x₀ L₁ c₁] [AutoLimit g x₀ L₂ c₂]
-  : AutoLimit (fun x ↦ f x * g x) x₀ (L₁ * L₂) (c₁ ∧ c₂)
-:= funclimit_Mul
-
-private instance funclimit_Div
-    [AutoLimit f x₀ L₁ c₁] [AutoLimit g x₀ L₂ c₂]
-  : AutoLimit (f / g) x₀ (L₁ / L₂) (c₁ ∧ c₂ ∧ L₂ ≠ 0)
-:= by
-  constructor
-  intro ⟨h₁, h₂, h_dom⟩
-  calc
-    _  =. lim x₀ f / lim x₀ g
-          := by lim_div
-    _  =  the L₁ / the L₂
-          := by poly_rw [AutoLimit.eq h₁, AutoLimit.eq h₂]
-    _  =  the (L₁ / L₂)
-          := by poly_rw [finite_div h_dom]
-
-private instance funclimit_Div'
-    [AutoLimit f x₀ L₁ c₁] [AutoLimit g x₀ L₂ c₂]
-  : AutoLimit (fun x ↦ f x / g x) x₀ (L₁ / L₂) (c₁ ∧ c₂ ∧ L₂ ≠ 0)
-:= funclimit_Div
-
-private instance funclimit_Abs
-  : AutoLimit abs x₀ |x₀| True
-:= ⟨directly Abs⟩
-
-private instance funclimit_Sqrt
-  : AutoLimit sqrt x₀ √x₀ (x₀ > 0)
-:= ⟨Sqrt⟩
-
-private instance funclimit_Power
-  : AutoLimit (pow a) x₀ (x₀ ^ a) (x₀ > 0)
-:= ⟨Power⟩
-
-private instance funclimit_Power_ℤ {n : ℤ}
-  : AutoLimit (npow n) x₀ (x₀ ^ n) (n ≥ 0 ∨ x₀ ≠ 0)
-:= ⟨Power_ℤ⟩
-
-private instance funclimit_Power_ℕ {n : ℕ}
-  : AutoLimit (npow n) x₀ (x₀ ^ n) (n > 0 ∨ x₀ ≠ 0)
-:= ⟨fun h_dom => Power_ℤ (h_dom.imp (fun _ => Int.natCast_nonneg n) id)⟩
-
-private instance funclimit_Exp
-  : AutoLimit exp x₀ (exp x₀) True
-:= ⟨directly Exp⟩
-
-private instance funclimit_Expow
-  : AutoLimit (a ^ ·) x₀ (a ^ x₀) (a > 0)
-:= ⟨Expow⟩
-
-private instance funclimit_Ln
-  : AutoLimit ln x₀ (ln x₀) (x₀ > 0)
-:= ⟨Ln⟩
-
-private instance funclimit_Log
-  : AutoLimit (log a) x₀ (log a x₀) (x₀ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= ⟨Log⟩
-
-private instance funclimit_Sin
-  : AutoLimit sin x₀ (sin x₀) True
-:= ⟨directly Sin⟩
-
-private instance funclimit_Cos
-  : AutoLimit cos x₀ (cos x₀) True
-:= ⟨directly Cos⟩
-
-private instance funclimit_Tan
-  : AutoLimit tan x₀ (tan x₀) (cos x₀ ≠ 0)
-:= ⟨Tan⟩
-
-private instance funclimit_Cot
-  : AutoLimit cot x₀ (cot x₀) (sin x₀ ≠ 0)
-:= ⟨Cot⟩
-
-private instance funclimit_Sec
-  : AutoLimit sec x₀ (sec x₀) (cos x₀ ≠ 0)
-:= ⟨Sec⟩
-
-private instance funclimit_Csc
-  : AutoLimit csc x₀ (csc x₀) (sin x₀ ≠ 0)
-:= ⟨Csc⟩
-
-private instance funclimit_Sinh
-  : AutoLimit sinh x₀ (sinh x₀) True
-:= ⟨directly Sinh⟩
-
-private instance funclimit_Cosh
-  : AutoLimit cosh x₀ (cosh x₀) True
-:= ⟨directly Cosh⟩
-
-private instance funclimit_Tanh
-  : AutoLimit tanh x₀ (tanh x₀) True
-:= ⟨directly Tanh⟩
-
-private instance funclimit_Coth
-  : AutoLimit coth x₀ (coth x₀) (x₀ ≠ 0)
-:= ⟨Coth⟩
-
-private instance funclimit_Sech
-  : AutoLimit sech x₀ (sech x₀) True
-:= ⟨directly Sech⟩
-
-private instance funclimit_Csch
-  : AutoLimit csch x₀ (csch x₀) (x₀ ≠ 0)
-:= ⟨Csch⟩
-
-private instance funclimit_Arcsin
-  : AutoLimit arcsin x₀ (arcsin x₀) (x₀ > -1 ∧ x₀ < 1)
-:= ⟨Arcsin⟩
-
-private instance funclimit_Arccos
-  : AutoLimit arccos x₀ (arccos x₀) (x₀ > -1 ∧ x₀ < 1)
-:= ⟨Arccos⟩
-
-private instance funclimit_Arctan
-  : AutoLimit arctan x₀ (arctan x₀) True
-:= ⟨directly Arctan⟩
-
-private instance funclimit_Arccot
-  : AutoLimit arccot x₀ (arccot x₀) True
-:= ⟨directly Arccot⟩
-
-private instance funclimit_Arcsec
-  : AutoLimit arcsec x₀ (arcsec x₀) (x₀ < -1 ∨ x₀ > 1)
-:= ⟨Arcsec⟩
-
-private instance funclimit_Arccsc
-  : AutoLimit arccsc x₀ (arccsc x₀) (x₀ < -1 ∨ x₀ > 1)
-:= ⟨Arccsc⟩
-
-private instance funclimit_compAbs
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (abs ∘ f) x₀ (|L₁|) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Abs⟩
-
-private instance funclimit_compAbs'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ |f x|) x₀ |L₁| c₁
-:= funclimit_compAbs
-
-private instance funclimit_compSqrt
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (sqrt ∘ f) x₀ √L₁ (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Sqrt h_dom)⟩
-
-private instance funclimit_compSqrt'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ √(f x)) x₀ √L₁ (c₁ ∧ L₁ > 0)
-:= funclimit_compSqrt
-
-private instance funclimit_compPower
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((pow a) ∘ f) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Power h_dom)⟩
-
-private instance funclimit_compPower'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((· ^ a) ∘ f) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= funclimit_compPower
-
-private instance funclimit_compPower''
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ f x ^ a) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= funclimit_compPower
-
-private instance funclimit_compPower_ℤ {n : ℤ}
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((npow n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Power_ℤ h_dom)⟩
-
-private instance funclimit_compPower_ℤ' {n : ℤ}
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((· ^ n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= funclimit_compPower_ℤ
-
-private instance funclimit_compPower_ℤ'' {n : ℤ}
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ f x ^ n) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= funclimit_compPower_ℤ
-
-private instance funclimit_compPower_ℕ {n : ℕ}
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((npow n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ =>
-    CompSV (h_f.eq h₁) (Power_ℤ (h_dom.imp (fun _ => Int.natCast_nonneg n) id))⟩
-
-private instance funclimit_compPower_ℕ' {n : ℕ}
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((· ^ n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= funclimit_compPower_ℕ
-
-private instance funclimit_compPower_ℕ'' {n : ℕ}
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ f x ^ n) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= funclimit_compPower_ℕ
-
-private instance funclimit_compExp
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (exp ∘ f) x₀ (exp L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Exp⟩
-
-private instance funclimit_compExp'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ exp (f x)) x₀ (exp L₁) c₁
-:= funclimit_compExp
-
-private instance funclimit_compExpow
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit ((a ^ ·) ∘ f) x₀ (a ^ L₁) (c₁ ∧ a > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Expow h_dom)⟩
-
-private instance funclimit_compExpow'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ a ^ (f x)) x₀ (a ^ L₁) (c₁ ∧ a > 0)
-:= funclimit_compExpow
-
-private instance funclimit_compLn
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (ln ∘ f) x₀ (ln L₁) (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Ln h_dom)⟩
-
-private instance funclimit_compLn'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ ln (f x)) x₀ (ln L₁) (c₁ ∧ L₁ > 0)
-:= funclimit_compLn
-
-private instance funclimit_compLog
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (log a ∘ f) x₀ (log a L₁) (c₁ ∧ L₁ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Log h_dom)⟩
-
-private instance funclimit_compLog'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ log a (f x)) x₀ (log a L₁) (c₁ ∧ L₁ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= funclimit_compLog
-
-private instance funclimit_compSin
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (sin ∘ f) x₀ (sin L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Sin⟩
-
-private instance funclimit_compSin'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ sin (f x)) x₀ (sin L₁) c₁
-:= funclimit_compSin
-
-private instance funclimit_compCos
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (cos ∘ f) x₀ (cos L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Cos⟩
-
-private instance funclimit_compCos'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ cos (f x)) x₀ (cos L₁) c₁
-:= funclimit_compCos
-
-private instance funclimit_compTan
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (tan ∘ f) x₀ (tan L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Tan h_dom)⟩
-
-private instance funclimit_compTan'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ tan (f x)) x₀ (tan L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= funclimit_compTan
-
-private instance funclimit_compCot
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (cot ∘ f) x₀ (cot L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Cot h_dom)⟩
-
-private instance funclimit_compCot'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ cot (f x)) x₀ (cot L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= funclimit_compCot
-
-private instance funclimit_compSec
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (sec ∘ f) x₀ (sec L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Sec h_dom)⟩
-
-private instance funclimit_compSec'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ sec (f x)) x₀ (sec L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= funclimit_compSec
-
-private instance funclimit_compCsc
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (csc ∘ f) x₀ (csc L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Csc h_dom)⟩
-
-private instance funclimit_compCsc'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ csc (f x)) x₀ (csc L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= funclimit_compCsc
-
-private instance funclimit_compSinh
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (sinh ∘ f) x₀ (sinh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Sinh⟩
-
-private instance funclimit_compSinh'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ sinh (f x)) x₀ (sinh L₁) c₁
-:= funclimit_compSinh
-
-private instance funclimit_compCosh
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (cosh ∘ f) x₀ (cosh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Cosh⟩
-
-private instance funclimit_compCosh'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ cosh (f x)) x₀ (cosh L₁) c₁
-:= funclimit_compCosh
-
-private instance funclimit_compTanh
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (tanh ∘ f) x₀ (tanh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Tanh⟩
-
-private instance funclimit_compTanh'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ tanh (f x)) x₀ (tanh L₁) c₁
-:= funclimit_compTanh
-
-private instance funclimit_compCoth
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (coth ∘ f) x₀ (coth L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Coth h_dom)⟩
-
-private instance funclimit_compCoth'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ coth (f x)) x₀ (coth L₁) (c₁ ∧ L₁ ≠ 0)
-:= funclimit_compCoth
-
-private instance funclimit_compSech
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (sech ∘ f) x₀ (sech L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Sech⟩
-
-private instance funclimit_compSech'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ sech (f x)) x₀ (sech L₁) c₁
-:= funclimit_compSech
-
-private instance funclimit_compCsch
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (csch ∘ f) x₀ (csch L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Csch h_dom)⟩
-
-private instance funclimit_compCsch'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ csch (f x)) x₀ (csch L₁) (c₁ ∧ L₁ ≠ 0)
-:= funclimit_compCsch
-
-private instance funclimit_compArcsin
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (arcsin ∘ f) x₀ (arcsin L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Arcsin h_dom)⟩
-
-private instance funclimit_compArcsin'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ arcsin (f x)) x₀ (arcsin L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= funclimit_compArcsin
-
-private instance funclimit_compArccos
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (arccos ∘ f) x₀ (arccos L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Arccos h_dom)⟩
-
-private instance funclimit_compArccos'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ arccos (f x)) x₀ (arccos L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= funclimit_compArccos
-
-private instance funclimit_compArctan
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (arctan ∘ f) x₀ (arctan L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Arctan⟩
-
-private instance funclimit_compArctan'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ arctan (f x)) x₀ (arctan L₁) c₁
-:= funclimit_compArctan
-
-private instance funclimit_compArccot
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (arccot ∘ f) x₀ (arccot L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) Arccot⟩
-
-private instance funclimit_compArccot'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ arccot (f x)) x₀ (arccot L₁) c₁
-:= funclimit_compArccot
-
-private instance funclimit_compArcsec
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (arcsec ∘ f) x₀ (arcsec L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Arcsec h_dom)⟩
-
-private instance funclimit_compArcsec'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ arcsec (f x)) x₀ (arcsec L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= funclimit_compArcsec
-
-private instance funclimit_compArccsc
-    [h_f : AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (arccsc ∘ f) x₀ (arccsc L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (Arccsc h_dom)⟩
-
-private instance funclimit_compArccsc'
-    [AutoLimit f x₀ L₁ c₁]
-  : AutoLimit (fun x ↦ arccsc (f x)) x₀ (arccsc L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= funclimit_compArccsc
+class AutoRightLimit where
+  eq : cond → lim₊ x₀ f = the val
 
 end
 
-open LeftLimitExpr in section
-variable {C k a x₀ L₁ L₂ : ℝ} {f g : ℝ → ℝ} {c₁ c₂ : Prop}
+local macro "deriving_from" rule:tactic : term => do
+  let value ← match rule with
+  | `(tactic| lim_smul) => `(term| (_ * _ : LimitValue))
+  | `(tactic| lim_add) => `(term| (_ + _ : LimitValue))
+  | `(tactic| lim_neg) => `(term| (- _ : LimitValue))
+  | `(tactic| lim_sub) => `(term| (_ - _ : LimitValue))
+  | `(tactic| lim_mul) => `(term| (_ * _ : LimitValue))
+  | `(tactic| lim_inv) => `(term| (_⁻¹ : LimitValue))
+  | `(tactic| lim_div) => `(term| (_ / _ : LimitValue))
+  | _ => Lean.Macro.throwErrorAt rule "unexpected tactic"
+  `(term| by
+    constructor; intro h; change_to =.
+    calc
+      _ =. $value := by $rule:tactic
+      _ = the _ := by
+        try cases_type* And Exists
+        repeat rw [AutoFuncLimit.eq]
+        repeat rw [AutoLeftLimit.eq]
+        repeat rw [AutoRightLimit.eq]
+        expr_simp; all_goals trivial
+  )
 
-private instance leftlimit_patch₁
-  : AutoLeftLimit (k + ·) x₀ (k + x₀) True
+section
+variable {f g : RFunction} {x₀ L₁ L₂ : ℝ} {c₁ c₂ : Prop}
+
+instance funclimit_smul {k : ℝ} [AutoFuncLimit f x₀ c₁ L₁]
+  : AutoFuncLimit (fun x ↦ k * f x) x₀ c₁ (k * L₁)
+:= deriving_from lim_smul
+
+instance funclimit_add [AutoFuncLimit f x₀ c₁ L₁] [AutoFuncLimit g x₀ c₂ L₂]
+  : AutoFuncLimit (fun x ↦ f x + g x) x₀ (c₁ ∧ c₂) (L₁ + L₂)
+:= sorry -- deriving_from lim_add
+
+instance funclimit_neg [AutoFuncLimit f x₀ c₁ L₁]
+  : AutoFuncLimit (fun x ↦ - f x) x₀ c₁ (-L₁)
+:= sorry -- deriving_from lim_neg
+
+instance funclimit_sub [AutoFuncLimit f x₀ c₁ L₁] [AutoFuncLimit g x₀ c₂ L₂]
+  : AutoFuncLimit (fun x ↦ f x - g x) x₀ (c₁ ∧ c₂) (L₁ - L₂)
+:= sorry -- deriving_from lim_sub
+
+instance funclimit_mul [AutoFuncLimit f x₀ c₁ L₁] [AutoFuncLimit g x₀ c₂ L₂]
+  : AutoFuncLimit (fun x ↦ f x * g x) x₀ (c₁ ∧ c₂) (L₁ * L₂)
+:= sorry -- deriving_from lim_mul
+
+instance funclimit_inv [AutoFuncLimit f x₀ c₁ L₁]
+  : AutoFuncLimit (fun x ↦ (f x)⁻¹) x₀ (c₁ ∧ L₁ ≠ 0) L₁⁻¹
+:= deriving_from lim_inv
+
+instance funclimit_div [AutoFuncLimit f x₀ c₁ L₁] [AutoFuncLimit g x₀ c₂ L₂]
+  : AutoFuncLimit (fun x ↦ f x / g x) x₀ (c₁ ∧ c₂ ∧ L₂ ≠ 0) (L₁ / L₂)
+:= sorry -- deriving_from lim_div
+
+/-
+-- The outer limit must equal its value at the inner limit point.
+instance funclimit_comp
+    {c_f : c₁ → Prop} {L_f : ∀ h : c₁, c_f h → ℝ}
+    [AutoFuncLimit g x₀ c₁ L₁]
+    [inst_f : ∀ h : c₁, AutoFuncLimit f (L₁ h) (c_f h) (L_f h)]
+  : AutoFuncLimit (fun x ↦ f (g x)) x₀
+      (∃ h : c₁, ∃ h_dom : L₁ h ∈ Df, ∃ h_f : c_f h,
+        L_f h h_f = f ⟨L₁ h, h_dom⟩)
+      (fun h => L_f h.1 h.2.2.1)
+:= sorry
+-/
+
+instance funclimit_const {C : ℝ}
+  : AutoFuncLimit (Const C) x₀ True C
+:= ⟨fun _ => FuncLimitExprRule.const C⟩
+
+instance funclimit_ident
+  : AutoFuncLimit Ident x₀ True x₀
+:= ⟨fun _ => FuncLimitExprRule.ident⟩
+
+instance funclimit_abs
+  : AutoFuncLimit Abs x₀ True |x₀|
+:= ⟨fun _ => FuncLimitExprRule.abs⟩
+
+instance funclimit_sqrt
+  : AutoFuncLimit Sqrt x₀ (x₀ > 0) √x₀
+:= ⟨FuncLimitExprRule.sqrt⟩
+
+instance funclimit_power {a : ℝ}
+  : AutoFuncLimit (Power a) x₀ (a > 0 ∧ x₀ > 0) (x₀ ^ a)
+:= ⟨fun h => FuncLimitExprRule.power a h.1 h.2⟩
+
+instance funclimit_exp
+  : AutoFuncLimit Exp x₀ True (exp1 ^ x₀)
+:= ⟨fun _ => FuncLimitExprRule.exp⟩
+
+instance funclimit_ewpb {a : ℝ}
+  : AutoFuncLimit (Expb a) x₀ (a > 0) (a ^ x₀)
+:= ⟨fun h => FuncLimitExprRule.expb a h⟩
+
+instance funclimit_log
+  : AutoFuncLimit Log x₀ (x₀ > 0) (Real.log x₀)
+:= ⟨FuncLimitExprRule.log⟩
+
+instance funclimit_logb {a : ℝ}
+  : AutoFuncLimit (Logb a) x₀ (a > 0 ∧ a ≠ 1 ∧ x₀ > 0) (Real.logb a x₀)
+:= ⟨fun h => FuncLimitExprRule.logb a ⟨h.1, h.2.1⟩ h.2.2⟩
+
+instance funclimit_sin
+  : AutoFuncLimit Sin x₀ True (Real.sin x₀)
+:= ⟨fun _ => FuncLimitExprRule.sin⟩
+
+instance funclimit_cos
+  : AutoFuncLimit Cos x₀ True (Real.cos x₀)
+:= ⟨fun _ => FuncLimitExprRule.cos⟩
+
+instance funclimit_tan
+  : AutoFuncLimit Tan x₀ (Real.cos x₀ ≠ 0) (Real.tan x₀)
+:= ⟨FuncLimitExprRule.tan⟩
+
+instance funclimit_cot
+  : AutoFuncLimit Cot x₀ (Real.sin x₀ ≠ 0) (Real.cot x₀)
+:= ⟨FuncLimitExprRule.cot⟩
+
+instance funclimit_sec
+  : AutoFuncLimit Sec x₀ (Real.cos x₀ ≠ 0) (Real.sec x₀)
+:= ⟨FuncLimitExprRule.sec⟩
+
+instance funclimit_csc
+  : AutoFuncLimit Csc x₀ (Real.sin x₀ ≠ 0) (Real.csc x₀)
+:= ⟨FuncLimitExprRule.csc⟩
+
+instance funclimit_sinh
+  : AutoFuncLimit Sinh x₀ True (Real.sinh x₀)
+:= ⟨fun _ => FuncLimitExprRule.sinh⟩
+
+instance funclimit_cosh
+  : AutoFuncLimit Cosh x₀ True (Real.cosh x₀)
+:= ⟨fun _ => FuncLimitExprRule.cosh⟩
+
+instance funclimit_tanh
+  : AutoFuncLimit Tanh x₀ True (Real.tanh x₀)
+:= ⟨fun _ => FuncLimitExprRule.tanh⟩
+
+instance funclimit_coth
+  : AutoFuncLimit Coth x₀ (x₀ ≠ 0) (Real.coth x₀)
+:= ⟨FuncLimitExprRule.coth⟩
+
+instance funclimit_sech
+  : AutoFuncLimit Sech x₀ True (Real.sech x₀)
+:= ⟨fun _ => FuncLimitExprRule.sech⟩
+
+instance funclimit_csch
+  : AutoFuncLimit Csch x₀ (x₀ ≠ 0) (Real.csch x₀)
+:= ⟨FuncLimitExprRule.csch⟩
+
+instance funclimit_arcsin
+  : AutoFuncLimit Arcsin x₀ (x₀ > -1 ∧ x₀ < 1) (Real.arcsin x₀)
+:= ⟨FuncLimitExprRule.arcsin⟩
+
+instance funclimit_arccos
+  : AutoFuncLimit Arccos x₀ (x₀ > -1 ∧ x₀ < 1) (Real.arccos x₀)
+:= ⟨FuncLimitExprRule.arccos⟩
+
+instance funclimit_arctan
+  : AutoFuncLimit Arctan x₀ True (Real.arctan x₀)
+:= ⟨fun _ => FuncLimitExprRule.arctan⟩
+
+instance funclimit_arccot
+  : AutoFuncLimit Arccot x₀ True (Real.arccot x₀)
+:= ⟨fun _ => FuncLimitExprRule.arccot⟩
+
+instance funclimit_arcsec
+  : AutoFuncLimit Arcsec x₀ (x₀ < -1 ∨ x₀ > 1) (Real.arcsec x₀)
+:= ⟨FuncLimitExprRule.arcsec⟩
+
+instance funclimit_arccsc
+  : AutoFuncLimit Arccsc x₀ (x₀ < -1 ∨ x₀ > 1) (Real.arccsc x₀)
+:= ⟨FuncLimitExprRule.arccsc⟩
+
+instance leftlimit_smul {k : ℝ} [AutoLeftLimit f x₀ c₁ L₁]
+  : AutoLeftLimit ((k : ℝ') • f) x₀ c₁ (k * L₁)
+:= deriving_from lim_smul
+
+instance leftlimit_add [AutoLeftLimit f x₀ c₁ L₁] [AutoLeftLimit g x₀ c₂ L₂]
+  : AutoLeftLimit (f + g) x₀ (c₁ ∧ c₂) (L₁ + L₂)
+:= sorry -- deriving_from lim_add
+
+instance leftlimit_neg [AutoLeftLimit f x₀ c₁ L₁]
+  : AutoLeftLimit (-f) x₀ c₁ (-L₁)
+:= sorry -- deriving_from lim_neg
+
+instance leftlimit_sub [AutoLeftLimit f x₀ c₁ L₁] [AutoLeftLimit g x₀ c₂ L₂]
+  : AutoLeftLimit (f - g) x₀ (c₁ ∧ c₂) (L₁ - L₂)
+:= sorry -- deriving_from lim_sub
+
+instance leftlimit_mul [AutoLeftLimit f x₀ c₁ L₁] [AutoLeftLimit g x₀ c₂ L₂]
+  : AutoLeftLimit (f * g) x₀ (c₁ ∧ c₂) (L₁ * L₂)
+:= sorry -- deriving_from lim_mul
+
+instance leftlimit_inv [AutoLeftLimit f x₀ c₁ L₁]
+  : AutoLeftLimit f⁻¹ x₀ (c₁ ∧ L₁ ≠ 0) L₁⁻¹
+:= deriving_from lim_inv
+
+instance leftlimit_div [AutoLeftLimit f x₀ c₁ L₁] [AutoLeftLimit g x₀ c₂ L₂]
+  : AutoLeftLimit (f / g) x₀ (c₁ ∧ c₂ ∧ L₂ ≠ 0) (L₁ / L₂)
+:= sorry -- deriving_from lim_div
+
+/-
+instance leftlimit_comp
+    {c_f : c₁ → Prop} {L_f : ∀ h : c₁, c_f h → ℝ}
+    [AutoLeftLimit g x₀ c₁ L₁]
+    [inst_f : ∀ h : c₁, AutoFuncLimit f (L₁ h) (c_f h) (L_f h)]
+  : AutoLeftLimit (f ∘ᵈ g) x₀
+      (∃ h : c₁, ∃ h_dom : L₁ h ∈ Df, ∃ h_f : c_f h,
+        L_f h h_f = f ⟨L₁ h, h_dom⟩)
+      (fun h => L_f h.1 h.2.2.1)
 := by
   constructor
-  intro _
-  calc
-    _  =. lim₋ x₀ (const k) + lim₋ x₀ id
-          := by lim_add
-    _  =  the k + the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k + x₀)
-          := rfl
+  rintro ⟨h, h_dom, h_f, h_eq⟩
+  rw [h_eq]
+  exact LeftLimit.toExpr <| LeftLimit.CompSV f g
+    (LeftLimit.fromExpr (AutoLeftLimit.eq (f := g) (x₀ := x₀) h))
+    (by
+      simpa only [RFunction.isContinuousAt, h_eq] using
+        FuncLimit.fromExpr ((inst_f h).eq h_f))
+-/
 
-private instance leftlimit_patch₁'
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((k + ·) ∘ f) x₀ (k + L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₁.eq trivial)⟩
+instance leftlimit_const {C : ℝ}
+  : AutoLeftLimit (Const C) x₀ True C
+:= ⟨fun _ => LeftLimitExprRule.const C⟩
 
-private instance leftlimit_patch₂
-  : AutoLeftLimit (k - ·) x₀ (k - x₀) True
+instance leftlimit_ident
+  : AutoLeftLimit Ident x₀ True x₀
+:= ⟨fun _ => LeftLimitExprRule.ident⟩
+
+instance leftlimit_abs
+  : AutoLeftLimit Abs x₀ True |x₀|
+:= ⟨fun _ => LeftLimitExprRule.abs⟩
+
+instance leftlimit_sqrt
+  : AutoLeftLimit Sqrt x₀ (x₀ > 0) √x₀
+:= ⟨LeftLimitExprRule.sqrt⟩
+
+instance leftlimit_power {a : ℝ}
+  : AutoLeftLimit (Power a) x₀ (a > 0 ∧ x₀ > 0) (x₀ ^ a)
+:= ⟨fun h => LeftLimitExprRule.power a h.1 h.2⟩
+
+instance leftlimit_exp
+  : AutoLeftLimit Exp x₀ True (exp1 ^ x₀)
+:= ⟨fun _ => LeftLimitExprRule.exp⟩
+
+instance leftlimit_expb {a : ℝ}
+  : AutoLeftLimit (Expb a) x₀ (a > 0) (a ^ x₀)
+:= ⟨fun h => LeftLimitExprRule.expb a h⟩
+
+instance leftlimit_log
+  : AutoLeftLimit Log x₀ (x₀ > 0) (Real.log x₀)
+:= ⟨LeftLimitExprRule.ln⟩
+
+instance leftlimit_logb {a : ℝ}
+  : AutoLeftLimit (Logb a) x₀ (a > 0 ∧ a ≠ 1 ∧ x₀ > 0) (Real.logb a x₀)
+:= ⟨fun h => LeftLimitExprRule.log
+    (⟨a, And.intro h.1 h.2.1⟩ : {x : ℝ // x > 0 ∧ x ≠ 1}) h.2.2⟩
+
+instance leftlimit_sin
+  : AutoLeftLimit Sin x₀ True (Real.sin x₀)
+:= ⟨fun _ => LeftLimitExprRule.sin⟩
+
+instance leftlimit_cos
+  : AutoLeftLimit Cos x₀ True (Real.cos x₀)
+:= ⟨fun _ => LeftLimitExprRule.cos⟩
+
+instance leftlimit_tan
+  : AutoLeftLimit Tan x₀ (Real.cos x₀ ≠ 0) (Real.tan x₀)
+:= ⟨LeftLimitExprRule.tan⟩
+
+instance leftlimit_cot
+  : AutoLeftLimit Cot x₀ (Real.sin x₀ ≠ 0) (Real.cot x₀)
+:= ⟨LeftLimitExprRule.cot⟩
+
+instance leftlimit_sec
+  : AutoLeftLimit Sec x₀ (Real.cos x₀ ≠ 0) (Real.sec x₀)
+:= ⟨LeftLimitExprRule.sec⟩
+
+instance leftlimit_csc
+  : AutoLeftLimit Csc x₀ (Real.sin x₀ ≠ 0) (Real.csc x₀)
+:= ⟨LeftLimitExprRule.csc⟩
+
+instance leftlimit_sinh
+  : AutoLeftLimit Sinh x₀ True (Real.sinh x₀)
+:= ⟨fun _ => LeftLimitExprRule.sinh⟩
+
+instance leftlimit_cosh
+  : AutoLeftLimit Cosh x₀ True (Real.cosh x₀)
+:= ⟨fun _ => LeftLimitExprRule.cosh⟩
+
+instance leftlimit_tanh
+  : AutoLeftLimit Tanh x₀ True (Real.tanh x₀)
+:= ⟨fun _ => LeftLimitExprRule.tanh⟩
+
+instance leftlimit_coth
+  : AutoLeftLimit Coth x₀ (x₀ ≠ 0) (Real.coth x₀)
+:= ⟨LeftLimitExprRule.coth⟩
+
+instance leftlimit_sech
+  : AutoLeftLimit Sech x₀ True (Real.sech x₀)
+:= ⟨fun _ => LeftLimitExprRule.sech⟩
+
+instance leftlimit_csch
+  : AutoLeftLimit Csch x₀ (x₀ ≠ 0) (Real.csch x₀)
+:= ⟨LeftLimitExprRule.csch⟩
+
+instance leftlimit_arcsin
+  : AutoLeftLimit Arcsin x₀ (x₀ > -1 ∧ x₀ ≤ 1) (Real.arcsin x₀)
+:= ⟨LeftLimitExprRule.arcsin⟩
+
+instance leftlimit_arccos
+  : AutoLeftLimit Arccos x₀ (x₀ > -1 ∧ x₀ ≤ 1) (Real.arccos x₀)
+:= ⟨LeftLimitExprRule.arccos⟩
+
+instance leftlimit_arctan
+  : AutoLeftLimit Arctan x₀ True (Real.arctan x₀)
+:= ⟨fun _ => LeftLimitExprRule.arctan⟩
+
+instance leftlimit_arccot
+  : AutoLeftLimit Arccot x₀ True (Real.arccot x₀)
+:= ⟨fun _ => LeftLimitExprRule.arccot⟩
+
+instance leftlimit_arcsec
+  : AutoLeftLimit Arcsec x₀ (x₀ ≤ -1 ∨ x₀ > 1) (Real.arcsec x₀)
+:= ⟨LeftLimitExprRule.arcsec⟩
+
+instance leftlimit_arccsc
+  : AutoLeftLimit Arccsc x₀ (x₀ ≤ -1 ∨ x₀ > 1) (Real.arccsc x₀)
+:= ⟨LeftLimitExprRule.arccsc⟩
+
+instance rightlimit_smul {k : ℝ} [AutoRightLimit f x₀ c₁ L₁]
+  : AutoRightLimit ((k : ℝ') • f) x₀ c₁ (k * L₁)
+:= deriving_from lim_smul
+
+instance rightlimit_add [AutoRightLimit f x₀ c₁ L₁] [AutoRightLimit g x₀ c₂ L₂]
+  : AutoRightLimit (f + g) x₀ (c₁ ∧ c₂) (L₁ + L₂)
+:= sorry -- deriving_from lim_add
+
+instance rightlimit_neg [AutoRightLimit f x₀ c₁ L₁]
+  : AutoRightLimit (-f) x₀ c₁ (-L₁)
+:= sorry -- deriving_from lim_neg
+
+instance rightlimit_sub [AutoRightLimit f x₀ c₁ L₁] [AutoRightLimit g x₀ c₂ L₂]
+  : AutoRightLimit (f - g) x₀ (c₁ ∧ c₂) (L₁ - L₂)
+:= sorry -- deriving_from lim_sub
+
+instance rightlimit_mul [AutoRightLimit f x₀ c₁ L₁] [AutoRightLimit g x₀ c₂ L₂]
+  : AutoRightLimit (f * g) x₀ (c₁ ∧ c₂) (L₁ * L₂)
+:= sorry -- deriving_from lim_mul
+
+instance rightlimit_inv [AutoRightLimit f x₀ c₁ L₁]
+  : AutoRightLimit f⁻¹ x₀ (c₁ ∧ L₁ ≠ 0) L₁⁻¹
+:= deriving_from lim_inv
+
+instance rightlimit_div [AutoRightLimit f x₀ c₁ L₁] [AutoRightLimit g x₀ c₂ L₂]
+  : AutoRightLimit (f / g) x₀ (c₁ ∧ c₂ ∧ L₂ ≠ 0) (L₁ / L₂)
+:= sorry -- deriving_from lim_div
+
+/-
+instance rightlimit_comp
+    {c_f : c₁ → Prop} {L_f : ∀ h : c₁, c_f h → ℝ}
+    [AutoRightLimit g x₀ c₁ L₁]
+    [inst_f : ∀ h : c₁, AutoFuncLimit f (L₁ h) (c_f h) (L_f h)]
+  : AutoRightLimit (f ∘ᵈ g) x₀
+      (∃ h : c₁, ∃ h_dom : L₁ h ∈ Df, ∃ h_f : c_f h,
+        L_f h h_f = f ⟨L₁ h, h_dom⟩)
+      (fun h => L_f h.1 h.2.2.1)
 := by
   constructor
-  intro _
-  calc
-    _  =. lim₋ x₀ (const k) - lim₋ x₀ id
-          := by lim_sub
-    _  =  the k - the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k - x₀)
-          := rfl
+  rintro ⟨h, h_dom, h_f, h_eq⟩
+  rw [h_eq]
+  exact RightLimit.toExpr <| RightLimit.CompSV f g
+    (RightLimit.fromExpr (AutoRightLimit.eq (f := g) (x₀ := x₀) h))
+    (by
+      simpa only [RFunction.isContinuousAt, h_eq] using
+        FuncLimit.fromExpr ((inst_f h).eq h_f))
+-/
+
+instance rightlimit_const {C : ℝ}
+  : AutoRightLimit (Const C) x₀ True C
+:= ⟨fun _ => RightLimitExprRule.const C⟩
+
+instance rightlimit_ident
+  : AutoRightLimit Ident x₀ True x₀
+:= ⟨fun _ => RightLimitExprRule.ident⟩
+
+instance rightlimit_abs
+  : AutoRightLimit Abs x₀ True |x₀|
+:= ⟨fun _ => RightLimitExprRule.abs⟩
+
+instance rightlimit_sqrt
+  : AutoRightLimit Sqrt x₀ (x₀ ≥ 0) √x₀
+:= ⟨RightLimitExprRule.sqrt⟩
+
+instance rightlimit_power {a : ℝ}
+  : AutoRightLimit (Power a) x₀ (a > 0 ∧ x₀ ≥ 0) (x₀ ^ a)
+:= ⟨fun h => RightLimitExprRule.power a h.1 h.2⟩
+
+instance rightlimit_exp
+  : AutoRightLimit Exp x₀ True (exp1 ^ x₀)
+:= ⟨fun _ => RightLimitExprRule.exp⟩
+
+instance rightlimit_expb {a : ℝ}
+  : AutoRightLimit (Expb a) x₀ (a > 0) (a ^ x₀)
+:= ⟨fun h => RightLimitExprRule.expb a h⟩
+
+instance rightlimit_log
+  : AutoRightLimit Log x₀ (x₀ > 0) (Real.log x₀)
+:= ⟨RightLimitExprRule.ln⟩
+
+instance rightlimit_logb {a : {x : ℝ // x > 0 ∧ x ≠ 1}}
+  : AutoRightLimit (Logb a) x₀ (x₀ > 0) (Real.logb a x₀)
+:= ⟨fun h => RightLimitExprRule.logb a h⟩
+
+instance rightlimit_sin
+  : AutoRightLimit Sin x₀ True (Real.sin x₀)
+:= ⟨fun _ => RightLimitExprRule.sin⟩
+
+instance rightlimit_cos
+  : AutoRightLimit Cos x₀ True (Real.cos x₀)
+:= ⟨fun _ => RightLimitExprRule.cos⟩
+
+instance rightlimit_tan
+  : AutoRightLimit Tan x₀ (Real.cos x₀ ≠ 0) (Real.tan x₀)
+:= ⟨RightLimitExprRule.tan⟩
+
+instance rightlimit_cot
+  : AutoRightLimit Cot x₀ (Real.sin x₀ ≠ 0) (Real.cot x₀)
+:= ⟨RightLimitExprRule.cot⟩
+
+instance rightlimit_sec
+  : AutoRightLimit Sec x₀ (Real.cos x₀ ≠ 0) (Real.sec x₀)
+:= ⟨RightLimitExprRule.sec⟩
+
+instance rightlimit_csc
+  : AutoRightLimit Csc x₀ (Real.sin x₀ ≠ 0) (Real.csc x₀)
+:= ⟨RightLimitExprRule.csc⟩
+
+instance rightlimit_sinh
+  : AutoRightLimit Sinh x₀ True (Real.sinh x₀)
+:= ⟨fun _ => RightLimitExprRule.sinh⟩
+
+instance rightlimit_cosh
+  : AutoRightLimit Cosh x₀ True (Real.cosh x₀)
+:= ⟨fun _ => RightLimitExprRule.cosh⟩
+
+instance rightlimit_tanh
+  : AutoRightLimit Tanh x₀ True (Real.tanh x₀)
+:= ⟨fun _ => RightLimitExprRule.tanh⟩
+
+instance rightlimit_coth
+  : AutoRightLimit Coth x₀ (x₀ ≠ 0) (Real.coth x₀)
+:= ⟨RightLimitExprRule.coth⟩
+
+instance rightlimit_sech
+  : AutoRightLimit Sech x₀ True (Real.sech x₀)
+:= ⟨fun _ => RightLimitExprRule.sech⟩
+
+instance rightlimit_csch
+  : AutoRightLimit Csch x₀ (x₀ ≠ 0) (Real.csch x₀)
+:= ⟨RightLimitExprRule.csch⟩
+
+instance rightlimit_arcsin
+  : AutoRightLimit Arcsin x₀ (x₀ ≥ -1 ∧ x₀ < 1) (Real.arcsin x₀)
+:= ⟨RightLimitExprRule.arcsin⟩
+
+instance rightlimit_arccos
+  : AutoRightLimit Arccos x₀ (x₀ ≥ -1 ∧ x₀ < 1) (Real.arccos x₀)
+:= ⟨RightLimitExprRule.arccos⟩
+
+instance rightlimit_arctan
+  : AutoRightLimit Arctan x₀ True (Real.arctan x₀)
+:= ⟨fun _ => RightLimitExprRule.arctan⟩
 
-private instance leftlimit_patch₂'
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((k - ·) ∘ f) x₀ (k - L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₂.eq trivial)⟩
+instance rightlimit_arccot
+  : AutoRightLimit Arccot x₀ True (Real.arccot x₀)
+:= ⟨fun _ => RightLimitExprRule.arccot⟩
 
-private instance leftlimit_patch₃
-  : AutoLeftLimit (k * ·) x₀ (k * x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. lim₋ x₀ (const k) * lim₋ x₀ id
-          := by lim_mul
-    _  =  the k * the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k * x₀)
-          := rfl
+instance rightlimit_arcsec
+  : AutoRightLimit Arcsec x₀ (x₀ < -1 ∨ x₀ ≥ 1) (Real.arcsec x₀)
+:= ⟨RightLimitExprRule.arcsec⟩
 
-private instance leftlimit_patch₃'
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((k * ·) ∘ f) x₀ (k * L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₃.eq trivial)⟩
-
-private instance leftlimit_patch₄
-  : AutoLeftLimit (k / ·) x₀ (k / x₀) (x₀ ≠ 0)
-:= by
-  constructor
-  intro h_dom
-  calc
-    _  =. lim₋ x₀ (const k) / lim₋ x₀ id
-          := by lim_div
-    _  =  the k / the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k / x₀)
-          := by poly_rw [finite_div h_dom]
-
-private instance leftlimit_patch₄'
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((k / ·) ∘ f) x₀ (k / L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (funclimit_patch₄.eq h_dom)⟩
-
-private instance leftlimit_patch₅
-  : AutoLeftLimit (-·) x₀ (-x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. - lim₋ x₀ id
-          := by lim_neg
-    _  =  - the x₀
-          := by poly_rw [Identity]
-    _  =  the (-x₀)
-          := rfl
-
-private instance leftlimit_patch₅'
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((-·) ∘ f) x₀ (-L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₅.eq trivial)⟩
-
-private instance leftlimit_patch₆
-  : AutoLeftLimit (·⁻¹) x₀ (x₀⁻¹) (x₀ ≠ 0)
-:= by
-  constructor
-  intro h_dom
-  calc
-    _  =. (lim₋ x₀ id)⁻¹
-          := by lim_inv
-    _  =  (the x₀)⁻¹
-          := by poly_rw [Identity]
-    _  =  the x₀⁻¹
-          := by
-            change (if x₀ ≠ 0 then the x₀⁻¹ else infty) = the x₀⁻¹
-            rw_pos h_dom
-
-private instance leftlimit_patch₆'
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((·⁻¹) ∘ f) x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (funclimit_patch₆.eq h_dom)⟩
-
-private instance leftlimit_Constant
-  : AutoLeftLimit (const C) x₀ C True
-:= ⟨directly Constant⟩
-
-private instance leftlimit_Constant'
-  : AutoLeftLimit (fun _ ↦ C) x₀ C True
-:= leftlimit_Constant
-
-private instance leftlimit_Identity
-  : AutoLeftLimit id x₀ x₀ True
-:= ⟨directly Identity⟩
-
-private instance leftlimit_Identity'
-  : AutoLeftLimit (·) x₀ x₀ True
-:= leftlimit_Identity
-
-private instance leftlimit_Neg
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (-f) x₀ (-L₁) c₁
-:= by
-  constructor
-  intro h₁
-  calc
-    _  =. - lim₋ x₀ f
-          := by lim_neg
-    _  =  - the L₁
-          := by poly_rw [AutoLeftLimit.eq h₁]
-    _  =  the (-L₁)
-          := rfl
-
-private instance leftlimit_Neg'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ - f x) x₀ (-L₁) c₁
-:= leftlimit_Neg
-
-private instance leftlimit_SMul
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (k • f) x₀ (k * L₁) c₁
-:= by
-  constructor
-  intro h₁
-  calc
-    _  =. the k * lim₋ x₀ f
-          := by lim_smul
-    _  =  the k * the L₁
-          := by poly_rw [AutoLeftLimit.eq h₁]
-    _  =  the (k * L₁)
-          := rfl
-
-private instance leftlimit_Inv
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit f⁻¹ x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= by
-  constructor
-  intro ⟨h₁, h_dom⟩
-  calc
-    _  =. (lim₋ x₀ f)⁻¹
-          := by lim_inv
-    _  =  (the L₁)⁻¹
-          := by poly_rw [AutoLeftLimit.eq h₁]
-    _  =  the L₁⁻¹
-          := by
-            change (if L₁ ≠ 0 then the L₁⁻¹ else infty) = the L₁⁻¹
-            rw_pos h_dom
-
-private instance leftlimit_Inv'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ (f x)⁻¹) x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= leftlimit_Inv
-
-private instance leftlimit_Add
-    [AutoLeftLimit f x₀ L₁ c₁] [AutoLeftLimit g x₀ L₂ c₂]
-  : AutoLeftLimit (f + g) x₀ (L₁ + L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim₋ x₀ f + lim₋ x₀ g
-          := by lim_add
-    _  =  the L₁ + the L₂
-          := by poly_rw [AutoLeftLimit.eq h₁, AutoLeftLimit.eq h₂]
-    _  =  the (L₁ + L₂)
-          := rfl
-
-private instance leftlimit_Add'
-    [AutoLeftLimit f x₀ L₁ c₁] [AutoLeftLimit g x₀ L₂ c₂]
-  : AutoLeftLimit (fun x ↦ f x + g x) x₀ (L₁ + L₂) (c₁ ∧ c₂)
-:= leftlimit_Add
-
-private instance leftlimit_Sub
-    [AutoLeftLimit f x₀ L₁ c₁] [AutoLeftLimit g x₀ L₂ c₂]
-  : AutoLeftLimit (f - g) x₀ (L₁ - L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim₋ x₀ f - lim₋ x₀ g
-          := by lim_sub
-    _  =  the L₁ - the L₂
-          := by poly_rw [AutoLeftLimit.eq h₁, AutoLeftLimit.eq h₂]
-    _  =  the (L₁ - L₂)
-          := rfl
-
-private instance leftlimit_Sub'
-    [AutoLeftLimit f x₀ L₁ c₁] [AutoLeftLimit g x₀ L₂ c₂]
-  : AutoLeftLimit (fun x ↦ f x - g x) x₀ (L₁ - L₂) (c₁ ∧ c₂)
-:= leftlimit_Sub
-
-private instance leftlimit_Mul
-    [AutoLeftLimit f x₀ L₁ c₁] [AutoLeftLimit g x₀ L₂ c₂]
-  : AutoLeftLimit (f * g) x₀ (L₁ * L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim₋ x₀ f * lim₋ x₀ g
-          := by lim_mul
-    _  =  the L₁ * the L₂
-          := by poly_rw [AutoLeftLimit.eq h₁, AutoLeftLimit.eq h₂]
-    _  =  the (L₁ * L₂)
-          := rfl
-
-private instance leftlimit_Mul'
-    [AutoLeftLimit f x₀ L₁ c₁] [AutoLeftLimit g x₀ L₂ c₂]
-  : AutoLeftLimit (fun x ↦ f x * g x) x₀ (L₁ * L₂) (c₁ ∧ c₂)
-:= leftlimit_Mul
-
-private instance leftlimit_Div
-    [AutoLeftLimit f x₀ L₁ c₁] [AutoLeftLimit g x₀ L₂ c₂]
-  : AutoLeftLimit (f / g) x₀ (L₁ / L₂) (c₁ ∧ c₂ ∧ L₂ ≠ 0)
-:= by
-  constructor
-  intro ⟨h₁, h₂, h_dom⟩
-  calc
-    _  =. lim₋ x₀ f / lim₋ x₀ g
-          := by lim_div
-    _  =  the L₁ / the L₂
-          := by poly_rw [AutoLeftLimit.eq h₁, AutoLeftLimit.eq h₂]
-    _  = the (L₁ / L₂)
-          := by poly_rw [finite_div h_dom]
-
-private instance leftlimit_Div'
-    [AutoLeftLimit f x₀ L₁ c₁] [AutoLeftLimit g x₀ L₂ c₂]
-  : AutoLeftLimit (fun x ↦ f x / g x) x₀ (L₁ / L₂) (c₁ ∧ c₂ ∧ L₂ ≠ 0)
-:= leftlimit_Div
-
-private instance leftlimit_Abs
-  : AutoLeftLimit abs x₀ |x₀| True
-:= ⟨directly Abs⟩
-
-private instance leftlimit_Sqrt
-  : AutoLeftLimit sqrt x₀ √x₀ (x₀ > 0)
-:= ⟨Sqrt⟩
-
-private instance leftlimit_Power
-  : AutoLeftLimit (pow a) x₀ (x₀ ^ a) (x₀ > 0)
-:= ⟨Power⟩
-
-private instance leftlimit_Power_ℤ {n : ℤ}
-  : AutoLeftLimit (npow n) x₀ (x₀ ^ n) (n ≥ 0 ∨ x₀ ≠ 0)
-:= ⟨Power_ℤ⟩
-
-private instance leftlimit_Power_ℕ {n : ℕ}
-  : AutoLeftLimit (npow n) x₀ (x₀ ^ n) (n > 0 ∨ x₀ ≠ 0)
-:= ⟨fun h_dom => Power_ℤ (h_dom.imp (fun _ => Int.natCast_nonneg n) id)⟩
-
-private instance leftlimit_Exp
-  : AutoLeftLimit exp x₀ (exp x₀) True
-:= ⟨directly Exp⟩
-
-private instance leftlimit_Expow
-  : AutoLeftLimit (a ^ ·) x₀ (a ^ x₀) (a > 0)
-:= ⟨Expow⟩
-
-private instance leftlimit_Ln
-  : AutoLeftLimit ln x₀ (ln x₀) (x₀ > 0)
-:= ⟨Ln⟩
-
-private instance leftlimit_Log
-  : AutoLeftLimit (log a) x₀ (log a x₀) (x₀ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= ⟨Log⟩
-
-private instance leftlimit_Sin
-  : AutoLeftLimit sin x₀ (sin x₀) True
-:= ⟨directly Sin⟩
-
-private instance leftlimit_Cos
-  : AutoLeftLimit cos x₀ (cos x₀) True
-:= ⟨directly Cos⟩
-
-private instance leftlimit_Tan
-  : AutoLeftLimit tan x₀ (tan x₀) (cos x₀ ≠ 0)
-:= ⟨Tan⟩
-
-private instance leftlimit_Cot
-  : AutoLeftLimit cot x₀ (cot x₀) (sin x₀ ≠ 0)
-:= ⟨Cot⟩
-
-private instance leftlimit_Sec
-  : AutoLeftLimit sec x₀ (sec x₀) (cos x₀ ≠ 0)
-:= ⟨Sec⟩
-
-private instance leftlimit_Csc
-  : AutoLeftLimit csc x₀ (csc x₀) (sin x₀ ≠ 0)
-:= ⟨Csc⟩
-
-private instance leftlimit_Sinh
-  : AutoLeftLimit sinh x₀ (sinh x₀) True
-:= ⟨directly Sinh⟩
-
-private instance leftlimit_Cosh
-  : AutoLeftLimit cosh x₀ (cosh x₀) True
-:= ⟨directly Cosh⟩
-
-private instance leftlimit_Tanh
-  : AutoLeftLimit tanh x₀ (tanh x₀) True
-:= ⟨directly Tanh⟩
-
-private instance leftlimit_Coth
-  : AutoLeftLimit coth x₀ (coth x₀) (x₀ ≠ 0)
-:= ⟨Coth⟩
-
-private instance leftlimit_Sech
-  : AutoLeftLimit sech x₀ (sech x₀) True
-:= ⟨directly Sech⟩
-
-private instance leftlimit_Csch
-  : AutoLeftLimit csch x₀ (csch x₀) (x₀ ≠ 0)
-:= ⟨Csch⟩
-
-private instance leftlimit_Arcsin
-  : AutoLeftLimit arcsin x₀ (arcsin x₀) (x₀ > -1 ∧ x₀ ≤ 1)
-:= ⟨Arcsin⟩
-
-private instance leftlimit_Arccos
-  : AutoLeftLimit arccos x₀ (arccos x₀) (x₀ > -1 ∧ x₀ ≤ 1)
-:= ⟨Arccos⟩
-
-private instance leftlimit_Arctan
-  : AutoLeftLimit arctan x₀ (arctan x₀) True
-:= ⟨directly Arctan⟩
-
-private instance leftlimit_Arccot
-  : AutoLeftLimit arccot x₀ (arccot x₀) True
-:= ⟨directly Arccot⟩
-
-private instance leftlimit_Arcsec
-  : AutoLeftLimit arcsec x₀ (arcsec x₀) (x₀ ≤ -1 ∨ x₀ > 1)
-:= ⟨Arcsec⟩
-
-private instance leftlimit_Arccsc
-  : AutoLeftLimit arccsc x₀ (arccsc x₀) (x₀ ≤ -1 ∨ x₀ > 1)
-:= ⟨Arccsc⟩
-
-private instance leftlimit_compAbs
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (abs ∘ f) x₀ (|L₁|) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Abs⟩
-
-private instance leftlimit_compAbs'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ |f x|) x₀ |L₁| c₁
-:= leftlimit_compAbs
-
-private instance leftlimit_compSqrt
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (sqrt ∘ f) x₀ √L₁ (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Sqrt h_dom)⟩
-
-private instance leftlimit_compSqrt'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ √(f x)) x₀ √L₁ (c₁ ∧ L₁ > 0)
-:= leftlimit_compSqrt
-
-private instance leftlimit_compPower
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((pow a) ∘ f) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Power h_dom)⟩
-
-private instance leftlimit_compPower'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((· ^ a) ∘ f) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= leftlimit_compPower
-
-private instance leftlimit_compPower''
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ f x ^ a) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= leftlimit_compPower
-
-private instance leftlimit_compPower_ℤ {n : ℤ}
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((npow n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Power_ℤ h_dom)⟩
-
-private instance leftlimit_compPower_ℤ' {n : ℤ}
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((· ^ n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= leftlimit_compPower_ℤ
-
-private instance leftlimit_compPower_ℤ'' {n : ℤ}
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ f x ^ n) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= leftlimit_compPower_ℤ
-
-private instance leftlimit_compPower_ℕ {n : ℕ}
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((npow n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ =>
-    CompSV (h_f.eq h₁)
-      (FuncLimitExpr.Power_ℤ (h_dom.imp (fun _ => Int.natCast_nonneg n) id))⟩
-
-private instance leftlimit_compPower_ℕ' {n : ℕ}
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((· ^ n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= leftlimit_compPower_ℕ
-
-private instance leftlimit_compPower_ℕ'' {n : ℕ}
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ f x ^ n) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= leftlimit_compPower_ℕ
-
-private instance leftlimit_compExp
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (exp ∘ f) x₀ (exp L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Exp⟩
-
-private instance leftlimit_compExp'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ exp (f x)) x₀ (exp L₁) c₁
-:= leftlimit_compExp
-
-private instance leftlimit_compExpow
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit ((a ^ ·) ∘ f) x₀ (a ^ L₁) (c₁ ∧ a > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Expow h_dom)⟩
-
-private instance leftlimit_compExpow'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ a ^ (f x)) x₀ (a ^ L₁) (c₁ ∧ a > 0)
-:= leftlimit_compExpow
-
-private instance leftlimit_compLn
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (ln ∘ f) x₀ (ln L₁) (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Ln h_dom)⟩
-
-private instance leftlimit_compLn'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ ln (f x)) x₀ (ln L₁) (c₁ ∧ L₁ > 0)
-:= leftlimit_compLn
-
-private instance leftlimit_compLog
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (log a ∘ f) x₀ (log a L₁) (c₁ ∧ L₁ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Log h_dom)⟩
-
-private instance leftlimit_compLog'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ log a (f x)) x₀ (log a L₁) (c₁ ∧ L₁ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= leftlimit_compLog
-
-private instance leftlimit_compSin
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (sin ∘ f) x₀ (sin L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Sin⟩
-
-private instance leftlimit_compSin'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ sin (f x)) x₀ (sin L₁) c₁
-:= leftlimit_compSin
-
-private instance leftlimit_compCos
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (cos ∘ f) x₀ (cos L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Cos⟩
-
-private instance leftlimit_compCos'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ cos (f x)) x₀ (cos L₁) c₁
-:= leftlimit_compCos
-
-private instance leftlimit_compTan
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (tan ∘ f) x₀ (tan L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Tan h_dom)⟩
-
-private instance leftlimit_compTan'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ tan (f x)) x₀ (tan L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= leftlimit_compTan
-
-private instance leftlimit_compCot
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (cot ∘ f) x₀ (cot L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Cot h_dom)⟩
-
-private instance leftlimit_compCot'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ cot (f x)) x₀ (cot L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= leftlimit_compCot
-
-private instance leftlimit_compSec
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (sec ∘ f) x₀ (sec L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Sec h_dom)⟩
-
-private instance leftlimit_compSec'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ sec (f x)) x₀ (sec L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= leftlimit_compSec
-
-private instance leftlimit_compCsc
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (csc ∘ f) x₀ (csc L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Csc h_dom)⟩
-
-private instance leftlimit_compCsc'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ csc (f x)) x₀ (csc L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= leftlimit_compCsc
-
-private instance leftlimit_compSinh
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (sinh ∘ f) x₀ (sinh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Sinh⟩
-
-private instance leftlimit_compSinh'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ sinh (f x)) x₀ (sinh L₁) c₁
-:= leftlimit_compSinh
-
-private instance leftlimit_compCosh
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (cosh ∘ f) x₀ (cosh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Cosh⟩
-
-private instance leftlimit_compCosh'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ cosh (f x)) x₀ (cosh L₁) c₁
-:= leftlimit_compCosh
-
-private instance leftlimit_compTanh
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (tanh ∘ f) x₀ (tanh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Tanh⟩
-
-private instance leftlimit_compTanh'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ tanh (f x)) x₀ (tanh L₁) c₁
-:= leftlimit_compTanh
-
-private instance leftlimit_compCoth
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (coth ∘ f) x₀ (coth L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Coth h_dom)⟩
-
-private instance leftlimit_compCoth'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ coth (f x)) x₀ (coth L₁) (c₁ ∧ L₁ ≠ 0)
-:= leftlimit_compCoth
-
-private instance leftlimit_compSech
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (sech ∘ f) x₀ (sech L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Sech⟩
-
-private instance leftlimit_compSech'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ sech (f x)) x₀ (sech L₁) c₁
-:= leftlimit_compSech
-
-private instance leftlimit_compCsch
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (csch ∘ f) x₀ (csch L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Csch h_dom)⟩
-
-private instance leftlimit_compCsch'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ csch (f x)) x₀ (csch L₁) (c₁ ∧ L₁ ≠ 0)
-:= leftlimit_compCsch
-
-private instance leftlimit_compArcsin
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (arcsin ∘ f) x₀ (arcsin L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Arcsin h_dom)⟩
-
-private instance leftlimit_compArcsin'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ arcsin (f x)) x₀ (arcsin L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= leftlimit_compArcsin
-
-private instance leftlimit_compArccos
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (arccos ∘ f) x₀ (arccos L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Arccos h_dom)⟩
-
-private instance leftlimit_compArccos'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ arccos (f x)) x₀ (arccos L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= leftlimit_compArccos
-
-private instance leftlimit_compArctan
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (arctan ∘ f) x₀ (arctan L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Arctan⟩
-
-private instance leftlimit_compArctan'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ arctan (f x)) x₀ (arctan L₁) c₁
-:= leftlimit_compArctan
-
-private instance leftlimit_compArccot
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (arccot ∘ f) x₀ (arccot L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Arccot⟩
-
-private instance leftlimit_compArccot'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ arccot (f x)) x₀ (arccot L₁) c₁
-:= leftlimit_compArccot
-
-private instance leftlimit_compArcsec
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (arcsec ∘ f) x₀ (arcsec L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Arcsec h_dom)⟩
-
-private instance leftlimit_compArcsec'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ arcsec (f x)) x₀ (arcsec L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= leftlimit_compArcsec
-
-private instance leftlimit_compArccsc
-    [h_f : AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (arccsc ∘ f) x₀ (arccsc L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Arccsc h_dom)⟩
-
-private instance leftlimit_compArccsc'
-    [AutoLeftLimit f x₀ L₁ c₁]
-  : AutoLeftLimit (fun x ↦ arccsc (f x)) x₀ (arccsc L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= leftlimit_compArccsc
-
-end
-
-open RightLimitExpr in section
-variable {C k a x₀ L₁ L₂ : ℝ} {f g : ℝ → ℝ} {c₁ c₂ : Prop}
-
-private instance rightlimit_patch₁
-  : AutoRightLimit (k + ·) x₀ (k + x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. lim₊ x₀ (const k) + lim₊ x₀ id
-          := by lim_add
-    _  =  the k + the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k + x₀)
-          := rfl
-
-private instance rightlimit_patch₁'
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((k + ·) ∘ f) x₀ (k + L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₁.eq trivial)⟩
-
-private instance rightlimit_patch₂
-  : AutoRightLimit (k - ·) x₀ (k - x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. lim₊ x₀ (const k) - lim₊ x₀ id
-          := by lim_sub
-    _  =  the k - the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k - x₀)
-          := rfl
-
-private instance rightlimit_patch₂'
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((k - ·) ∘ f) x₀ (k - L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₂.eq trivial)⟩
-
-private instance rightlimit_patch₃
-  : AutoRightLimit (k * ·) x₀ (k * x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. lim₊ x₀ (const k) * lim₊ x₀ id
-          := by lim_mul
-    _  =  the k * the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k * x₀)
-          := rfl
-
-private instance rightlimit_patch₃'
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((k * ·) ∘ f) x₀ (k * L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₃.eq trivial)⟩
-
-private instance rightlimit_patch₄
-  : AutoRightLimit (k / ·) x₀ (k / x₀) (x₀ ≠ 0)
-:= by
-  constructor
-  intro h_dom
-  calc
-    _  =. lim₊ x₀ (const k) / lim₊ x₀ id
-          := by lim_div
-    _  =  the k / the x₀
-          := by poly_rw [Constant, Identity]
-    _  =  the (k / x₀)
-          := by poly_rw [finite_div h_dom]
-
-private instance rightlimit_patch₄'
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((k / ·) ∘ f) x₀ (k / L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (funclimit_patch₄.eq h_dom)⟩
-
-private instance rightlimit_patch₅
-  : AutoRightLimit (-·) x₀ (-x₀) True
-:= by
-  constructor
-  intro _
-  calc
-    _  =. - lim₊ x₀ id
-          := by lim_neg
-    _  =  - the x₀
-          := by poly_rw [Identity]
-    _  =  the (-x₀)
-          := rfl
-
-private instance rightlimit_patch₅'
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((-·) ∘ f) x₀ (-L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) (funclimit_patch₅.eq trivial)⟩
-
-private instance rightlimit_patch₆
-  : AutoRightLimit (·⁻¹) x₀ (x₀⁻¹) (x₀ ≠ 0)
-:= by
-  constructor
-  intro h_dom
-  calc
-    _  =. (lim₊ x₀ id)⁻¹
-          := by lim_inv
-    _  =  (the x₀)⁻¹
-          := by poly_rw [Identity]
-    _  =  the x₀⁻¹
-          := by
-            change (if x₀ ≠ 0 then the x₀⁻¹ else infty) = the x₀⁻¹
-            rw_pos h_dom
-
-private instance rightlimit_patch₆'
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((·⁻¹) ∘ f) x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (funclimit_patch₆.eq h_dom)⟩
-
-private instance rightlimit_Constant
-  : AutoRightLimit (const C) x₀ C True
-:= ⟨directly Constant⟩
-
-private instance rightlimit_Constant'
-  : AutoRightLimit (fun _ ↦ C) x₀ C True
-:= rightlimit_Constant
-
-private instance rightlimit_Identity
-  : AutoRightLimit id x₀ x₀ True
-:= ⟨directly Identity⟩
-
-private instance rightlimit_Identity'
-  : AutoRightLimit (·) x₀ x₀ True
-:= rightlimit_Identity
-
-private instance rightlimit_SMul
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (k • f) x₀ (k * L₁) c₁
-:= by
-  constructor
-  intro h₁
-  calc
-    _  =. the k * lim₊ x₀ f
-          := by lim_smul
-    _  =  the k * the L₁
-          := by poly_rw [AutoRightLimit.eq h₁]
-    _  =  the (k * L₁)
-          := rfl
-
-private instance rightlimit_Neg
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (-f) x₀ (-L₁) c₁
-:= by
-  constructor
-  intro h₁
-  calc
-    _  =. - lim₊ x₀ f
-          := by lim_neg
-    _  =  - the L₁
-          := by poly_rw [AutoRightLimit.eq h₁]
-    _  =  the (-L₁)
-          := rfl
-
-private instance rightlimit_Neg'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ - f x) x₀ (-L₁) c₁
-:= rightlimit_Neg
-
-private instance rightlimit_Inv
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit f⁻¹ x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= by
-  constructor
-  intro ⟨h₁, h_dom⟩
-  calc
-    _  =. (lim₊ x₀ f)⁻¹
-          := by lim_inv
-    _  =  (the L₁)⁻¹
-          := by poly_rw [AutoRightLimit.eq h₁]
-    _  =  the L₁⁻¹
-          := by
-            change (if L₁ ≠ 0 then the L₁⁻¹ else infty) = the L₁⁻¹
-            rw_pos h_dom
-
-private instance rightlimit_Inv'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ (f x)⁻¹) x₀ L₁⁻¹ (c₁ ∧ L₁ ≠ 0)
-:= rightlimit_Inv
-
-private instance rightlimit_Add
-    [AutoRightLimit f x₀ L₁ c₁] [AutoRightLimit g x₀ L₂ c₂]
-  : AutoRightLimit (f + g) x₀ (L₁ + L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim₊ x₀ f + lim₊ x₀ g
-          := by lim_add
-    _  =  the L₁ + the L₂
-          := by poly_rw [AutoRightLimit.eq h₁, AutoRightLimit.eq h₂]
-    _  =  the (L₁ + L₂)
-          := rfl
-
-private instance rightlimit_Add'
-    [AutoRightLimit f x₀ L₁ c₁] [AutoRightLimit g x₀ L₂ c₂]
-  : AutoRightLimit (fun x ↦ f x + g x) x₀ (L₁ + L₂) (c₁ ∧ c₂)
-:= rightlimit_Add
-
-private instance rightlimit_Sub
-    [AutoRightLimit f x₀ L₁ c₁] [AutoRightLimit g x₀ L₂ c₂]
-  : AutoRightLimit (f - g) x₀ (L₁ - L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim₊ x₀ f - lim₊ x₀ g
-          := by lim_sub
-    _  =  the L₁ - the L₂
-          := by poly_rw [AutoRightLimit.eq h₁, AutoRightLimit.eq h₂]
-    _  =  the (L₁ - L₂)
-          := rfl
-
-private instance rightlimit_Sub'
-    [AutoRightLimit f x₀ L₁ c₁] [AutoRightLimit g x₀ L₂ c₂]
-  : AutoRightLimit (fun x ↦ f x - g x) x₀ (L₁ - L₂) (c₁ ∧ c₂)
-:= rightlimit_Sub
-
-private instance rightlimit_Mul
-    [AutoRightLimit f x₀ L₁ c₁] [AutoRightLimit g x₀ L₂ c₂]
-  : AutoRightLimit (f * g) x₀ (L₁ * L₂) (c₁ ∧ c₂)
-:= by
-  constructor
-  intro ⟨h₁, h₂⟩
-  calc
-    _  =. lim₊ x₀ f * lim₊ x₀ g
-          := by lim_mul
-    _  =  the L₁ * the L₂
-          := by poly_rw [AutoRightLimit.eq h₁, AutoRightLimit.eq h₂]
-    _  =  the (L₁ * L₂)
-          := rfl
-
-private instance rightlimit_Mul'
-    [AutoRightLimit f x₀ L₁ c₁] [AutoRightLimit g x₀ L₂ c₂]
-  : AutoRightLimit (fun x ↦ f x * g x) x₀ (L₁ * L₂) (c₁ ∧ c₂)
-:= rightlimit_Mul
-
-private instance rightlimit_Div
-    [AutoRightLimit f x₀ L₁ c₁] [AutoRightLimit g x₀ L₂ c₂]
-  : AutoRightLimit (f / g) x₀ (L₁ / L₂) (c₁ ∧ c₂ ∧ L₂ ≠ 0)
-:= by
-  constructor
-  intro ⟨h₁, h₂, h_dom⟩
-  calc
-    _  =. lim₊ x₀ f / lim₊ x₀ g
-          := by lim_div
-    _  =  the L₁ / the L₂
-          := by poly_rw [AutoRightLimit.eq h₁, AutoRightLimit.eq h₂]
-    _  =  the (L₁ / L₂)
-          := by poly_rw [finite_div h_dom]
-
-private instance rightlimit_Div'
-    [AutoRightLimit f x₀ L₁ c₁] [AutoRightLimit g x₀ L₂ c₂]
-  : AutoRightLimit (fun x ↦ f x / g x) x₀ (L₁ / L₂) (c₁ ∧ c₂ ∧ L₂ ≠ 0)
-:= rightlimit_Div
-
-private instance rightlimit_Abs
-  : AutoRightLimit abs x₀ |x₀| True
-:= ⟨directly Abs⟩
-
-private instance rightlimit_Sqrt
-  : AutoRightLimit sqrt x₀ √x₀ (x₀ ≥ 0)
-:= ⟨Sqrt⟩
-
-private instance rightlimit_Power
-  : AutoRightLimit (pow a) x₀ (x₀ ^ a) (x₀ > 0 ∨ a ≥ 0 ∧ x₀ = 0)
-:= ⟨Power⟩
-
-private instance rightlimit_Power_ℤ {n : ℤ}
-  : AutoRightLimit (npow n) x₀ (x₀ ^ n) (n ≥ 0 ∨ x₀ ≠ 0)
-:= ⟨Power_ℤ⟩
-
-private instance rightlimit_Power_ℕ {n : ℕ}
-  : AutoRightLimit (npow n) x₀ (x₀ ^ n) (n > 0 ∨ x₀ ≠ 0)
-:= ⟨fun h_dom => Power_ℤ (h_dom.imp (fun _ => Int.natCast_nonneg n) id)⟩
-
-private instance rightlimit_Exp
-  : AutoRightLimit exp x₀ (exp x₀) True
-:= ⟨directly Exp⟩
-
-private instance rightlimit_Expow
-  : AutoRightLimit (a ^ ·) x₀ (a ^ x₀) (a > 0)
-:= ⟨Expow⟩
-
-private instance rightlimit_Ln
-  : AutoRightLimit ln x₀ (ln x₀) (x₀ > 0)
-:= ⟨Ln⟩
-
-private instance rightlimit_Log
-  : AutoRightLimit (log a) x₀ (log a x₀) (x₀ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= ⟨Log⟩
-
-private instance rightlimit_Sin
-  : AutoRightLimit sin x₀ (sin x₀) True
-:= ⟨directly Sin⟩
-
-private instance rightlimit_Cos
-  : AutoRightLimit cos x₀ (cos x₀) True
-:= ⟨directly Cos⟩
-
-private instance rightlimit_Tan
-  : AutoRightLimit tan x₀ (tan x₀) (cos x₀ ≠ 0)
-:= ⟨Tan⟩
-
-private instance rightlimit_Cot
-  : AutoRightLimit cot x₀ (cot x₀) (sin x₀ ≠ 0)
-:= ⟨Cot⟩
-
-private instance rightlimit_Sec
-  : AutoRightLimit sec x₀ (sec x₀) (cos x₀ ≠ 0)
-:= ⟨Sec⟩
-
-private instance rightlimit_Csc
-  : AutoRightLimit csc x₀ (csc x₀) (sin x₀ ≠ 0)
-:= ⟨Csc⟩
-
-private instance rightlimit_Sinh
-  : AutoRightLimit sinh x₀ (sinh x₀) True
-:= ⟨directly Sinh⟩
-
-private instance rightlimit_Cosh
-  : AutoRightLimit cosh x₀ (cosh x₀) True
-:= ⟨directly Cosh⟩
-
-private instance rightlimit_Tanh
-  : AutoRightLimit tanh x₀ (tanh x₀) True
-:= ⟨directly Tanh⟩
-
-private instance rightlimit_Coth
-  : AutoRightLimit coth x₀ (coth x₀) (x₀ ≠ 0)
-:= ⟨Coth⟩
-
-private instance rightlimit_Sech
-  : AutoRightLimit sech x₀ (sech x₀) True
-:= ⟨directly Sech⟩
-
-private instance rightlimit_Csch
-  : AutoRightLimit csch x₀ (csch x₀) (x₀ ≠ 0)
-:= ⟨Csch⟩
-
-private instance rightlimit_Arcsin
-  : AutoRightLimit arcsin x₀ (arcsin x₀) (x₀ ≥ -1 ∧ x₀ < 1)
-:= ⟨Arcsin⟩
-
-private instance rightlimit_Arccos
-  : AutoRightLimit arccos x₀ (arccos x₀) (x₀ ≥ -1 ∧ x₀ < 1)
-:= ⟨Arccos⟩
-
-private instance rightlimit_Arctan
-  : AutoRightLimit arctan x₀ (arctan x₀) True
-:= ⟨directly Arctan⟩
-
-private instance rightlimit_Arccot
-  : AutoRightLimit arccot x₀ (arccot x₀) True
-:= ⟨directly Arccot⟩
-
-private instance rightlimit_Arcsec
-  : AutoRightLimit arcsec x₀ (arcsec x₀) (x₀ < -1 ∨ x₀ ≥ 1)
-:= ⟨Arcsec⟩
-
-private instance rightlimit_Arccsc
-  : AutoRightLimit arccsc x₀ (arccsc x₀) (x₀ < -1 ∨ x₀ ≥ 1)
-:= ⟨Arccsc⟩
-
-private instance rightlimit_compAbs
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (abs ∘ f) x₀ (|L₁|) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Abs⟩
-
-private instance rightlimit_compAbs'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ |f x|) x₀ |L₁| c₁
-:= rightlimit_compAbs
-
-private instance rightlimit_compSqrt
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (sqrt ∘ f) x₀ √L₁ (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Sqrt h_dom)⟩
-
-private instance rightlimit_compSqrt'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ √(f x)) x₀ √L₁ (c₁ ∧ L₁ > 0)
-:= rightlimit_compSqrt
-
-private instance rightlimit_compPower
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((pow a) ∘ f) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Power h_dom)⟩
-
-private instance rightlimit_compPower'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((· ^ a) ∘ f) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= rightlimit_compPower
-
-private instance rightlimit_compPower''
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ f x ^ a) x₀ (L₁ ^ a) (c₁ ∧ L₁ > 0)
-:= rightlimit_compPower
-
-private instance rightlimit_compPower_ℤ {n : ℤ}
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((npow n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Power_ℤ h_dom)⟩
-
-private instance rightlimit_compPower_ℤ' {n : ℤ}
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((· ^ n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= rightlimit_compPower_ℤ
-
-private instance rightlimit_compPower_ℤ'' {n : ℤ}
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ f x ^ n) x₀ (L₁ ^ n) (c₁ ∧ (n ≥ 0 ∨ L₁ ≠ 0))
-:= rightlimit_compPower_ℤ
-
-private instance rightlimit_compPower_ℕ {n : ℕ}
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((npow n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ =>
-    CompSV (h_f.eq h₁)
-      (FuncLimitExpr.Power_ℤ (h_dom.imp (fun _ => Int.natCast_nonneg n) id))⟩
-
-private instance rightlimit_compPower_ℕ' {n : ℕ}
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((· ^ n) ∘ f) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= rightlimit_compPower_ℕ
-
-private instance rightlimit_compPower_ℕ'' {n : ℕ}
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ f x ^ n) x₀ (L₁ ^ n) (c₁ ∧ (n > 0 ∨ L₁ ≠ 0))
-:= rightlimit_compPower_ℕ
-
-private instance rightlimit_compExp
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (exp ∘ f) x₀ (exp L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Exp⟩
-
-private instance rightlimit_compExp'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ exp (f x)) x₀ (exp L₁) c₁
-:= rightlimit_compExp
-
-private instance rightlimit_compExpow
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit ((a ^ ·) ∘ f) x₀ (a ^ L₁) (c₁ ∧ a > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Expow h_dom)⟩
-
-private instance rightlimit_compExpow'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ a ^ (f x)) x₀ (a ^ L₁) (c₁ ∧ a > 0)
-:= rightlimit_compExpow
-
-private instance rightlimit_compLn
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (ln ∘ f) x₀ (ln L₁) (c₁ ∧ L₁ > 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Ln h_dom)⟩
-
-private instance rightlimit_compLn'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ ln (f x)) x₀ (ln L₁) (c₁ ∧ L₁ > 0)
-:= rightlimit_compLn
-
-private instance rightlimit_compLog
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (log a ∘ f) x₀ (log a L₁) (c₁ ∧ L₁ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Log h_dom)⟩
-
-private instance rightlimit_compLog'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ log a (f x)) x₀ (log a L₁) (c₁ ∧ L₁ > 0 ∧ a > 0 ∧ a ≠ 1)
-:= rightlimit_compLog
-
-private instance rightlimit_compSin
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (sin ∘ f) x₀ (sin L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Sin⟩
-
-private instance rightlimit_compSin'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ sin (f x)) x₀ (sin L₁) c₁
-:= rightlimit_compSin
-
-private instance rightlimit_compCos
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (cos ∘ f) x₀ (cos L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Cos⟩
-
-private instance rightlimit_compCos'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ cos (f x)) x₀ (cos L₁) c₁
-:= rightlimit_compCos
-
-private instance rightlimit_compTan
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (tan ∘ f) x₀ (tan L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Tan h_dom)⟩
-
-private instance rightlimit_compTan'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ tan (f x)) x₀ (tan L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= rightlimit_compTan
-
-private instance rightlimit_compCot
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (cot ∘ f) x₀ (cot L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Cot h_dom)⟩
-
-private instance rightlimit_compCot'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ cot (f x)) x₀ (cot L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= rightlimit_compCot
-
-private instance rightlimit_compSec
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (sec ∘ f) x₀ (sec L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Sec h_dom)⟩
-
-private instance rightlimit_compSec'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ sec (f x)) x₀ (sec L₁) (c₁ ∧ (cos L₁ ≠ 0))
-:= rightlimit_compSec
-
-private instance rightlimit_compCsc
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (csc ∘ f) x₀ (csc L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Csc h_dom)⟩
-
-private instance rightlimit_compCsc'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ csc (f x)) x₀ (csc L₁) (c₁ ∧ (sin L₁ ≠ 0))
-:= rightlimit_compCsc
-
-private instance rightlimit_compSinh
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (sinh ∘ f) x₀ (sinh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Sinh⟩
-
-private instance rightlimit_compSinh'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ sinh (f x)) x₀ (sinh L₁) c₁
-:= rightlimit_compSinh
-
-private instance rightlimit_compCosh
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (cosh ∘ f) x₀ (cosh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Cosh⟩
-
-private instance rightlimit_compCosh'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ cosh (f x)) x₀ (cosh L₁) c₁
-:= rightlimit_compCosh
-
-private instance rightlimit_compTanh
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (tanh ∘ f) x₀ (tanh L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Tanh⟩
-
-private instance rightlimit_compTanh'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ tanh (f x)) x₀ (tanh L₁) c₁
-:= rightlimit_compTanh
-
-private instance rightlimit_compCoth
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (coth ∘ f) x₀ (coth L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Coth h_dom)⟩
-
-private instance rightlimit_compCoth'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ coth (f x)) x₀ (coth L₁) (c₁ ∧ L₁ ≠ 0)
-:= rightlimit_compCoth
-
-private instance rightlimit_compSech
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (sech ∘ f) x₀ (sech L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Sech⟩
-
-private instance rightlimit_compSech'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ sech (f x)) x₀ (sech L₁) c₁
-:= rightlimit_compSech
-
-private instance rightlimit_compCsch
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (csch ∘ f) x₀ (csch L₁) (c₁ ∧ L₁ ≠ 0)
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Csch h_dom)⟩
-
-private instance rightlimit_compCsch'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ csch (f x)) x₀ (csch L₁) (c₁ ∧ L₁ ≠ 0)
-:= rightlimit_compCsch
-
-private instance rightlimit_compArcsin
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (arcsin ∘ f) x₀ (arcsin L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Arcsin h_dom)⟩
-
-private instance rightlimit_compArcsin'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ arcsin (f x)) x₀ (arcsin L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= rightlimit_compArcsin
-
-private instance rightlimit_compArccos
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (arccos ∘ f) x₀ (arccos L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Arccos h_dom)⟩
-
-private instance rightlimit_compArccos'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ arccos (f x)) x₀ (arccos L₁) (c₁ ∧ (L₁ > -1 ∧ L₁ < 1))
-:= rightlimit_compArccos
-
-private instance rightlimit_compArctan
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (arctan ∘ f) x₀ (arctan L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Arctan⟩
-
-private instance rightlimit_compArctan'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ arctan (f x)) x₀ (arctan L₁) c₁
-:= rightlimit_compArctan
-
-private instance rightlimit_compArccot
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (arccot ∘ f) x₀ (arccot L₁) c₁
-:= ⟨fun h₁ => CompSV (h_f.eq h₁) FuncLimitExpr.Arccot⟩
-
-private instance rightlimit_compArccot'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ arccot (f x)) x₀ (arccot L₁) c₁
-:= rightlimit_compArccot
-
-private instance rightlimit_compArcsec
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (arcsec ∘ f) x₀ (arcsec L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Arcsec h_dom)⟩
-
-private instance rightlimit_compArcsec'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ arcsec (f x)) x₀ (arcsec L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= rightlimit_compArcsec
-
-private instance rightlimit_compArccsc
-    [h_f : AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (arccsc ∘ f) x₀ (arccsc L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= ⟨fun ⟨h₁, h_dom⟩ => CompSV (h_f.eq h₁) (FuncLimitExpr.Arccsc h_dom)⟩
-
-private instance rightlimit_compArccsc'
-    [AutoRightLimit f x₀ L₁ c₁]
-  : AutoRightLimit (fun x ↦ arccsc (f x)) x₀ (arccsc L₁) (c₁ ∧ (L₁ < -1 ∨ L₁ > 1))
-:= rightlimit_compArccsc
+instance rightlimit_arccsc
+  : AutoRightLimit Arccsc x₀ (x₀ < -1 ∨ x₀ ≥ 1) (Real.arccsc x₀)
+:= ⟨RightLimitExprRule.arccsc⟩
 
 end
 
 section
-variable {f : ℝ → ℝ} {x₀ L₁ : ℝ} {cond : Prop}
+variable {x₀ : ℝ} {f : RFunction} {cond : Prop} {val : ℝ}
 
-lemma autoFuncLimit
-    [AutoLimit f x₀ L₁ cond] (h : cond)
-  : lim x₀ f = the L₁
-:= finite_iff.mp <| AutoLimit.eq h
+lemma autoFuncLimit [AutoFuncLimit f x₀ cond val]
+  : cond → lim x₀ f = the val
+:= AutoFuncLimit.eq
 
-lemma autoLeftLimit
-    [AutoLeftLimit f x₀ L₁ cond] (h : cond)
-  : lim₋ x₀ f = the L₁
-:= finite_iff.mp <| AutoLeftLimit.eq h
+lemma autoLeftLimit [AutoLeftLimit f x₀ cond val]
+  : cond → lim₋ x₀ f = the val
+:= AutoLeftLimit.eq
 
-lemma autoRightLimit
-    [AutoRightLimit f x₀ L₁ cond] (h : cond)
-  : lim₊ x₀ f = the L₁
-:= finite_iff.mp <| AutoRightLimit.eq h
+lemma autoRightLimit [AutoRightLimit f x₀ cond val]
+  : cond → lim₊ x₀ f = the val
+:= AutoRightLimit.eq
 
 end
 
 
-/-- # Limit Calculator (Based on Continuity)
+/-- Discharge dependent domain and continuity conditions for `lim_cont`. -/
+syntax "auto_limit_side_condition" : tactic
+macro_rules
+| `(tactic| auto_limit_side_condition) => `(tactic|
+  try solve
+  | auto_side_condition
+  | (simp only [RFunction.comp,
+      mem_Ioo, mem_Icc, mem_Ioc, mem_Ico, mem_Iio, mem_Iic,
+      mem_Ioi, mem_Ici, mem_Iii, mem_setOf_eq] <;> auto_side_condition)
+  | (constructor <;> auto_limit_side_condition)
+)
+
+/-- **Limit Calculator (Based on Continuity)**
 
     __Usage__ `lim_cont`
 
-    - Only used for limit expression, including
-      - `FuncLimitExpr`
-      - `LeftLimitExpr`
-      - `RightLimitExpr`
+    - Rewrites supported finite limits at real points in the goal, including
+      - `FuncLimitExpr` (`lim x f`)
+      - `LeftLimitExpr` (`lim₋ x f`)
+      - `RightLimitExpr` (`lim₊ x f`)
 
-    - `lim_cont` calculates limit expressions as much as possible, and then uses
-      some built-in tactics to solve the remaining goals.
+    - `lim_cont` uses the registered `AutoFuncLimit`, `AutoLeftLimit` and
+      `AutoRightLimit` instances for arithmetic operations, elementary functions
+      and their compositions, then attempts to simplify and solve remaining goals.
 
-    - `lim_cont` requires some side-conditions to hold true in the context, which
-      are the sum of the corresponding conditions for these different functions:
+    - Side conditions from the instances are combined by conjunction. The
+      following are sufficient conditions used by the current instances:
 
-      - `f x ≠ 0` for `lim x` f⁻¹ and other two
-      - `g x ≠ 0` for `lim x` (f / g) and other two
-      - `x > 0` for `lim x` sqrt and `lim₋ x` sqrt
-      - `x ≥ 0` for `lim₊ x` sqrt
-      - `x > 0` for `lim x` (pow a) and `lim₋ x` (pow a)
-      - `x > 0 ∨ a > 0 ∧ x = 0` for `lim₊ x` (pow a)
-      - `n > 0 ∨ x ≠ 0` for `lim x` (npow n) and other two
-      - `a > 0` for `lim x` (a ^ ·) and other two
-      - `x > 0` for `lim x` ln and other two
-      - `x > 0 ∧ a > 0 ∧ a ≠ 1` for `lim x` (log a) and other two
-      - `cos x ≠ 0` for `lim x` tan and other two
-      - `sin x ≠ 0` for `lim x` cot and other two
-      - `cos x ≠ 0` for `lim x` sec and other two
-      - `sin x ≠ 0` for `lim x` csc and other two
-      - `x ≠ 0` for `lim x` coth and other two
-      - `x ≠ 0` for `lim x` csch and other two
-      - `x > -1 ∧ x < 1` for `lim x` arcsin
-      - `x > -1 ∧ x ≤ 1` for `lim₋ x` arcsin
-      - `x ≥ -1 ∧ x < 1` for `lim₊ x` arcsin
-      - `x > -1 ∧ x < 1` for `lim x` arccos
-      - `x > -1 ∧ x ≤ 1` for `lim₋ x` arccos
-      - `x ≥ -1 ∧ x < 1` for `lim₊ x` arccos
-      - `x < -1 ∨ x > 1` for `lim x` arcsec
-      - `x ≤ -1 ∨ x > 1` for `lim₋ x` arcsec
-      - `x < -1 ∨ x ≥ 1` for `lim₊ x` arcsec
-      - `x < -1 ∨ x > 1` for `lim x` arccsc
-      - `x ≤ -1 ∨ x > 1` for `lim₋ x` arccsc
-      - `x < -1 ∨ x ≥ 1` for `lim₊ x` arccsc
+      - `lim x f ≠ 0` for `lim x f⁻¹`
+      - `lim x g ≠ 0` for `lim x (f / g)`
+      - `x > 0` for `lim x sqrt` and `lim₋ x sqrt`
+      - `x ≥ 0` for `lim₊ x sqrt`
+      - `x > 0` for `lim x (pow a)` and `lim₋ x (pow a)`
+      - `x > 0 ∨ (a ≥ 0 ∧ x = 0)` for `lim₊ x (pow a)`
+      - `n ≥ 0 ∨ x ≠ 0` for `lim x (npow n)`, where `n : ℤ`
+      - `n > 0 ∨ x ≠ 0` for `lim x (npow n)`, where `n : ℕ`
+      - `a > 0` for `lim x (a ^ ·)`
+      - `x > 0` for `lim x ln`
+      - `x > 0 ∧ a > 0 ∧ a ≠ 1` for `lim x (log a)`
+      - `cos x ≠ 0` for `lim x tan`
+      - `sin x ≠ 0` for `lim x cot`
+      - `cos x ≠ 0` for `lim x sec`
+      - `sin x ≠ 0` for `lim x csc`
+      - `x ≠ 0` for `lim x coth`
+      - `x ≠ 0` for `lim x csch`
+      - `x > -1 ∧ x < 1` for `lim x arcsin`
+      - `x > -1 ∧ x ≤ 1` for `lim₋ x arcsin`
+      - `x ≥ -1 ∧ x < 1` for `lim₊ x arcsin`
+      - `x > -1 ∧ x < 1` for `lim x arccos`
+      - `x > -1 ∧ x ≤ 1` for `lim₋ x arccos`
+      - `x ≥ -1 ∧ x < 1` for `lim₊ x arccos`
+      - `x < -1 ∨ x > 1` for `lim x arcsec`
+      - `x ≤ -1 ∨ x > 1` for `lim₋ x arcsec`
+      - `x < -1 ∨ x ≥ 1` for `lim₊ x arcsec`
+      - `x < -1 ∨ x > 1` for `lim x arccsc`
+      - `x ≤ -1 ∨ x > 1` for `lim₋ x arccsc`
+      - `x < -1 ∨ x ≥ 1` for `lim₊ x arccsc`
 
-      For composite functions, the `x`s above represents the inner functions.
-
-    - The side-conditions should preferably be provided directly. If not, the
-      following tactics will be used to complete the remaining conditions:
+    - Side conditions will be discharged by:
       - `trivial`
       - `tauto`
       - `positivity`
-      - `nlinarith`
       - `norm_num`
+      - `nlinarith`
+
+    - Finally, `lim_cont` tries to close the goal with some built-in tactics.
 
     __Examples__
     ```lean
     variable {x : ℝ}
     example
-      : lim 1 fun t ↦ ln t / t) = the 0
+      : lim 1 (fun t ↦ ln t / t) = the 0
     := by lim_cont
     example
       : lim x (fun t ↦ exp (sin t + cos t)) = the (exp (sin x + cos x))
@@ -2078,33 +610,523 @@ end
     example (_ : x ≠ 0)
       : lim x (fun t ↦ t⁻¹ + t) = the ((x ^ 2 + 1) / x)
     := by lim_cont
+    example
+      : lim₊ 0 sqrt = the 0
+    := by lim_cont
+    example
+      : lim₋ 1 arcsin = the (arcsin 1)
+    := by lim_cont
     ```
 -/
-macro "lim_cont" : tactic => `(tactic| (
+macro "lim_cont" : tactic => `(tactic| focus
   intros
-  simp (discharger := auto_side_condition) only [
-    autoFuncLimit,
-    autoLeftLimit,
-    autoRightLimit
-  ]
-  try · change the _ = the _; congr 1; auto_solver
-))
+  try elementary_simp
+  simp (discharger := auto_limit_side_condition) only
+    [autoFuncLimit, autoLeftLimit, autoRightLimit]
+  try expr_simp
+  try auto_solver
+)
 
+script_macro «lim_cont» "lim_cont" => `(tactic| lim_cont)
+script_info «lim_cont» {
+  templates := [{
+    lang := zh, tag := "连续性",
+    content := ""
+  }, {
+    lang := en, tag := "cont",
+    content := ""
+  }]
+}
 
-page_end
+end Calculus_21
 
+/-
 
 section
-variable {x : ℝ}
 
 example
-  : lim 1 (fun t ↦ ln t / t) = the 0
+  : lim 1 (rfun x ↦ Real'.log x / x) = the 0
+:= by lim_cont
+example (x₀ : ℝ)
+  : lim x₀ (rfun x ↦ exp1 ^ (Real'.sin x + Real'.cos x)) = the (exp1 ^ (Real.sin x₀ + Real.cos x₀))
+:= by lim_cont
+example (x₀ : ℝ) (_ : x₀ ≠ 0)
+  : lim x₀ (rfun x ↦ x⁻¹ + x) = the ((x₀ ^ 2 + 1) / x₀)
 := by lim_cont
 example
-  : lim x (fun t ↦ exp (sin t + cos t)) = the (exp (sin x + cos x))
+  : lim₊ 0 Sqrt = the 0
 := by lim_cont
-example (_ : x ≠ 0)
-  : lim x (fun t ↦ t⁻¹ + t) = the ((x ^ 2 + 1) / x)
+example
+  : lim₋ 1 Arcsin = the (arcsin 1)
 := by lim_cont
 
 end
+
+/-! # 从 Test/Overall.lean 迁移的 `lim_cont` 测试 -/
+
+section
+variable {x a b C : ℝ} {n : ℤ}
+
+-- 基本函数。
+
+example
+  : lim x (Const C) = the C
+:= by lim_cont
+
+example
+  : lim x (Const 5) = the 5
+:= by lim_cont
+
+example
+  : lim x Ident = the x
+:= by lim_cont
+
+example
+  : lim x Ident = the x
+:= by lim_cont
+
+example
+  : lim x (-ᵈIdent) = the (-x)
+:= by lim_cont
+
+example (_ : x ≠ 0)
+  : lim x (¹/Ident) = the x⁻¹
+:= by lim_cont
+
+example
+  : lim x Abs = the |x|
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x Sqrt = the √x
+:= by lim_cont
+
+example (_ : a > 0) (_ : x > 0)
+  : lim x (Ident ^ᵈ Const a) = the (Power ⟨a, by grind⟩ ⟨x, by grind⟩)
+:= by lim_cont
+
+example
+  : lim x Exp = the (Real.exp x)
+:= by lim_cont
+
+example (h_a : a > 0)
+  : lim x (Expow ⟨a, mem_Ioi.mpr h_a⟩) = the (a ^ x)
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x Ln = the (Real.log x)
+:= by lim_cont
+
+example (h_a : a > 0 ∧ a ≠ 1) (_ : x > 0)
+  : lim x (Log ⟨a, h_a⟩) = the (Real.log x / Real.log a)
+:= by lim_cont
+
+example
+  : lim x Sin = the (Real.sin x)
+:= by lim_cont
+
+example
+  : lim x Cos = the (Real.cos x)
+:= by lim_cont
+
+example (_ : Real.cos x ≠ 0)
+  : lim x Tan = the (Real.tan x)
+:= by lim_cont
+
+example (_ : Real.sin x ≠ 0)
+  : lim x Cot = the (Real.cot x)
+:= by lim_cont
+
+example (_ : Real.cos x ≠ 0)
+  : lim x Sec = the ((Real.cos x)⁻¹)
+:= by lim_cont
+
+example (_ : Real.sin x ≠ 0)
+  : lim x Csc = the ((Real.sin x)⁻¹)
+:= by lim_cont
+
+example (_ : x > -1 ∧ x < 1)
+  : lim x Arcsin = the (Real.arcsin x)
+:= by lim_cont
+
+example (_ : x > -1 ∧ x < 1)
+  : lim x Arccos = the (Real.arccos x)
+:= by lim_cont
+
+example
+  : lim x Arctan = the (Real.arctan x)
+:= by lim_cont
+
+example
+  : lim x Arccot = the (π / 2 - Real.arctan x)
+:= by lim_cont
+
+example (_ : x < -1 ∨ x > 1)
+  : lim x Arcsec = the (Real.arccos x⁻¹)
+:= by lim_cont
+
+example (_ : x < -1 ∨ x > 1)
+  : lim x Arccsc = the (Real.arcsin x⁻¹)
+:= by lim_cont
+
+example
+  : lim x Sinh = the (Real.sinh x)
+:= by lim_cont
+
+example
+  : lim x Cosh = the (Real.cosh x)
+:= by lim_cont
+
+example
+  : lim x Tanh = the (Real.tanh x)
+:= by lim_cont
+
+example (_ : x ≠ 0)
+  : lim x Coth = the ((Real.tanh x)⁻¹)
+:= by lim_cont
+
+example
+  : lim x Sech = the ((Real.cosh x)⁻¹)
+:= by lim_cont
+
+example (_ : x ≠ 0)
+  : lim x Csch = the ((Real.sinh x)⁻¹)
+:= by lim_cont
+
+-- 原 lambda 写法的独立测试。翻译后与部分基本函数用例重复，
+-- 仍逐一保留，以对应原有测试。
+
+example
+  : lim x Sinh = the (Real.sinh x)
+:= by lim_cont
+
+example
+  : lim x Cosh = the (Real.cosh x)
+:= by lim_cont
+
+example
+  : lim x Tanh = the (Real.tanh x)
+:= by lim_cont
+
+example (_ : x > -1 ∧ x < 1)
+  : lim x Arcsin = the (Real.arcsin x)
+:= by lim_cont
+
+example (_ : x > -1 ∧ x < 1)
+  : lim x Arccos = the (Real.arccos x)
+:= by lim_cont
+
+example
+  : lim x Arctan = the (Real.arctan x)
+:= by lim_cont
+
+example
+  : lim x Abs = the |x|
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x Sqrt = the √x
+:= by lim_cont
+
+example (_ : x ≠ 0)
+  : lim x (¹/Ident) = the (x⁻¹)
+:= by lim_cont
+
+example
+  : lim x Exp = the (Real.exp x)
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x Ln = the (Real.log x)
+:= by lim_cont
+
+example (h_a : a > 0)
+  : lim x (Expow ⟨a, mem_Ioi.mpr h_a⟩) = the (a ^ x)
+:= by lim_cont
+
+-- 算术运算。
+
+example
+  : lim x (Sin +ᵈ Cos) = the (Real.sin x + Real.cos x)
+:= by lim_cont
+
+example
+  : lim x (Exp -ᵈ Ident) = the (Real.exp x - x)
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x (Ident *ᵈ Ln) = the (x * Real.log x)
+:= by lim_cont
+
+example (_ : x ≠ 0 ∧ Real.cos x ≠ 0)
+  : lim x (Tan /ᵈ Ident) = the (Real.tan x / x)
+:= by lim_cont
+
+example
+  : lim x (Ident +ᵈ Const 3) = the (x + 3)
+:= by lim_cont
+
+example
+  : lim x ((2 : ℝ) •ᵈ Ident) = the (2 * x)
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x (Ident -ᵈ Sqrt) = the (x - √x)
+:= by lim_cont
+
+example
+  : lim x (Exp *ᵈ Sin) = the (Real.exp x * Real.sin x)
+:= by lim_cont
+
+example
+  : lim 1 (Ln /ᵈ Ident) = the 0
+:= by lim_cont
+
+example
+  : lim x (Ident ^ᵈ (2 : ℕ) +ᵈ (5 : ℝ) •ᵈ Ident +ᵈ Const 6) = the (x ^ 2 + 5*x + 6)
+:= by lim_cont
+
+example (_ : x - 1 ≠ 0)
+  : lim x ((Ident +ᵈ Const 1) /ᵈ (Ident -ᵈ Const 1)) = the ((x + 1) / (x - 1))
+:= by lim_cont
+
+example
+  : lim x (a •ᵈ Sin +ᵈ C •ᵈ Cos) = the (a * Real.sin x + C * Real.cos x)
+:= by lim_cont
+
+example
+  : lim x (Abs +ᵈ Ident) = the (|x| + x)
+:= by lim_cont
+
+example
+  : lim x (Ident ^ᵈ (3 : ℕ) -ᵈ (2 : ℝ) •ᵈ (Ident ^ᵈ (2 : ℕ)) +ᵈ Ident) = the (x ^ 3 - 2*x ^ 2 + x)
+:= by lim_cont
+
+example (_ : x > -1 ∧ x < 1)
+  : lim x (Arcsin +ᵈ Arccos) = the (Real.arcsin x + Real.arccos x)
+:= by lim_cont
+
+example
+  : lim x (Sinh +ᵈ Cosh) = the (Real.exp x)
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x (Exp +ᵈ Expow ⟨2, by norm_num⟩) = the (Real.exp x + 2 ^ x)
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x (Log ⟨10, by norm_num⟩ *ᵈ Ln) = the ((Real.log x / Real.log 10) * Real.log x)
+:= by lim_cont
+
+example (_ : x ≠ 0)
+  : lim x ((¹/Ident) +ᵈ Ident) = the ((x ^ 2 + 1) / x)
+:= by lim_cont
+
+example (_ : Real.cos x ≠ 0) (_ : Real.sin x ≠ 0)
+  : lim x (Sec *ᵈ Csc) = the ((Real.cos x)⁻¹ * (Real.sin x)⁻¹)
+:= by lim_cont
+
+-- 复合运算。
+
+example
+  : lim x (Exp ∘ᵈ Sin) = the (Real.exp (Real.sin x))
+:= by lim_cont
+
+example (_ : Real.cos x > 0)
+  : lim x (Ln ∘ᵈ Cos) = the (Real.log (Real.cos x))
+:= by lim_cont
+
+example
+  : lim x (Sqrt ∘ᵈ Exp) = the (√(Real.exp x))
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x (Abs ∘ᵈ Ln) = the (|Real.log x|)
+:= by lim_cont
+
+example
+  : lim x (Sin ∘ᵈ Ident) = the (Real.sin x)
+:= by lim_cont
+
+example
+  : lim x (Cos ∘ᵈ (Ident ^ᵈ (2 : ℕ))) = the (Real.cos (x ^ 2))
+:= by lim_cont
+
+example (_ : x > 0 ∧ Real.cos √x ≠ 0)
+  : lim x (Tan ∘ᵈ Sqrt) = the (Real.tan √x)
+:= by lim_cont
+
+example (_ : Real.exp x > -1 ∧ Real.exp x < 1)
+  : lim x (Arcsin ∘ᵈ Exp) = the (Real.arcsin (Real.exp x))
+:= by lim_cont
+
+example (_ : x > 0 ∧ Real.log x > -1 ∧ Real.log x < 1)
+  : lim x (Arccos ∘ᵈ Ln) = the (Real.arccos (Real.log x))
+:= by lim_cont
+
+example
+  : lim x (Arctan ∘ᵈ Ident) = the (Real.arctan x)
+:= by lim_cont
+
+example
+  : lim x (Sinh ∘ᵈ Cosh) = the (Real.sinh (Real.cosh x))
+:= by lim_cont
+
+example (_ : x ≠ 0)
+  : lim x (Log ⟨2, by norm_num⟩ ∘ᵈ Abs) = the (Real.log |x| / Real.log 2)
+:= by lim_cont
+
+example
+  : lim x (Expow ⟨3, by norm_num⟩ ∘ᵈ Sin) = the (3 ^ Real.sin x)
+:= by lim_cont
+
+example (_ : Real.cos x ≠ 0)
+  : lim x ((Ident ^ᵈ (3 : ℕ)) ∘ᵈ Tan) = the (Real.tan x ^ 3)
+:= by lim_cont
+
+example
+  : lim x ((Const C +ᵈ Ident) ∘ᵈ Cos) = the (C + Real.cos x)
+:= by lim_cont
+
+example
+  : lim x ((-ᵈIdent) ∘ᵈ Cos) = the (-Real.cos x)
+:= by lim_cont
+
+-- 原测试没有 Real.sin x ≠ 0 的假设。表达式可以翻译，
+-- 但不补充原测试缺少的条件，因此保留为可能失败的用例。
+
+example
+  : lim x ((¹/Ident) ∘ᵈ Sin) = the ((Real.sin x)⁻¹)
+:= by lim_cont
+
+example (_ : Real.cos x ≠ 0 ∧ Real.cos (Real.tan x) ≠ 0)
+  : lim x (Sec ∘ᵈ Tan) = the ((Real.cos (Real.tan x))⁻¹)
+:= by lim_cont
+
+example (_ : Real.sin x ≠ 0 ∧ Real.sin (Real.cot x) ≠ 0)
+  : lim x (Csc ∘ᵈ Cot) = the ((Real.sin (Real.cot x))⁻¹)
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x (Sqrt ∘ᵈ Sqrt) = the (√(√x))
+:= by lim_cont
+
+example
+  : lim x (Exp ∘ᵈ Exp) = the (Real.exp (Real.exp x))
+:= by lim_cont
+
+-- 多层复合与复合算术。
+
+example
+  : lim x (Exp ∘ᵈ (Sin +ᵈ Cos)) = the (Real.exp (Real.sin x + Real.cos x))
+:= by lim_cont
+
+example
+  : lim x (Ln ∘ᵈ (Ident ^ᵈ (2 : ℕ) +ᵈ Const 1)) = the (Real.log (x ^ 2 + 1))
+:= by lim_cont
+
+example (_ : x > -1 ∧ x < 1)
+  : lim x (Sqrt ∘ᵈ (Const 1 -ᵈ Ident ^ᵈ (2 : ℕ))) = the (√(1 - x ^ 2))
+:= by lim_cont
+
+example (_ : n > 0)
+  : lim x ((Sin ^ᵈ n) *ᵈ (Cos ^ᵈ n)) = the ((Real.sin x)^n * (Real.cos x)^n)
+:= by lim_cont
+
+example
+  : lim x (Ident *ᵈ (Exp ∘ᵈ (-ᵈIdent))) = the (x * Real.exp (-x))
+:= by lim_cont
+
+example (_ : Real.sin x ≠ 0)
+  : lim x (Log ⟨2, by norm_num⟩ ∘ᵈ (Abs ∘ᵈ Sin)) = the (Real.log (|Real.sin x|) / Real.log 2)
+:= by lim_cont
+
+example
+  : lim x ((Ident +ᵈ Const a) ^ᵈ (5 : ℕ)) = the ((x + a) ^ 5)
+:= by lim_cont
+
+example (_ : a ≠ 0) (_ : x / a > -1 ∧ x / a < 1)
+  : lim x (Arcsin ∘ᵈ (Ident /ᵈ Const a)) = the (Real.arcsin (x / a))
+:= by lim_cont
+
+example
+  : lim x (Arctan ∘ᵈ Exp) = the (Real.arctan (Real.exp x))
+:= by lim_cont
+
+example (_ : x > 0)
+  : lim x (Cosh ∘ᵈ Ln) = the (Real.cosh (Real.log x))
+:= by lim_cont
+
+example (h_a : a > 0)
+  : lim x (Expow ⟨a, mem_Ioi.mpr h_a⟩ ∘ᵈ (b •ᵈ Ident)) = the (a ^ (b * x))
+:= by lim_cont
+
+example (_ : π > 0)
+  : lim x ((1 / √(2 * π)) •ᵈ (Exp ∘ᵈ ((-ᵈ(Ident ^ᵈ (2 : ℕ))) /ᵈ Const 2))) = the (1 / √(2 * π) * Exp ⟨(-x ^ 2 / 2), mem_Iii _⟩)
+:= by lim_cont
+
+-- 同样使用函数幂表示任意实指数 a，保留原有 x > 0 的条件。
+
+example (_ : x > 0)
+  : lim x (Ln /ᵈ (Ident ^ᵈ Const a)) = the ((Real.log x) / (x ^ a))
+:= by lim_cont
+
+example (_ : Real.cos x ≠ 0)
+  : lim x (Sin ∘ᵈ (Cos ∘ᵈ Tan)) = the (Real.sin (Real.cos (Real.tan x)))
+:= by lim_cont
+
+example
+  : lim x ((Abs ∘ᵈ (Ident ^ᵈ (3 : ℕ) -ᵈ Ident)) /ᵈ (Ident ^ᵈ (2 : ℕ) +ᵈ Const 1)) = the (|x ^ 3 - x| / (x ^ 2 + 1))
+:= by lim_cont
+
+end
+
+
+/-! ## 原综合测试中使用 `lim_cont` 的用例 -/
+
+-- 下列两个用例的极限表达式均已翻译，但原证明还使用了
+-- lim_equiv、lim_congr、lim_luo。其中 Luo 模块依赖 Cont，不能在这里
+-- 反向导入来恢复原证明；保留这些待适配的证明流程，不调整策略实现。
+
+example
+  : lim 0 (((Exp ∘ᵈ (Ident ^ᵈ (2 : ℕ))) -ᵈ Cos) /ᵈ (Ident *ᵈ Sin))
+      = the (3 / 2)
+:= calc
+      lim 0 (((Exp ∘ᵈ (Ident ^ᵈ (2 : ℕ))) -ᵈ Cos) /ᵈ (Ident *ᵈ Sin))
+    = lim 0 (((Exp ∘ᵈ (Ident ^ᵈ (2 : ℕ))) -ᵈ Cos) /ᵈ (Ident *ᵈ Ident))
+        := by lim_equiv
+  _ = lim 0 (((Exp ∘ᵈ (Ident ^ᵈ (2 : ℕ))) -ᵈ Cos) /ᵈ (Ident ^ᵈ (2 : ℕ)))
+        := by lim_congr 1; ring
+  _ =? lim 0 ((((Exp ∘ᵈ (Ident ^ᵈ (2 : ℕ))) *ᵈ ((2 : ℝ) •ᵈ Ident)) -ᵈ (-ᵈSin))
+        /ᵈ ((2 : ℝ) •ᵈ Ident))
+        := by lim_luo
+  _ = lim 0 ((((Exp ∘ᵈ (Ident ^ᵈ (2 : ℕ))) *ᵈ ((2 : ℝ) •ᵈ Ident)) +ᵈ Sin)
+        /ᵈ ((2 : ℝ) •ᵈ Ident))
+        := by lim_congr 1; ring
+  _ =? lim 0 ((((Exp ∘ᵈ (Ident ^ᵈ (2 : ℕ))) *ᵈ ((4 : ℝ) •ᵈ (Ident ^ᵈ (2 : ℕ))))
+        +ᵈ (2 : ℝ) •ᵈ (Exp ∘ᵈ (Ident ^ᵈ (2 : ℕ))) +ᵈ Cos) /ᵈ Const 2)
+        := by lim_luo
+  _ = the (3 / 2)
+        := by lim_cont
+
+example
+  : lim 1 (((Arcsin ∘ᵈ (Ident ^ᵈ (2 : ℕ) -ᵈ Const 1))
+        *ᵈ ((Exp ∘ᵈ (Ident -ᵈ Const 1)) -ᵈ Const 1))
+        /ᵈ ((Ident -ᵈ Const 1) *ᵈ Ln)) = the 2
+:= calc
+      lim 1 (((Arcsin ∘ᵈ (Ident ^ᵈ (2 : ℕ) -ᵈ Const 1))
+        *ᵈ ((Exp ∘ᵈ (Ident -ᵈ Const 1)) -ᵈ Const 1))
+        /ᵈ ((Ident -ᵈ Const 1) *ᵈ Ln))
+    = lim 1 (((Ident ^ᵈ (2 : ℕ) -ᵈ Const 1) *ᵈ (Ident -ᵈ Const 1))
+        /ᵈ ((Ident -ᵈ Const 1) *ᵈ Ln))
+        := by lim_equiv
+  _ = lim 1 ((Ident ^ᵈ (2 : ℕ) -ᵈ Const 1) /ᵈ Ln)
+        := by lim_congr 1; field
+  _ =? lim 1 (((2 : ℝ) •ᵈ Ident) /ᵈ (¹/Ident))
+        := by lim_luo
+  _ = lim 1 ((2 : ℝ) •ᵈ (Ident ^ᵈ (2 : ℕ)))
+        := by lim_congr 1; field
+  _ = the 2
+        := by lim_cont
+
+-/

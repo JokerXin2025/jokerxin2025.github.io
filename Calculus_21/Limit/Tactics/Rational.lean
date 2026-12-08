@@ -1,11 +1,10 @@
 /-
     «Calculus_21».Limit.Tactics.Rational
-    Released under MIT license as described in the file LICENSE.
+    Released under Apache 2.0 license as described in the file LICENSE.
     Authors: JokerXin
 -/
 
 import «Calculus_21».Limit.Tactics.Cont
-set_option linter.style.header false
 
 open Lean Elab Tactic Meta
 
@@ -130,6 +129,3 @@ elab "lim_rational" : tactic => do
         · intros; ring
         · lim_cont
     )
-
-
-page_end

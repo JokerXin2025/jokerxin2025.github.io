@@ -1,16 +1,15 @@
 /-
     «Calculus_21».Integral.NewtonLeibniz
-    Released under MIT license as described in the file LICENSE.
+    Released under Apache 2.0 license as described in the file LICENSE.
+    Authors: JokerXin
 -/
 
 import «Calculus_21».Integral.Positive
-import «Calculus_21».Differential.MeanValue
-set_option linter.style.header false
+import «Calculus_21».Derivative.MeanValue
 
 
 /-! # Newton-Leibniz from Tagged Riemann Sums -/
 
-namespace Integral
 
 private theorem deriv_continuous {G : RFunction} {x d : ℝ}
     (hx : x ∈ G.domain) (hd : Deriv G x d)
@@ -67,44 +66,52 @@ theorem PositiveIntegral.newtonLeibniz {F G : RFunction} {a b v : ℝ}
   : v = G.map b - G.map a
 := by
   classical
-  have tags : ∀ P : Partition a b, ∃ Q : TaggedPartition a b,
-      Q.toPartition = P ∧ Q.sum F = G.map b - G.map a := by
+  have tags : ∀ P : RiemannPartition a b, ∃ Q : RiemannPartition a b,
+      Q.mesh ≤ P.mesh ∧ Q.sum F = G.map b - G.map a := by
     intro P
-    have hcell : ∀ i : Fin P.count, ∃ x,
-        (P.point i.castSucc ≤ x ∧ x ≤ P.point i.succ) ∧
-        F.map x * P.width i = G.map (P.point i.succ) - G.map (P.point i.castSucc) := by
-      intro i
-      have hsub : Icc (P.point i.castSucc) (P.point i.succ) ⊆ Icc a b :=
-        fun x hx => ⟨(P.point_mem _).1.trans hx.1, hx.2.trans (P.point_mem _).2⟩
-      have hi : P.point i.castSucc < P.point i.succ := P.increasing _ _ (by simp)
-      obtain ⟨x, hx, heq⟩ := Lagrange_MeanValue hi (hsub.trans hdom)
+    have hcell : ∀ i < P.count, ∃ x,
+        (P.point i < x ∧ x < P.point (i + 1)) ∧
+        F.map x * P.width i = G.map (P.point (i + 1)) - G.map (P.point i) := by
+      intro i hi_count
+      have hsub : Icc (P.point i) (P.point (i + 1)) ⊆ Icc a b :=
+        fun x hx => ⟨(P.point_mem (by omega : i ≤ P.count)).1.trans hx.1,
+          hx.2.trans (P.point_mem (by omega : i + 1 ≤ P.count)).2⟩
+      have hi : P.point i < P.point (i + 1) :=
+        P.increasing i (i + 1) (by omega) (by omega)
+      obtain ⟨x, hx, heq⟩ := lagrange_meanvalue hi (hsub.trans hdom)
         (continuous_closed hi (fun x hx => deriv_continuous (hdom (hsub hx))
           (hderiv x (hsub hx))))
         (fun x hx => ⟨F.map x, hderiv x (hsub ⟨le_of_lt hx.1, le_of_lt hx.2⟩)⟩)
       have hd := hderiv x (hsub ⟨le_of_lt hx.1, le_of_lt hx.2⟩)
       have hd' : (Diff G).map x = F.map x := (RFunction.isDerivableAt.toDeriv ⟨_, hd⟩).unique hd
       rw [hd'] at heq
-      refine ⟨x, ⟨le_of_lt hx.1, le_of_lt hx.2⟩, ?_⟩
+      refine ⟨x, hx, ?_⟩
       exact (div_eq_iff (ne_of_gt (sub_pos.mpr hi))).mp heq |>.symm
-    choose tag htag hvalue using hcell
-    let Q : TaggedPartition a b := ⟨P, tag, htag⟩
-    refine ⟨Q, rfl, ?_⟩
-    change (∑ i, F.map (tag i) * P.width i) = _
-    simp_rw [hvalue]
-    rw [Partition.sum_differences P.count (fun i => G.map (P.point i)),
-      P.last_eq, P.first_eq]
+    classical
+    let tag : ℕ → ℝ := fun i => if hi : i < P.count then (hcell i hi).choose else P.tag i
+    have htag : ∀ i < P.count, P.point i < tag i ∧ tag i < P.point (i + 1) := by
+      intro i hi
+      simp only [tag, dif_pos hi]
+      exact (hcell i hi).choose_spec.1
+    let Q : RiemannPartition a b := { P with tag := tag, tag_mem := htag }
+    refine ⟨Q, Q.mesh_le (fun i hi => P.width_le_mesh hi), ?_⟩
+    change (∑ i ∈ Finset.range P.count, F.map (tag i) * P.width i) = _
+    calc
+      _ = ∑ i ∈ Finset.range P.count,
+          (G.map (P.point (i + 1)) - G.map (P.point i)) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        simpa only [tag, dif_pos (Finset.mem_range.mp hi)] using
+          (hcell i (Finset.mem_range.mp hi)).choose_spec.2
+      _ = _ := by
+        rw [@sum_differences P.count (fun i => G.map (P.point i)),
+          P.right_end, P.left_end]
   by_contra hne
   have hε : 0 < |G.map b - G.map a - v| := abs_pos.mpr
     (sub_ne_zero.mpr (Ne.symm hne))
   obtain ⟨δ, hδ, hnear⟩ := (PositiveIntegral.mesh_iff.mp h).2.2 _ hε
-  obtain ⟨P, hP⟩ := TaggedPartition.exists_mesh_lt h.1 hδ
-  obtain ⟨Q, hQ, hsum⟩ := tags P.toPartition
-  have hmesh : Q.mesh = P.mesh := congrArg Partition.mesh hQ
-  have hn := hnear Q (hmesh ▸ hP)
+  obtain ⟨P, hP⟩ := RiemannPartition.exists_mesh_lt h.1 hδ
+  obtain ⟨Q, hQ, hsum⟩ := tags P
+  have hn := hnear Q (lt_of_le_of_lt hQ hP)
   rw [hsum] at hn
   exact lt_irrefl _ hn
-
-end Integral
-
-
-page_end

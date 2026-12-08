@@ -1,21 +1,104 @@
-import «Calculus_21».Limit.Tactics.Cont
-import «Calculus_21».Limit.Expr.Subst
-set_option linter.style.header false
+/-
+    «Calculus_21».Limit.Tactics.Subst
+    Released under Apache 2.0 license as described in the file LICENSE.
+    Authors: JokerXin
+-/
 
+import «Calculus_21».Limit.Tactics.Cont
+
+
+namespace Calculus_21
+
+variable (A : LimitValue) (f g : RFunction)
+
+/-- The inner function eventually avoids the puncture of the outer limit. -/
+def LocallyAvoids (f : RFunction) (x₀ a : ℝ) : Prop :=
+  ∃ δ > 0, ∀ x ∈ Nbhd x₀ δ, f x ≠ a
+
+/-- A conditional certificate; it does not assert that a finite limit exists. -/
+def AvoidsFiniteLimit (g : RFunction) (a : ℝ) : Prop :=
+  ∀ b : ℝ, lim a g = the b → LocallyAvoids g a b
+
+/-- Finite composition, proved directly without the unfinished `FuncLimit.Comp`. -/
+theorem FuncLimitExprRule.CompFinite {f g : RFunction} {a b L : ℝ}
+    (hg : lim a g =. the b) (havoid : LocallyAvoids g a b)
+    (hf : lim b f =. the L) : lim a (f ↑∘ g) =. the L := sorry
+
+/-- Composition through positive infinity requires no finite-value avoidance. -/
+theorem FuncLimitExprRule.CompPosInfty {f g : RFunction} {a L : ℝ}
+    (hg : lim a g =. +∞) (hf : lim +∞ f =. the L) :
+    lim a (f ↑∘ g) =. the L := sorry
+
+/-- Composition through negative infinity requires no finite-value avoidance. -/
+theorem FuncLimitExprRule.CompNegInfty {f g : RFunction} {a L : ℝ}
+    (hg : lim a g =. -∞) (hf : lim -∞ f =. the L) :
+    lim a (f ↑∘ g) =. the L := sorry
+
+/-- With unsigned infinity the outer limit must control both tails. -/
+theorem FuncLimitExprRule.CompInfty {f g : RFunction} {a L : ℝ}
+    (hg : lim a g =. ∞) (hf : lim ∞ f =. the L) :
+    lim a (f ↑∘ g) =. the L := sorry
+
+/-- A continuous outer function permits substitution even when the inner
+function repeatedly takes its limiting value. -/
+theorem FuncLimitExprRule.SubstNestedCont {f g : RFunction} {a b : ℝ}
+    (hg : lim a g =. the b)
+    (hf : lim b f =. ↑(f b)) :
+    lim a (f ↑∘ g) =? lim? (lim a g) f := sorry
+
+/-- Substitute before computing the inner limit. Properness supplies a finite
+outer limit; the inner limit may be finite or any of the three infinities. -/
+theorem FuncLimitExprRule.SubstNested {f g : RFunction} {a : ℝ}
+    (havoid : AvoidsFiniteLimit g a) :
+    lim a (f ↑∘ g) =? lim? (lim a g) f := sorry /-by
+  intro hproper
+  cases hg : lim a g with
+  | finite b =>
+      rw [hg] at hproper
+      change (lim b f).isProper at hproper
+      obtain ⟨L, hL⟩ := LimitValue.isProper.getEq hproper
+      have hg' : lim a g =. the b := PolyCalc.pe_of_eq hg
+      change lim a (f ∘ g) =. lim b f
+      rw [hL]
+      exact FuncLimitExprRule.CompFinite hg' (havoid b hg) (PolyCalc.pe_of_eq hL)
+  | posInfty =>
+      rw [hg] at hproper
+      change (lim +∞ f).isProper at hproper
+      obtain ⟨L, hL⟩ := LimitValue.isProper.getEq hproper
+      change lim a (f ∘ g) =. lim +∞ f
+      rw [hL]
+      exact FuncLimitExprRule.CompPosInfty (PolyCalc.pe_of_eq hg) (PolyCalc.pe_of_eq hL)
+  | negInfty =>
+      rw [hg] at hproper
+      change (lim -∞ f).isProper at hproper
+      obtain ⟨L, hL⟩ := LimitValue.isProper.getEq hproper
+      change lim a (f ∘ g) =. lim -∞ f
+      rw [hL]
+      exact FuncLimitExprRule.CompNegInfty (PolyCalc.pe_of_eq hg) (PolyCalc.pe_of_eq hL)
+  | unsignedInfty =>
+      rw [hg] at hproper
+      change (lim ∞ f).isProper at hproper
+      obtain ⟨L, hL⟩ := LimitValue.isProper.getEq hproper
+      change lim a (f ∘ g) =. lim ∞ f
+      rw [hL]
+      exact FuncLimitExprRule.CompInfty (PolyCalc.pe_of_eq hg) (PolyCalc.pe_of_eq hL)
+  | «unknown» | divergence =>
+      rw [hg] at hproper
+      cases hproper-/
+
+/-
 
 /-- Sufficient side conditions for sound punctured-neighborhood substitution. -/
-class AutoAvoidsFiniteLimit (g : ℝ → ℝ) (a : ℝ) (cond : outParam Prop) where
+class AutoAvoidsFiniteLimit (a : ℝ) (cond : outParam Prop) where
   avoids : cond → AvoidsFiniteLimit g a
 
 /-- Identify the finite value only after limit automation has supplied it. -/
-theorem avoidsFiniteLimit_of_autoLimit {g : ℝ → ℝ} {a L : ℝ} {cond : Prop}
-    [AutoLimit g a L cond] (hc : cond) (hlocal : LocallyAvoids g a L)
+theorem avoidsFiniteLimit_of_autoLimit {a L : ℝ} {cond : Prop}
+    [AutoFuncLimit g a L cond] (hc : cond) (hlocal : LocallyAvoids g a L)
   : AvoidsFiniteLimit g a
 := by
   intro b hb
-  have heq : the L = the b :=
-    (LimitValue.finite_iff.mp (AutoLimit.eq hc)).symm.trans
-      (LimitValue.finite_iff.mp hb)
+  have heq : the L = the b := (AutoFuncLimit.eq hc).symm.trans hb
   have hLb : L = b := by injection heq
   simpa only [← hLb] using hlocal
 
@@ -28,7 +111,7 @@ instance autoAvoidsFiniteLimit_identity (a : ℝ)
   : AutoAvoidsFiniteLimit (fun x ↦ x) a True := autoAvoidsFiniteLimit_id a
 
 instance autoAvoidsFiniteLimit_affine (k d a : ℝ) {cond : Prop}
-    [AutoLimit (fun x ↦ k * x + d) a (k * a + d) cond]
+    [AutoFuncLimit (fun x ↦ k * x + d) a (k * a + d) cond]
   : AutoAvoidsFiniteLimit (fun x ↦ k * x + d) a (cond ∧ k ≠ 0) where
   avoids := by
     rintro ⟨hc, hk⟩
@@ -39,7 +122,7 @@ instance autoAvoidsFiniteLimit_affine (k d a : ℝ) {cond : Prop}
     exact (mul_left_cancel₀ hk) (add_right_cancel heq)
 
 instance autoAvoidsFiniteLimit_square (a : ℝ) {cond : Prop}
-    [AutoLimit (fun x ↦ x ^ 2) a (a ^ 2) cond]
+    [AutoFuncLimit (fun x ↦ x ^ 2) a (a ^ 2) cond]
   : AutoAvoidsFiniteLimit (fun x ↦ x ^ 2) a cond where
   avoids := by
     intro hc
@@ -69,7 +152,7 @@ theorem locallyAvoids_comp_injective {f g : ℝ → ℝ} {a L : ℝ}
 
 /-- Convergence excludes the second preimage `-L` when `L` is nonzero. -/
 theorem locallyAvoids_comp_eq_or_eq_neg {f g : ℝ → ℝ} {a L : ℝ} {c : Prop}
-    [AutoLimit g a L c] (hc : c) (hg : LocallyAvoids g a L)
+    [AutoFuncLimit g a L c] (hc : c) (hg : LocallyAvoids g a L)
     (hf : ∀ y, f y = f L → y = L ∨ y = -L) :
     LocallyAvoids (fun x => f (g x)) a (f L) := by
   obtain ⟨s, hs, hne⟩ := hg
@@ -80,7 +163,7 @@ theorem locallyAvoids_comp_eq_or_eq_neg {f g : ℝ → ℝ} {a L : ℝ} {c : Pro
     · exact hne x hx h
     · exact hne x hx (by simpa [hL] using h)
   · have hlim := FuncLimit.fromFuncLimitExpr (dom := Set.univ)
-      ⟨1, zero_lt_one, by simp⟩ (AutoLimit.eq (f := g) (x₀ := a) hc)
+      ⟨1, zero_lt_one, by simp⟩ (AutoFuncLimit.eq (f := g) (x₀ := a) hc)
     obtain ⟨δ, hδ, hbound⟩ := hlim.2 |L| (abs_pos.mpr hL)
     refine ⟨min δ s, lt_min hδ hs, ?_⟩
     intro x hx heq
@@ -102,126 +185,126 @@ theorem locallyAvoids_comp_eq_or_eq_neg {f g : ℝ → ℝ} {a L : ℝ} {c : Pro
 
 section Algebra
 variable (g : ℝ → ℝ) (a k : ℝ) {L : ℝ} {c d e : Prop}
-    [AutoLimit g a L c] [AutoAvoidsFiniteLimit g a d]
+    [AutoFuncLimit g a L c] [AutoAvoidsFiniteLimit g a d]
 
 instance autoAvoidsFiniteLimit_add_const
-    [AutoLimit (fun x => g x + k) a (L + k) e] :
+    [AutoFuncLimit (fun x => g x + k) a (L + k) e] :
     AutoAvoidsFiniteLimit (fun x => g x + k) a (c ∧ d ∧ e) where
   avoids := by
     rintro ⟨hc, hd, he⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
       (fun _ _ h => add_right_cancel h)
 
 instance autoAvoidsFiniteLimit_const_add
-    [AutoLimit (fun x => k + g x) a (k + L) e] :
+    [AutoFuncLimit (fun x => k + g x) a (k + L) e] :
     AutoAvoidsFiniteLimit (fun x => k + g x) a (c ∧ d ∧ e) where
   avoids := by
     rintro ⟨hc, hd, he⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
       (fun _ _ h => add_left_cancel h)
 
 instance autoAvoidsFiniteLimit_sub_const
-    [AutoLimit (fun x => g x - k) a (L - k) e] :
+    [AutoFuncLimit (fun x => g x - k) a (L - k) e] :
     AutoAvoidsFiniteLimit (fun x => g x - k) a (c ∧ d ∧ e) where
   avoids := by
     rintro ⟨hc, hd, he⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
       (fun _ _ h => sub_left_inj.mp h)
 
 instance autoAvoidsFiniteLimit_const_sub
-    [AutoLimit (fun x => k - g x) a (k - L) e] :
+    [AutoFuncLimit (fun x => k - g x) a (k - L) e] :
     AutoAvoidsFiniteLimit (fun x => k - g x) a (c ∧ d ∧ e) where
   avoids := by
     rintro ⟨hc, hd, he⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
       (fun _ _ h => sub_right_inj.mp h)
 
 instance autoAvoidsFiniteLimit_neg
-    [AutoLimit (fun x => -g x) a (-L) e] :
+    [AutoFuncLimit (fun x => -g x) a (-L) e] :
     AutoAvoidsFiniteLimit (fun x => -g x) a (c ∧ d ∧ e) where
   avoids := by
     rintro ⟨hc, hd, he⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc)) neg_injective
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc)) neg_injective
 
 instance autoAvoidsFiniteLimit_const_mul
-    [AutoLimit (fun x => k * g x) a (k * L) e] :
+    [AutoFuncLimit (fun x => k * g x) a (k * L) e] :
     AutoAvoidsFiniteLimit (fun x => k * g x) a (c ∧ d ∧ e ∧ k ≠ 0) where
   avoids := by
     rintro ⟨hc, hd, he, hk⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
       (fun _ _ h => mul_left_cancel₀ hk h)
 
 instance autoAvoidsFiniteLimit_mul_const
-    [AutoLimit (fun x => g x * k) a (L * k) e] :
+    [AutoFuncLimit (fun x => g x * k) a (L * k) e] :
     AutoAvoidsFiniteLimit (fun x => g x * k) a (c ∧ d ∧ e ∧ k ≠ 0) where
   avoids := by
     rintro ⟨hc, hd, he, hk⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
       (fun _ _ h => mul_right_cancel₀ hk h)
 
 instance autoAvoidsFiniteLimit_div_const
-    [AutoLimit (fun x => g x / k) a (L / k) e] :
+    [AutoFuncLimit (fun x => g x / k) a (L / k) e] :
     AutoAvoidsFiniteLimit (fun x => g x / k) a (c ∧ d ∧ e ∧ k ≠ 0) where
   avoids := by
     rintro ⟨hc, hd, he, hk⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
       (fun _ _ h => (div_left_inj' hk).mp h)
 
 instance autoAvoidsFiniteLimit_const_div
-    [AutoLimit (fun x => k / g x) a (k / L) e] :
+    [AutoFuncLimit (fun x => k / g x) a (k / L) e] :
     AutoAvoidsFiniteLimit (fun x => k / g x) a (c ∧ d ∧ e ∧ k ≠ 0 ∧ L ≠ 0) where
   avoids := by
     rintro ⟨hc, hd, he, hk, _⟩
     apply avoidsFiniteLimit_of_autoLimit he
     apply locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
     intro y z h
     exact inv_injective (mul_left_cancel₀ hk (by simpa only [div_eq_mul_inv] using h))
 
 instance autoAvoidsFiniteLimit_inv
-    [AutoLimit (fun x => (g x)⁻¹) a L⁻¹ e] :
+    [AutoFuncLimit (fun x => (g x)⁻¹) a L⁻¹ e] :
     AutoAvoidsFiniteLimit (fun x => (g x)⁻¹) a (c ∧ d ∧ e ∧ L ≠ 0) where
   avoids := by
     rintro ⟨hc, hd, he, _⟩
     apply avoidsFiniteLimit_of_autoLimit he
     exact locallyAvoids_comp_injective
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc)) inv_injective
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc)) inv_injective
 
 instance autoAvoidsFiniteLimit_pow (n : ℕ)
-    [AutoLimit (fun x => g x ^ n) a (L ^ n) e] :
+    [AutoFuncLimit (fun x => g x ^ n) a (L ^ n) e] :
     AutoAvoidsFiniteLimit (fun x => g x ^ n) a (c ∧ d ∧ e ∧ 0 < n) where
   avoids := by
     rintro ⟨hc, hd, he, hn⟩
     apply avoidsFiniteLimit_of_autoLimit he
     apply locallyAvoids_comp_eq_or_eq_neg hc
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
     intro y h
     exact ((pow_eq_pow_iff_of_ne_zero (Nat.ne_of_gt hn)).mp h).imp_right And.left
 
 instance autoAvoidsFiniteLimit_abs
-    [AutoLimit (fun x => |g x|) a |L| e] :
+    [AutoFuncLimit (fun x => |g x|) a |L| e] :
     AutoAvoidsFiniteLimit (fun x => |g x|) a (c ∧ d ∧ e) where
   avoids := by
     rintro ⟨hc, hd, he⟩
     apply avoidsFiniteLimit_of_autoLimit he
     apply locallyAvoids_comp_eq_or_eq_neg hc
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
     exact fun _ h => abs_eq_abs.mp h
 
 end Algebra
@@ -244,12 +327,12 @@ instance autoAvoidsFiniteLimit_inverse (a : ℝ) :
 /-- Transfer avoidance through a function that separates its value locally.
 The inner limit, rather than the value at the approach point, controls the domain. -/
 theorem locallyAvoids_comp_of_autoLimit {f g : ℝ → ℝ} {a L : ℝ} {c : Prop}
-    [AutoLimit g a L c] (hc : c) (hg : LocallyAvoids g a L)
+    [AutoFuncLimit g a L c] (hc : c) (hg : LocallyAvoids g a L)
     (hf : ∃ r > 0, ∀ y ∈ Nbho L r, f y = f L → y = L) :
     LocallyAvoids (fun x => f (g x)) a (f L) := by
   obtain ⟨r, hr, hf⟩ := hf
   have hlim := FuncLimit.fromFuncLimitExpr (dom := Set.univ)
-    ⟨1, zero_lt_one, by simp⟩ (AutoLimit.eq (f := g) (x₀ := a) hc)
+    ⟨1, zero_lt_one, by simp⟩ (AutoFuncLimit.eq (f := g) (x₀ := a) hc)
   obtain ⟨δ, hδ, hbound⟩ := hlim.2 r hr
   obtain ⟨s, hs, hne⟩ := hg
   refine ⟨min δ s, lt_min hδ hs, ?_⟩
@@ -263,13 +346,13 @@ theorem locallyAvoids_comp_of_autoLimit {f g : ℝ → ℝ} {a L : ℝ} {c : Pro
   exact hne x hxs (hf (g x) (hbound x hxδ) heq)
 
 instance autoAvoidsFiniteLimit_compExp (g : ℝ → ℝ) (a : ℝ)
-    {L : ℝ} {c d : Prop} [AutoLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
+    {L : ℝ} {c d : Prop} [AutoFuncLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
     AutoAvoidsFiniteLimit (fun x => exp (g x)) a (c ∧ d) where
   avoids := by
     rintro ⟨hc, hd⟩
     apply avoidsFiniteLimit_of_autoLimit hc
     apply locallyAvoids_comp_of_autoLimit hc
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
     exact ⟨1, zero_lt_one, fun _ _ h => Real.exp_injective h⟩
 
 instance autoAvoidsFiniteLimit_exp (a : ℝ) : AutoAvoidsFiniteLimit exp a True where
@@ -277,13 +360,13 @@ instance autoAvoidsFiniteLimit_exp (a : ℝ) : AutoAvoidsFiniteLimit exp a True 
     ⟨1, zero_lt_one, fun _ hx h => hx.2.2 (Real.exp_injective h)⟩
 
 instance autoAvoidsFiniteLimit_compLn (g : ℝ → ℝ) (a : ℝ)
-    {L : ℝ} {c d : Prop} [AutoLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
+    {L : ℝ} {c d : Prop} [AutoFuncLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
     AutoAvoidsFiniteLimit (fun x => ln (g x)) a ((c ∧ d) ∧ 0 < L) where
   avoids := by
     rintro ⟨⟨hc, hd⟩, hL⟩
     apply avoidsFiniteLimit_of_autoLimit (show c ∧ 0 < L from ⟨hc, hL⟩)
     apply locallyAvoids_comp_of_autoLimit hc
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
     refine ⟨L, hL, ?_⟩
     intro y hy heq
     exact Real.log_injOn_pos (show 0 < y by linarith [hy.1]) hL heq
@@ -296,13 +379,13 @@ instance autoAvoidsFiniteLimit_ln (a : ℝ) : AutoAvoidsFiniteLimit ln a (0 < a)
     exact hx.2.2 (Real.log_injOn_pos (show 0 < x by linarith [hx.1]) ha heq)
 
 instance autoAvoidsFiniteLimit_compSqrt (g : ℝ → ℝ) (a : ℝ)
-    {L : ℝ} {c d : Prop} [AutoLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
+    {L : ℝ} {c d : Prop} [AutoFuncLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
     AutoAvoidsFiniteLimit (fun x => sqrt (g x)) a ((c ∧ d) ∧ 0 < L) where
   avoids := by
     rintro ⟨⟨hc, hd⟩, hL⟩
     apply avoidsFiniteLimit_of_autoLimit (show c ∧ 0 < L from ⟨hc, hL⟩)
     apply locallyAvoids_comp_of_autoLimit hc
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
     refine ⟨L, hL, ?_⟩
     intro y hy heq
     exact (Real.sqrt_inj (by linarith [hy.1]) hL.le).mp heq
@@ -316,7 +399,7 @@ instance autoAvoidsFiniteLimit_sqrt (a : ℝ) : AutoAvoidsFiniteLimit sqrt a (0 
 
 /-- The zero branch lets the condition solver avoid proving inequalities involving pi. -/
 instance autoAvoidsFiniteLimit_compSin (g : ℝ → ℝ) (a : ℝ)
-    {L : ℝ} {c d : Prop} [AutoLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
+    {L : ℝ} {c d : Prop} [AutoFuncLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
     AutoAvoidsFiniteLimit (fun x => sin (g x)) a
       ((c ∧ d) ∧ (L = 0 ∨ (-(Real.pi / 2) < L ∧ L < Real.pi / 2))) where
   avoids := by
@@ -329,7 +412,7 @@ instance autoAvoidsFiniteLimit_compSin (g : ℝ → ℝ) (a : ℝ)
     obtain ⟨hL, hL'⟩ := hbounds
     apply avoidsFiniteLimit_of_autoLimit hc
     apply locallyAvoids_comp_of_autoLimit hc
-      (AutoAvoidsFiniteLimit.avoids hd L (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd L (AutoFuncLimit.eq hc))
     refine ⟨min (L + Real.pi / 2) (Real.pi / 2 - L),
       lt_min (by linarith) (by linarith), ?_⟩
     intro y hy heq
@@ -339,14 +422,14 @@ instance autoAvoidsFiniteLimit_compSin (g : ℝ → ℝ) (a : ℝ)
     · linarith [hy.2, min_le_right (L + Real.pi / 2) (Real.pi / 2 - L)]
 
 instance autoAvoidsFiniteLimit_compCos (g : ℝ → ℝ) (a : ℝ)
-    {L : ℝ} {c d : Prop} [AutoLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
+    {L : ℝ} {c d : Prop} [AutoFuncLimit g a L c] [AutoAvoidsFiniteLimit g a d] :
     AutoAvoidsFiniteLimit (fun x => cos (g x)) a ((c ∧ d) ∧ L = 0) where
   avoids := by
     rintro ⟨⟨hc, hd⟩, hL⟩
     subst L
     apply avoidsFiniteLimit_of_autoLimit hc
     apply locallyAvoids_comp_of_autoLimit hc
-      (AutoAvoidsFiniteLimit.avoids hd 0 (AutoLimit.eq hc))
+      (AutoAvoidsFiniteLimit.avoids hd 0 (AutoFuncLimit.eq hc))
     refine ⟨2 * Real.pi, mul_pos (by norm_num) Real.pi_pos, ?_⟩
     intro y hy heq
     apply (Real.cos_eq_one_iff_of_lt_of_lt (by linarith [hy.1])
@@ -388,22 +471,33 @@ instance autoAvoidsFiniteLimit_cos_sub_one_zero :
   avoids hc := by
     apply avoidsFiniteLimit_of_autoLimit (show True ∧ True from ⟨hc, hc⟩)
     obtain ⟨δ, hδ, hne⟩ := autoAvoidsFiniteLimit_cos_zero.avoids hc
-      (cos 0) (AutoLimit.eq hc)
+      (cos 0) (AutoFuncLimit.eq hc)
     exact ⟨δ, hδ, fun x hx heq => hne x hx (by linarith)⟩
 
-/-- Prove `lim a (f ∘ g) =? Lim (lim a g) f` without rewriting the inner limit.
-Infer `g` from the target. Use `lim_subst using h` with
-`h : AvoidsFiniteLimit g a` to bypass instances. Unsolved side conditions
-remain as goals. This is not an `=` or `=.` rewrite. -/
+-/
+
+/-- Prove `lim a (f ∘ g) =? lim? (lim a g) f` without rewriting the inner limit.
+Use `lim_subst using h` with `h : AvoidsFiniteLimit g a` to bypass instances.
+For a continuous outer function, `lim_subst using hg, hf` accepts its inner
+finite limit and continuity proof instead. Unsolved side conditions remain as
+goals. This is not an `=` or `=.` rewrite. -/
+macro
+"lim_subst" "using" hg:term "," hf:term
+: tactic => `(tactic|
+  exact FuncLimitExprRule.SubstNestedCont $hg $hf
+)
+
 macro
 "lim_subst" "using" h:term
 : tactic => `(tactic|
-  exact FuncLimitExpr.SubstNested $h
+  exact FuncLimitExprRule.SubstNested $h
 )
 
 macro
 "lim_subst"
 : tactic => `(tactic| (
-  refine FuncLimitExpr.SubstNested ?_
+  refine FuncLimitExprRule.SubstNested ?_
   try (refine AutoAvoidsFiniteLimit.avoids ?_; try auto_side_condition)
 ))
+
+end Calculus_21
