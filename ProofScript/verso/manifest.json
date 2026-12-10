@@ -1,0 +1,30 @@
+{
+  "version": "verso-v4.32.0",
+  "cacheKey": "028cf4c7d90d45660eff9a47c7d62cf9257cbb4a27dcd513d447d0ce55fdb16f",
+  "files": [
+    {
+      "path": "verso/highlighting.css",
+      "sha256": "9694865ac17db6f289eed496579ef718e2384dba80b2e01c63aa2d6e011a5e62"
+    },
+    {
+      "path": "verso/highlighting.js",
+      "sha256": "6db615c7cd88653cab681b6b09d82377b02dd73e14b7a2ac9c4c142e36e03fde"
+    },
+    {
+      "path": "verso/marked.js",
+      "sha256": "9785d31590936a0fe99ed8c642456dd27c1b7812ac51b5172855d3825918e675"
+    },
+    {
+      "path": "verso/popper.js",
+      "sha256": "c212f4b505a86352aed62b24a8f16f999f821ecbe6456c7f3c8a04bc87968782"
+    },
+    {
+      "path": "verso/tippy-border.css",
+      "sha256": "bd2dc7de7b0177047251280a8331b7d97ed750ea00004e69981fc7de517da995"
+    },
+    {
+      "path": "verso/tippy.js",
+      "sha256": "3f0fe70eb26ccf28f6887a192e29d38dd7ef7c2f079a73304ad42ddc7bed37de"
+    }
+  ]
+}

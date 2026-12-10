@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en" data-default-language="en" data-project-base-url="../../" data-package-base-url="../../../" data-project-id="{&quot;library&quot;:&quot;ProofScript&quot;,&quot;package&quot;:&quot;ProofScript&quot;}" data-project-url="" data-declaration-search-enabled="true" data-declaration-search-url="../../.ProofScript/ProofScript-info.json">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProofScript.Builtin.Scripts</title>
+
+    <link rel="stylesheet" href="../../../assets/css/codicon.css">
+    <link rel="stylesheet" href="../../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../../assets/css/proof.css">
+    <link rel="stylesheet" href="../../../assets/css/theorem-head.css">
+    <link rel="stylesheet" href="../../../assets/css/proof-step.css">
+    <link rel="stylesheet" href="../../../assets/css/proof-dashboard.css">
+    <link rel="stylesheet" href="../../../assets/css/proof-branch.css">
+    <link rel="stylesheet" href="../../../assets/css/proof-strategy.css">
+    <link rel="stylesheet" href="../../../assets/css/proof-motion.css">
+    <link rel="stylesheet" href="../../../assets/css/references.css">
+    <link rel="stylesheet" href="../../../assets/css/proof-text.css">
+    <link rel="stylesheet" href="../../../assets/css/title.css">
+    <link rel="stylesheet" href="../../../assets/css/media.css">
+    <link rel="stylesheet" href="../../../assets/css/code-flip.css?v=3">
+    <link rel="stylesheet" href="../../../assets/css/screen-warning.css">
+    <link rel="stylesheet" href="../../../assets/css/lean2tex.css?v=20261128-2">
+    <link rel="stylesheet" href="../../../assets/css/computation.css">
+    <link rel="stylesheet" href="../../../assets/css/declaration-search.css?v=20261128-2">
+    <link rel="stylesheet" href="../../verso/highlighting.css">
+    <link rel="stylesheet" href="../../verso/tippy-border.css">
+    <link rel="stylesheet" href="../../../assets/css/verso-bridge.css">
+
+    <script defer src="../../verso/popper.js"></script>
+    <script defer src="../../verso/tippy.js"></script>
+    <script defer src="../../verso/marked.js"></script>
+    <script defer src="../../verso/highlighting.js"></script>
+    <script defer src="../../../assets/js/verso-bridge.js"></script>
+    <script type="application/json" id="ps-verso-data">{}</script>
+    <script>window.ProofScriptVersoHoverData = JSON.parse(document.getElementById('ps-verso-data').textContent);</script>
+    <script type="application/json" id="ps-expression-ui-data">{"en":{"title.freeVariable":"Free variable","title.boundVariable":"Bound variable","title.binder":"Binder","title.unknownVariable":"Unknown variable","title.universe":"Type universe","title.localDefinition":"Local definition","title.constant":"Constant","title.theorem":"Theorem","title.lambda":"Lambda function","title.implication":"Implication","title.forall":"Universal quantifier","title.exists":"Existential quantifier","title.number":"Number","title.string":"String","title.projection":"Projection","title.application":"Application","title.operator":"Operator","title.relation":"Relation","title.wrapper":"Wrapper","title.expression":"Expression","template.menu":"Choose template","template.relation":"Relation template","template.prefix":"Prefix template","template.infix":"Infix template","template.infixl":"Left-associative infix template","template.infixr":"Right-associative infix template","template.postfix":"Postfix template","template.unavailable":"This template cannot be displayed here","field.display":"Displayed name","field.literal":"Value","field.expression":"Expression","field.type":"Type","field.variableKind":"Variable kind","field.value":"Definition value","field.index":"de Bruijn index","field.binderInfo":"Binder style","field.binderKind":"Binding expression","field.level":"Universe level","field.leanName":"Lean declaration name","field.declarationKind":"Declaration kind","field.declarationType":"Declaration type","field.argumentCount":"Number of arguments","field.ownerType":"Owning type","field.fieldIndex":"Field index","field.rawData":"Raw data","empty":"No information available","value.parameter":"Parameter","value.let":"Local definition","value.default":"Explicit parameter","value.implicit":"Implicit parameter","value.strictImplicit":"Strict implicit parameter","value.instImplicit":"Typeclass instance","value.forall":"Universal quantifier","value.lam":"Lambda function","value.axiom":"Axiom","value.definition":"Definition","value.theorem":"Theorem","value.opaque":"Opaque definition","value.quotient":"Quotient","value.inductive":"Inductive type","value.constructor":"Constructor","value.recursor":"Recursor"},"zh":{"title.freeVariable":"自由变量","title.boundVariable":"绑定变量","title.binder":"绑定子","title.unknownVariable":"未知变量","title.universe":"类型宇宙","title.localDefinition":"局部定义","title.constant":"常量","title.theorem":"定理","title.lambda":"λ函数","title.implication":"蕴涵式","title.forall":"全称量词","title.exists":"存在量词","title.number":"数字","title.string":"字符串","title.projection":"投影","title.application":"应用","title.operator":"运算符","title.relation":"关系","title.wrapper":"包装器","title.expression":"表达式","template.menu":"切换模版","template.relation":"关系模版","template.prefix":"前缀模版","template.infix":"中缀模版","template.infixl":"左结合中缀模版","template.infixr":"右结合中缀模版","template.postfix":"后缀模版","template.unavailable":"此处无法展示该模版","field.display":"显示名称","field.literal":"内容","field.expression":"表达式","field.type":"类型","field.variableKind":"变量类别","field.value":"定义值","field.index":"de Bruijn 索引","field.binderInfo":"绑定方式","field.binderKind":"绑定所属表达式","field.level":"宇宙层级","field.leanName":"Lean 中的声明名","field.declarationKind":"声明类别","field.declarationType":"声明类型","field.argumentCount":"参数数量","field.ownerType":"所属类型","field.fieldIndex":"字段索引","field.rawData":"原始数据","empty":"暂无可展示的信息","value.parameter":"参数","value.let":"局部定义","value.default":"显式参数","value.implicit":"隐式参数","value.strictImplicit":"严格隐式参数","value.instImplicit":"类型类实例","value.forall":"全称量词","value.lam":"λ函数","value.axiom":"公理","value.definition":"定义","value.theorem":"定理","value.opaque":"不透明定义","value.quotient":"商类型","value.inductive":"归纳类型","value.constructor":"构造子","value.recursor":"递归器"}}</script>
+    <script>window.PS4HTMLExpressionTranslations = JSON.parse(document.getElementById('ps-expression-ui-data').textContent);</script>
+
+    <script defer src="../../../assets/js/katex.js"></script>
+    <script defer src="../../../assets/js/animation.js"></script>
+    <script defer src="../../../assets/js/proof-dashboard.js"></script>
+    <script defer src="../../../assets/js/equation_size.js"></script>
+    <script defer src="../../../assets/js/code-flip.js"></script>
+    <script defer src="../../../assets/js/references.js"></script>
+    <script defer src="../../../assets/js/expression-tooltip.js?v=20261128-2"></script>
+    <script defer src="../../../assets/js/declaration-search.js?v=20261128-2"></script>
+    <script defer src="../../../assets/js/lean2tex.js"></script>
+    <script defer src="../../../assets/js/render-tree.js"></script>
+    <script defer src="../../../assets/js/beta-reduce.js"></script>
+    <script defer src="../../../assets/js/navigation-state.js"></script>
+    <script defer src="../../../assets/js/package-navigation.js"></script>
+    <script defer src="../../../assets/js/proof-indent.js"></script>
+    <script defer src="../../../assets/js/page-splitter.js"></script>
+    <script defer src="../../../assets/js/language-switcher.js"></script>
+    <script defer src="../../../assets/js/template-switcher.js"></script>
+    <script defer src="../../../assets/js/display-options.js"></script>
+    <script defer src="../../../assets/js/share-link.js"></script>
+    <script defer src="../../../assets/js/theorem-dependencies.js"></script>
+    <script defer src="../../../assets/js/computation.js?v=5"></script>
+    <script defer src="../../../assets/js/e8-computation.js?v=5"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+
+</head>
+
+<body>
+
+    <div id="device-warning">
+        <div class="warning-content">
+            <div class="warning-icon"><i class="codicon codicon-move"></i></div>
+            <h2 class="warning-title">Please use a tablet or computer</h2>
+            <p class="warning-desc">
+                For the best reading experience,<br>narrow screens are not currently supported
+            </p>
+        </div>
+    </div>
+
+    <div class="page-layout">
+        <aside class="module-sidebar" aria-label="Module directory" data-declaration-search-enabled="true" data-declaration-search-url="../../.ProofScript/ProofScript-info.json">
+          <div class="module-sidebar-inner">
+            <div class="module-sidebar-heading">
+              <span>ProofScript</span>
+            </div>
+            <div class="sidebar-display-controls">
+            <button class="declaration-search-button" type="button" data-declaration-search-open aria-haspopup="dialog" aria-controls="declaration-search-dialog" aria-expanded="false" aria-label="Search declarations" title="Search declarations">
+              <i class="codicon codicon-search" aria-hidden="true"></i>
+            </button>
+            <div class="language-switcher">
+              <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" title="Switch language">
+                <i class="codicon codicon-globe" aria-hidden="true"></i>
+              </button>
+              <div class="language-menu" role="menu">
+                <button type="button" role="menuitemradio" data-language="en"><span class="language-node-mark" aria-hidden="true"></span>English</button>
+                <button type="button" role="menuitemradio" data-language="zh"><span class="language-node-mark" aria-hidden="true"></span>中文</button>
+              </div>
+            </div>
+            <button class="display-options-button" type="button" aria-haspopup="dialog" aria-controls="display-options-dialog" aria-expanded="false" aria-label="Display options" title="Display options">
+              <i class="codicon codicon-settings" aria-hidden="true"></i>
+            </button>
+            <button class="share-button" type="button" data-share-open aria-haspopup="dialog" aria-label="Share link" title="Share link">
+              <i class="codicon codicon-share" aria-hidden="true"></i>
+            </button>
+            </div>
+            <dialog id="display-options-dialog" class="display-options-dialog" aria-labelledby="display-options-title">
+          <div class="display-options-dialog-content">
+            <div class="display-options-dialog-heading">
+              <h2 id="display-options-title" data-display-option-text="display_options.label" data-label-zh="显示选项" data-label-en="Display options">Display options</h2>
+              <button class="display-options-dialog-close" type="button" aria-label="Close" title="Close"><i class="codicon codicon-close" aria-hidden="true"></i></button>
+            </div>
+            <h3 class="display-options-group-title" data-display-option-text="display_options.group_switches" data-label-zh="开关" data-label-en="Switches">Switches</h3>
+            <div class="display-options-group"><button class="display-option-switch" type="button" role="switch" aria-checked="false" data-display-option="wrappers"><span class="display-option-label" data-display-option-text="display_options.wrappers" data-label-zh="展示工程细节" data-label-en="Show technical details">Show technical details</span><span class="display-option-track" aria-hidden="true"><span class="display-option-thumb"></span></span></button><button class="display-option-switch" type="button" role="switch" aria-checked="false" data-display-option="betaReduce"><span class="display-option-label" data-display-option-text="display_options.beta_reduce" data-label-zh="自动beta规约" data-label-en="Automatic beta reduction">Automatic beta reduction</span><span class="display-option-track" aria-hidden="true"><span class="display-option-thumb"></span></span></button></div>
+            <h3 class="display-options-group-title" data-display-option-text="display_options.group_placeholders" data-label-zh="其它样式" data-label-en="Other styles">Other styles</h3>
+            <p class="display-options-note" data-display-option-text="display_options.placeholder_note" data-label-zh="以下控件仅用于预览样式，暂不影响页面。" data-label-en="The controls below only preview styles and do not change the page yet.">The controls below only preview styles and do not change the page yet.</p>
+            <div class="display-options-group">
+              <div class="display-option-row"><div class="display-option-label-group"><span class="display-option-label" data-display-option-text="display_options.range" data-label-zh="滑动条" data-label-en="Slider">Slider</span><span class="display-option-badge" data-display-option-text="display_options.placeholder_badge" data-label-zh="占位" data-label-en="Placeholder">Placeholder</span></div><span class="display-option-control"><input class="display-option-range" type="range" min="0" max="100" value="50" aria-label="Slider" data-display-placeholder="range"><output class="display-option-output">50</output></span></div>
+              <div class="display-option-row"><div class="display-option-label-group"><span class="display-option-label" data-display-option-text="display_options.number" data-label-zh="数值" data-label-en="Number">Number</span><span class="display-option-badge" data-display-option-text="display_options.placeholder_badge" data-label-zh="占位" data-label-en="Placeholder">Placeholder</span></div><input class="display-option-number" type="number" min="1" max="99" step="1" value="12" aria-label="Number" data-display-placeholder="number"></div>
+              <div class="display-option-color" data-display-placeholder="color"><div class="display-option-row"><div class="display-option-label-group"><span class="display-option-label" data-display-option-text="display_options.color" data-label-zh="颜色" data-label-en="Color">Color</span><span class="display-option-badge" data-display-option-text="display_options.placeholder_badge" data-label-zh="占位" data-label-en="Placeholder">Placeholder</span></div><button class="display-option-swatch" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Color" style="--swatch: #2563eb"></button></div><div class="display-option-palette" role="listbox" aria-label="Color" hidden><button type="button" role="option" aria-selected="true" aria-label="#2563eb" title="#2563eb" data-display-color="#2563eb" style="--swatch: #2563eb"></button><button type="button" role="option" aria-selected="false" aria-label="#0ea5e9" title="#0ea5e9" data-display-color="#0ea5e9" style="--swatch: #0ea5e9"></button><button type="button" role="option" aria-selected="false" aria-label="#14b8a6" title="#14b8a6" data-display-color="#14b8a6" style="--swatch: #14b8a6"></button><button type="button" role="option" aria-selected="false" aria-label="#22c55e" title="#22c55e" data-display-color="#22c55e" style="--swatch: #22c55e"></button><button type="button" role="option" aria-selected="false" aria-label="#eab308" title="#eab308" data-display-color="#eab308" style="--swatch: #eab308"></button><button type="button" role="option" aria-selected="false" aria-label="#f97316" title="#f97316" data-display-color="#f97316" style="--swatch: #f97316"></button><button type="button" role="option" aria-selected="false" aria-label="#ef4444" title="#ef4444" data-display-color="#ef4444" style="--swatch: #ef4444"></button><button type="button" role="option" aria-selected="false" aria-label="#ec4899" title="#ec4899" data-display-color="#ec4899" style="--swatch: #ec4899"></button><button type="button" role="option" aria-selected="false" aria-label="#8b5cf6" title="#8b5cf6" data-display-color="#8b5cf6" style="--swatch: #8b5cf6"></button><button type="button" role="option" aria-selected="false" aria-label="#64748b" title="#64748b" data-display-color="#64748b" style="--swatch: #64748b"></button><button type="button" role="option" aria-selected="false" aria-label="#111827" title="#111827" data-display-color="#111827" style="--swatch: #111827"></button><button type="button" role="option" aria-selected="false" aria-label="#ffffff" title="#ffffff" data-display-color="#ffffff" style="--swatch: #ffffff"></button></div></div>
+            </div>
+          </div>
+        </dialog>
+            <div class="module-path-row">
+              <div class="module-path-prefix" aria-hidden="true">ProofScript/</div>
+              <a class="module-home-button" href="../../../index.html" data-ps-package-home aria-label="Package home" title="Package home">
+                <i class="codicon codicon-home" aria-hidden="true"></i>
+              </a>
+            </div>
+            <nav class="module-directory-scroll" aria-label="Project tree near the current module">
+              <ul class="module-context-tree"><li class="module-tree-root"><a class="module-tree-parent" href="../Builtin.html"><span class="module-tree-node-mark" aria-hidden="true"></span>Builtin</a><ul><li class="is-current-branch"><a class="module-tree-node is-current" href="Scripts.html" aria-current="page"><span class="module-tree-node-mark" aria-hidden="true"></span>Scripts</a></li><li><a class="module-tree-node" href="Symbols.html"><span class="module-tree-node-mark" aria-hidden="true"></span>Symbols</a></li><li><a class="module-tree-node" href="Types.html"><span class="module-tree-node-mark" aria-hidden="true"></span>Types</a></li><li><a class="module-tree-node" href="Wrappers.html"><span class="module-tree-node-mark" aria-hidden="true"></span>Wrappers</a></li></ul></li></ul>
+            </nav>
+    
+          </div>
+        </aside>
+        <div class="page-splitter" role="separator" tabindex="0" aria-label="Resize sidebar" aria-orientation="vertical" aria-controls="main-content" aria-valuemin="240" aria-valuenow="320"></div>
+        <main id="main-content" class="proof-container">
+
+    <h1 class="page-title page-title-level-1 proof-text" data-title-level="1" id="heading-BuiltinScriptsTitle"><span data-language-panel="en"><span class="proof-text-literal">Scripts in </span><strong><span class="proof-text-literal">ProofScript</span></strong></span><span data-language-panel="zh" hidden><strong><span class="proof-text-literal">ProofScript</span></strong><span class="proof-text-literal"> 中的脚本规则</span></span></h1>
+
+    <section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code></code></pre>
+            <button class="verso-copy" type="button" data-verso-source="" aria-label="Copy source" title="Copy source"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <h2 class="page-title page-title-level-2 proof-text" data-title-level="2" id="heading-BuiltinTactics"><span data-language-panel="en"><span class="proof-text-literal">Built-in Tactics</span></span><span data-language-panel="zh" hidden><span class="proof-text-literal">内建推理策略（Tactics）</span></span></h2>
+
+    <div data-language-panel="en"><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">These are provided as </span><strong><span class="proof-text-literal">built-in tactics</span></strong><span class="proof-text-literal">:</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">admit</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;admit&quot; reason:str</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">assumption</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;assumption&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">betaReduce</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;beta_reduce&quot; loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">by</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;by &quot; tac:tactic decr:(str)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">change</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;change &quot; eq:term loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">congr</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;congr&quot; num:(ppSpace num)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">contradiction</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;contradiction&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">decide</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;decide&quot; config:optConfig</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">nativeDecide</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;native_decide&quot; config:optConfig</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">exfalso</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;exfalso&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">exists</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;exists &quot; data:term</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">existsWith</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;exists &quot; data:term &quot;with&quot; cond:term</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">left</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;left&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">right</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;right&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">omega</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;omega&quot; config:optConfig</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">bvOmega</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;bv_omega&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">pointwise</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;pointwise&quot; loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">quotInduction</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;quot_induction &quot; q:term &quot;with&quot; a:ident</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rewrite</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;rewrite&quot; config:optConfig rules:rwRuleSeq loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rw</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;rw &quot; config:optConfig rules:rwRuleSeq loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rwPos</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;rw_pos &quot; h:term loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rwNeg</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;rw_neg &quot; h:term loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rfl</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;rfl&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rfl&#x27;</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;rfl&#x27;&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">eqRefl</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;eq_refl&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">applyRfl</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;apply_rfl&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">acRfl</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;ac_rfl&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">symm</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;symm&quot; loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">symmSaturate</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;symm_saturate&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">trivial</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;trivial&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">unfold</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;unfold&quot; defs:(ppSpace colGt ident)+ loc:(location)?</code></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+These are provided as <span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>built-in tactics<span class="code-builtin code-theme-light">}</span>:
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>admit<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;admit&quot; reason:str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>assumption<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;assumption&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>betaReduce<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;beta<span class="code-builtin code-theme-light">_</span>reduce&quot; loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>by<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;by &quot; tac:tactic decr:(str)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>change<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;change &quot; eq:term loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>congr<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;congr&quot; num:(ppSpace num)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>contradiction<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;contradiction&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>decide<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;decide&quot; config:optConfig<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>nativeDecide<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;native<span class="code-builtin code-theme-light">_</span>decide&quot; config:optConfig<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>exfalso<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;exfalso&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>exists<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;exists &quot; data:term<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>existsWith<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;exists &quot; data:term &quot;with&quot; cond:term<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>left<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;left&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>right<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;right&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>omega<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;omega&quot; config:optConfig<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>bvOmega<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;bv<span class="code-builtin code-theme-light">_</span>omega&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>pointwise<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;pointwise&quot; loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>quotInduction<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;quot<span class="code-builtin code-theme-light">_</span>induction &quot; q:term &quot;with&quot; a:ident<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rewrite<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rewrite&quot; config:optConfig rules:rwRuleSeq loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rw<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rw &quot; config:optConfig rules:rwRuleSeq loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rwPos<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rw<span class="code-builtin code-theme-light">_</span>pos &quot; h:term loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rwNeg<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rw<span class="code-builtin code-theme-light">_</span>neg &quot; h:term loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rfl<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rfl&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rfl&#x27;<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rfl&#x27;&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>eqRefl<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;eq<span class="code-builtin code-theme-light">_</span>refl&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>applyRfl<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;apply<span class="code-builtin code-theme-light">_</span>rfl&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>acRfl<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;ac<span class="code-builtin code-theme-light">_</span>rfl&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>symm<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;symm&quot; loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>symmSaturate<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;symm<span class="code-builtin code-theme-light">_</span>saturate&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>trivial<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;trivial&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>unfold<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;unfold&quot; defs:(ppSpace colGt ident)+ loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+</code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    These are provided as \b{built-in tactics}:
+    \+{\b{admit}
+      \-{Lean syntax: \code{&quot;admit&quot; reason:str}}}
+    \+{\b{assumption}
+      \-{Lean syntax: \code{&quot;assumption&quot;}}}
+    \+{\b{betaReduce}
+      \-{Lean syntax: \code{&quot;beta_reduce&quot; loc:(location)?}}}
+    \+{\b{by}
+      \-{Lean syntax: \code{&quot;by &quot; tac:tactic decr:(str)?}}}
+    \+{\b{change}
+      \-{Lean syntax: \code{&quot;change &quot; eq:term loc:(location)?}}}
+    \+{\b{congr}
+      \-{Lean syntax: \code{&quot;congr&quot; num:(ppSpace num)?}}}
+    \+{\b{contradiction}
+      \-{Lean syntax: \code{&quot;contradiction&quot;}}}
+    \+{\b{decide}
+      \-{Lean syntax: \code{&quot;decide&quot; config:optConfig}}}
+    \+{\b{nativeDecide}
+      \-{Lean syntax: \code{&quot;native_decide&quot; config:optConfig}}}
+    \+{\b{exfalso}
+      \-{Lean syntax: \code{&quot;exfalso&quot;}}}
+    \+{\b{exists}
+      \-{Lean syntax: \code{&quot;exists &quot; data:term}}}
+    \+{\b{existsWith}
+      \-{Lean syntax: \code{&quot;exists &quot; data:term &quot;with&quot; cond:term}}}
+    \+{\b{left}
+      \-{Lean syntax: \code{&quot;left&quot;}}}
+    \+{\b{right}
+      \-{Lean syntax: \code{&quot;right&quot;}}}
+    \+{\b{omega}
+      \-{Lean syntax: \code{&quot;omega&quot; config:optConfig}}}
+    \+{\b{bvOmega}
+      \-{Lean syntax: \code{&quot;bv_omega&quot;}}}
+    \+{\b{pointwise}
+      \-{Lean syntax: \code{&quot;pointwise&quot; loc:(location)?}}}
+    \+{\b{quotInduction}
+      \-{Lean syntax: \code{&quot;quot_induction &quot; q:term &quot;with&quot; a:ident}}}
+    \+{\b{rewrite}
+      \-{Lean syntax: \code{&quot;rewrite&quot; config:optConfig rules:rwRuleSeq loc:(location)?}}}
+    \+{\b{rw}
+      \-{Lean syntax: \code{&quot;rw &quot; config:optConfig rules:rwRuleSeq loc:(location)?}}}
+    \+{\b{rwPos}
+      \-{Lean syntax: \code{&quot;rw_pos &quot; h:term loc:(location)?}}}
+    \+{\b{rwNeg}
+      \-{Lean syntax: \code{&quot;rw_neg &quot; h:term loc:(location)?}}}
+    \+{\b{rfl}
+      \-{Lean syntax: \code{&quot;rfl&quot;}}}
+    \+{\b{rfl&#x27;}
+      \-{Lean syntax: \code{&quot;rfl&#x27;&quot;}}}
+    \+{\b{eqRefl}
+      \-{Lean syntax: \code{&quot;eq_refl&quot;}}}
+    \+{\b{applyRfl}
+      \-{Lean syntax: \code{&quot;apply_rfl&quot;}}}
+    \+{\b{acRfl}
+      \-{Lean syntax: \code{&quot;ac_rfl&quot;}}}
+    \+{\b{symm}
+      \-{Lean syntax: \code{&quot;symm&quot; loc:(location)?}}}
+    \+{\b{symmSaturate}
+      \-{Lean syntax: \code{&quot;symm_saturate&quot;}}}
+    \+{\b{trivial}
+      \-{Lean syntax: \code{&quot;trivial&quot;}}}
+    \+{\b{unfold}
+      \-{Lean syntax: \code{&quot;unfold&quot; defs:(ppSpace colGt ident)+ loc:(location)?}}}
+    " aria-label="Copy source" title="Copy source"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div data-language-panel="zh" hidden><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">以下为系统提供的 </span><strong><span class="proof-text-literal">内建推理策略</span></strong><span class="proof-text-literal">：</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">admit</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;admit&quot; reason:str</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">assumption</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;assumption&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">betaReduce</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;beta_reduce&quot; loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">by</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;by &quot; tac:tactic decr:(str)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">change</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;change &quot; eq:term loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">congr</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;congr&quot; num:(ppSpace num)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">contradiction</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;contradiction&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">decide</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;decide&quot; config:optConfig</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">nativeDecide</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;native_decide&quot; config:optConfig</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">exfalso</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;exfalso&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">exists</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;exists &quot; data:term</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">existsWith</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;exists &quot; data:term &quot;with&quot; cond:term</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">left</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;left&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">right</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;right&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">omega</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;omega&quot; config:optConfig</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">bvOmega</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;bv_omega&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">pointwise</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;pointwise&quot; loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">quotInduction</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;quot_induction &quot; q:term &quot;with&quot; a:ident</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rewrite</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;rewrite&quot; config:optConfig rules:rwRuleSeq loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rw</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;rw &quot; config:optConfig rules:rwRuleSeq loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rwPos</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;rw_pos &quot; h:term loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rwNeg</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;rw_neg &quot; h:term loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rfl</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;rfl&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">rfl&#x27;</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;rfl&#x27;&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">eqRefl</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;eq_refl&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">applyRfl</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;apply_rfl&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">acRfl</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;ac_rfl&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">symm</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;symm&quot; loc:(location)?</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">symmSaturate</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;symm_saturate&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">trivial</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;trivial&quot;</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">unfold</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;unfold&quot; defs:(ppSpace colGt ident)+ loc:(location)?</code></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+以下为系统提供的 <span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>内建推理策略<span class="code-builtin code-theme-light">}</span>：
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>admit<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;admit&quot; reason:str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>assumption<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;assumption&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>betaReduce<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;beta<span class="code-builtin code-theme-light">_</span>reduce&quot; loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>by<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;by &quot; tac:tactic decr:(str)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>change<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;change &quot; eq:term loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>congr<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;congr&quot; num:(ppSpace num)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>contradiction<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;contradiction&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>decide<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;decide&quot; config:optConfig<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>nativeDecide<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;native<span class="code-builtin code-theme-light">_</span>decide&quot; config:optConfig<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>exfalso<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;exfalso&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>exists<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;exists &quot; data:term<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>existsWith<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;exists &quot; data:term &quot;with&quot; cond:term<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>left<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;left&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>right<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;right&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>omega<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;omega&quot; config:optConfig<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>bvOmega<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;bv<span class="code-builtin code-theme-light">_</span>omega&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>pointwise<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;pointwise&quot; loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>quotInduction<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;quot<span class="code-builtin code-theme-light">_</span>induction &quot; q:term &quot;with&quot; a:ident<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rewrite<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rewrite&quot; config:optConfig rules:rwRuleSeq loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rw<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rw &quot; config:optConfig rules:rwRuleSeq loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rwPos<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rw<span class="code-builtin code-theme-light">_</span>pos &quot; h:term loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rwNeg<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rw<span class="code-builtin code-theme-light">_</span>neg &quot; h:term loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rfl<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rfl&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rfl&#x27;<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rfl&#x27;&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>eqRefl<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;eq<span class="code-builtin code-theme-light">_</span>refl&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>applyRfl<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;apply<span class="code-builtin code-theme-light">_</span>rfl&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>acRfl<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;ac<span class="code-builtin code-theme-light">_</span>rfl&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>symm<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;symm&quot; loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>symmSaturate<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;symm<span class="code-builtin code-theme-light">_</span>saturate&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>trivial<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;trivial&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>unfold<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;unfold&quot; defs:(ppSpace colGt ident)+ loc:(location)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  </code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    以下为系统提供的 \b{内建推理策略}：
+    \+{\b{admit}
+      \-{Lean 语法：\code{&quot;admit&quot; reason:str}}}
+    \+{\b{assumption}
+      \-{Lean 语法：\code{&quot;assumption&quot;}}}
+    \+{\b{betaReduce}
+      \-{Lean 语法：\code{&quot;beta_reduce&quot; loc:(location)?}}}
+    \+{\b{by}
+      \-{Lean 语法：\code{&quot;by &quot; tac:tactic decr:(str)?}}}
+    \+{\b{change}
+      \-{Lean 语法：\code{&quot;change &quot; eq:term loc:(location)?}}}
+    \+{\b{congr}
+      \-{Lean 语法：\code{&quot;congr&quot; num:(ppSpace num)?}}}
+    \+{\b{contradiction}
+      \-{Lean 语法：\code{&quot;contradiction&quot;}}}
+    \+{\b{decide}
+      \-{Lean 语法：\code{&quot;decide&quot; config:optConfig}}}
+    \+{\b{nativeDecide}
+      \-{Lean 语法：\code{&quot;native_decide&quot; config:optConfig}}}
+    \+{\b{exfalso}
+      \-{Lean 语法：\code{&quot;exfalso&quot;}}}
+    \+{\b{exists}
+      \-{Lean 语法：\code{&quot;exists &quot; data:term}}}
+    \+{\b{existsWith}
+      \-{Lean 语法：\code{&quot;exists &quot; data:term &quot;with&quot; cond:term}}}
+    \+{\b{left}
+      \-{Lean 语法：\code{&quot;left&quot;}}}
+    \+{\b{right}
+      \-{Lean 语法：\code{&quot;right&quot;}}}
+    \+{\b{omega}
+      \-{Lean 语法：\code{&quot;omega&quot; config:optConfig}}}
+    \+{\b{bvOmega}
+      \-{Lean 语法：\code{&quot;bv_omega&quot;}}}
+    \+{\b{pointwise}
+      \-{Lean 语法：\code{&quot;pointwise&quot; loc:(location)?}}}
+    \+{\b{quotInduction}
+      \-{Lean 语法：\code{&quot;quot_induction &quot; q:term &quot;with&quot; a:ident}}}
+    \+{\b{rewrite}
+      \-{Lean 语法：\code{&quot;rewrite&quot; config:optConfig rules:rwRuleSeq loc:(location)?}}}
+    \+{\b{rw}
+      \-{Lean 语法：\code{&quot;rw &quot; config:optConfig rules:rwRuleSeq loc:(location)?}}}
+    \+{\b{rwPos}
+      \-{Lean 语法：\code{&quot;rw_pos &quot; h:term loc:(location)?}}}
+    \+{\b{rwNeg}
+      \-{Lean 语法：\code{&quot;rw_neg &quot; h:term loc:(location)?}}}
+    \+{\b{rfl}
+      \-{Lean 语法：\code{&quot;rfl&quot;}}}
+    \+{\b{rfl&#x27;}
+      \-{Lean 语法：\code{&quot;rfl&#x27;&quot;}}}
+    \+{\b{eqRefl}
+      \-{Lean 语法：\code{&quot;eq_refl&quot;}}}
+    \+{\b{applyRfl}
+      \-{Lean 语法：\code{&quot;apply_rfl&quot;}}}
+    \+{\b{acRfl}
+      \-{Lean 语法：\code{&quot;ac_rfl&quot;}}}
+    \+{\b{symm}
+      \-{Lean 语法：\code{&quot;symm&quot; loc:(location)?}}}
+    \+{\b{symmSaturate}
+      \-{Lean 语法：\code{&quot;symm_saturate&quot;}}}
+    \+{\b{trivial}
+      \-{Lean 语法：\code{&quot;trivial&quot;}}}
+    \+{\b{unfold}
+      \-{Lean 语法：\code{&quot;unfold&quot; defs:(ppSpace colGt ident)+ loc:(location)?}}}
+      " aria-label="复制源码" title="复制源码"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <h2 class="page-title page-title-level-2 proof-text" data-title-level="2" id="heading-BuiltinStrategies"><span data-language-panel="en"><span class="proof-text-literal">Built-in Strategies</span></span><span data-language-panel="zh" hidden><span class="proof-text-literal">内建证明结构（Strategies）</span></span></h2>
+
+    <div data-language-panel="en"><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">These are provided as </span><strong><span class="proof-text-literal">built-in strategies</span></strong><span class="proof-text-literal">:</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">splitAnd</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;split_and&quot;</code></p></li><li><p><span class="proof-text-literal">branches: </span><code>left</code><span class="proof-text-literal">, </span><code>right</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">splitAnd!</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;split_and!&quot;</code></p></li><li><p><span class="proof-text-literal">branches: </span><code>goalI</code><span class="proof-text-literal">, </span><code>goalII</code><span class="proof-text-literal">, </span><code>goalIII</code><span class="proof-text-literal">, etc.</span></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+These are provided as <span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>built-in strategies<span class="code-builtin code-theme-light">}</span>:
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>splitAnd<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;split<span class="code-builtin code-theme-light">_</span>and&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>branches: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>left<span class="code-builtin code-theme-light">}</span>, <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>right<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>splitAnd!<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;split<span class="code-builtin code-theme-light">_</span>and!&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>branches: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>goalI<span class="code-builtin code-theme-light">}</span>, <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>goalII<span class="code-builtin code-theme-light">}</span>, <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>goalIII<span class="code-builtin code-theme-light">}</span>, etc.<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+</code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    These are provided as \b{built-in strategies}:
+    \+{\b{splitAnd}
+      \-{Lean syntax: \code{&quot;split_and&quot;}}
+      \-{branches: \code{left}, \code{right}}}
+    \+{\b{splitAnd!}
+      \-{Lean syntax: \code{&quot;split_and!&quot;}}
+      \-{branches: \code{goalI}, \code{goalII}, \code{goalIII}, etc.}}
+    " aria-label="Copy source" title="Copy source"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div data-language-panel="zh" hidden><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">以下为系统提供的 </span><strong><span class="proof-text-literal">内建证明结构</span></strong><span class="proof-text-literal">：</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">splitAnd</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;split_and&quot;</code></p></li><li><p><span class="proof-text-literal">分支：</span><code>left</code><span class="proof-text-literal">、</span><code>right</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">splitAnd!</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;split_and!&quot;</code></p></li><li><p><span class="proof-text-literal">分支：</span><code>goalI</code><span class="proof-text-literal">、</span><code>goalII</code><span class="proof-text-literal">、</span><code>goalIII</code><span class="proof-text-literal"> 等</span></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+以下为系统提供的 <span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>内建证明结构<span class="code-builtin code-theme-light">}</span>：
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>splitAnd<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;split<span class="code-builtin code-theme-light">_</span>and&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>分支：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>left<span class="code-builtin code-theme-light">}</span>、<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>right<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>splitAnd!<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;split<span class="code-builtin code-theme-light">_</span>and!&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>分支：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>goalI<span class="code-builtin code-theme-light">}</span>、<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>goalII<span class="code-builtin code-theme-light">}</span>、<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>goalIII<span class="code-builtin code-theme-light">}</span> 等<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  </code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    以下为系统提供的 \b{内建证明结构}：
+    \+{\b{splitAnd}
+      \-{Lean 语法：\code{&quot;split_and&quot;}}
+      \-{分支：\code{left}、\code{right}}}
+    \+{\b{splitAnd!}
+      \-{Lean 语法：\code{&quot;split_and!&quot;}}
+      \-{分支：\code{goalI}、\code{goalII}、\code{goalIII} 等}}
+      " aria-label="复制源码" title="复制源码"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <h2 class="page-title page-title-level-2 proof-text" data-title-level="2" id="heading-BuiltinMetadata"><span data-language-panel="en"><span class="proof-text-literal">Built-in Metadata Collectors</span></span><span data-language-panel="zh" hidden><span class="proof-text-literal">内建元数据收集器</span></span></h2>
+
+    <div data-language-panel="en"><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">These are provided as </span><strong><span class="proof-text-literal">built-in metadata collectors</span></strong><span class="proof-text-literal">:</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">cite</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;cite &quot; thm:ident</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">remark</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;remark&quot; text:str</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">svg</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;svg&quot; code:str</code></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+These are provided as <span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>built-in metadata collectors<span class="code-builtin code-theme-light">}</span>:
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>cite<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;cite &quot; thm:ident<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>remark<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;remark&quot; text:str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>svg<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;svg&quot; code:str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+</code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    These are provided as \b{built-in metadata collectors}:
+    \+{\b{cite}
+      \-{Lean syntax: \code{&quot;cite &quot; thm:ident}}}
+    \+{\b{remark}
+      \-{Lean syntax: \code{&quot;remark&quot; text:str}}}
+    \+{\b{svg}
+      \-{Lean syntax: \code{&quot;svg&quot; code:str}}}
+    " aria-label="Copy source" title="Copy source"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div data-language-panel="zh" hidden><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">以下为系统提供的 </span><strong><span class="proof-text-literal">内建元数据收集器</span></strong><span class="proof-text-literal">：</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">cite</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;cite &quot; thm:ident</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">remark</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;remark&quot; text:str</code></p></li></ul></li><li><p><strong><span class="proof-text-literal">svg</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;svg&quot; code:str</code></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+以下为系统提供的 <span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>内建元数据收集器<span class="code-builtin code-theme-light">}</span>：
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>cite<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;cite &quot; thm:ident<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>remark<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;remark&quot; text:str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>svg<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;svg&quot; code:str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  </code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    以下为系统提供的 \b{内建元数据收集器}：
+    \+{\b{cite}
+      \-{Lean 语法：\code{&quot;cite &quot; thm:ident}}}
+    \+{\b{remark}
+      \-{Lean 语法：\code{&quot;remark&quot; text:str}}}
+    \+{\b{svg}
+      \-{Lean 语法：\code{&quot;svg&quot; code:str}}}
+      " aria-label="复制源码" title="复制源码"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <h2 class="page-title page-title-level-2 proof-text" data-title-level="2" id="heading-RestrictedMathlibTactics"><span data-language-panel="en"><span class="proof-text-literal">Restricted Native Tactics</span></span><span data-language-panel="zh" hidden><span class="proof-text-literal">受限支持的原生推理策略</span></span></h2>
+
+    <div data-language-panel="en"><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">These Lean native tactics are supported but restricted:</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">exists</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">origin Lean syntax: </span><code>&quot;exists &quot; es:term,+</code></p></li><li><p><span class="proof-text-literal">restriction: Only one parameter can be provided at a time</span></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+These Lean native tactics are supported but restricted:
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>exists<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>origin Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;exists &quot; es:term,+<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>restriction: Only one parameter can be provided at a time<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+</code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    These Lean native tactics are supported but restricted:
+    \+{\b{exists}
+      \-{origin Lean syntax: \code{&quot;exists &quot; es:term,+}}
+      \-{restriction: Only one parameter can be provided at a time}}
+    " aria-label="Copy source" title="Copy source"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div data-language-panel="zh" hidden><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">以下 Lean 原生推理策略受支持但存在限制：</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">exists</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">原始 Lean 语法：</span><code>&quot;exists &quot; es:term,+</code></p></li><li><p><span class="proof-text-literal">限制：每次只能提供一个参数</span></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+以下 Lean 原生推理策略受支持但存在限制：
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>exists<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原始 Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;exists &quot; es:term,+<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>限制：每次只能提供一个参数<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  </code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    以下 Lean 原生推理策略受支持但存在限制：
+    \+{\b{exists}
+      \-{原始 Lean 语法：\code{&quot;exists &quot; es:term,+}}
+      \-{限制：每次只能提供一个参数}}
+      " aria-label="复制源码" title="复制源码"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <h2 class="page-title page-title-level-2 proof-text" data-title-level="2" id="heading-UnsupportedMathlibTactics"><span data-language-panel="en"><span class="proof-text-literal">Unsupported Native Tactics</span></span><span data-language-panel="zh" hidden><span class="proof-text-literal">不支持的原生推理策略</span></span></h2>
+
+    <div data-language-panel="en"><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">These Lean native tactics are </span><strong><span class="proof-text-literal">not supported</span></strong><span class="proof-text-literal">:</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">allGoals</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;all_goals &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">anyGoals</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;any_goals &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">dbgTrace</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;dbg_trace &quot; str</code></p></li><li><p><span class="proof-text-literal">reason: For debugging purposes only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">done</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;done&quot;</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">fail</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;fail&quot; (ppSpace str)?</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">failIfSuccess</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;fail_if_success &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">first</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;first &quot; withPosition((ppDedent(ppLine) colGe &quot;| &quot; tacticSeq)+)</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">focus</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;focus &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">repeat</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;repeat &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">repeat&#x27;</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;repeat&#x27; &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">repeat1&#x27;</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;repeat1&#x27; &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">rotateLeft</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;rotate_left&quot; (ppSpace num)?</code></p></li><li><p><span class="proof-text-literal">reason: No corresponding semantics</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">rotateRight</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;rotate_right&quot; (ppSpace num)?</code></p></li><li><p><span class="proof-text-literal">reason: No corresponding semantics</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">skip</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;skip&quot;</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">sleep</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;sleep &quot; num</code></p></li><li><p><span class="proof-text-literal">reason: For debugging purposes only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">traceMessage</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;trace &quot; str</code></p></li><li><p><span class="proof-text-literal">reason: For debugging purposes only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">traceState</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;trace_state&quot;</code></p></li><li><p><span class="proof-text-literal">reason: For debugging purposes only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">try</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;try &quot; t:tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">unhygienic</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;unhygienic &quot; t:tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: Not recommended for use</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">withReducible</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;with_reducible &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">withReducibleAndInstances</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;with_reducible_and_instances &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">withUnfoldingAll</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;with_unfolding_all &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">withUnfoldingNone</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean syntax: </span><code>&quot;with_unfolding_none &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">reason: For metaprogramming only</span></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+These Lean native tactics are <span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>not supported<span class="code-builtin code-theme-light">}</span>:
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>allGoals<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;all<span class="code-builtin code-theme-light">_</span>goals &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>anyGoals<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;any<span class="code-builtin code-theme-light">_</span>goals &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>dbgTrace<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;dbg<span class="code-builtin code-theme-light">_</span>trace &quot; str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For debugging purposes only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>done<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;done&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>fail<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;fail&quot; (ppSpace str)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>failIfSuccess<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;fail<span class="code-builtin code-theme-light">_</span>if<span class="code-builtin code-theme-light">_</span>success &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>first<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;first &quot; withPosition((ppDedent(ppLine) colGe &quot;| &quot; tacticSeq)+)<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>focus<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;focus &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>repeat<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;repeat &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>repeat&#x27;<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;repeat&#x27; &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>repeat1&#x27;<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;repeat1&#x27; &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rotateLeft<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rotate<span class="code-builtin code-theme-light">_</span>left&quot; (ppSpace num)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: No corresponding semantics<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rotateRight<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rotate<span class="code-builtin code-theme-light">_</span>right&quot; (ppSpace num)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: No corresponding semantics<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>skip<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;skip&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>sleep<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;sleep &quot; num<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For debugging purposes only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>traceMessage<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;trace &quot; str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For debugging purposes only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>traceState<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;trace<span class="code-builtin code-theme-light">_</span>state&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For debugging purposes only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>try<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;try &quot; t:tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>unhygienic<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;unhygienic &quot; t:tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: Not recommended for use<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>withReducible<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;with<span class="code-builtin code-theme-light">_</span>reducible &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>withReducibleAndInstances<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;with<span class="code-builtin code-theme-light">_</span>reducible<span class="code-builtin code-theme-light">_</span>and<span class="code-builtin code-theme-light">_</span>instances &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>withUnfoldingAll<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;with<span class="code-builtin code-theme-light">_</span>unfolding<span class="code-builtin code-theme-light">_</span>all &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>withUnfoldingNone<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean syntax: <span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;with<span class="code-builtin code-theme-light">_</span>unfolding<span class="code-builtin code-theme-light">_</span>none &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>reason: For metaprogramming only<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+</code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    These Lean native tactics are \b{not supported}:
+    \+{\b{allGoals}
+      \-{Lean syntax: \code{&quot;all_goals &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{anyGoals}
+      \-{Lean syntax: \code{&quot;any_goals &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{dbgTrace}
+      \-{Lean syntax: \code{&quot;dbg_trace &quot; str}}
+      \-{reason: For debugging purposes only}}
+    \+{\b{done}
+      \-{Lean syntax: \code{&quot;done&quot;}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{fail}
+      \-{Lean syntax: \code{&quot;fail&quot; (ppSpace str)?}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{failIfSuccess}
+      \-{Lean syntax: \code{&quot;fail_if_success &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{first}
+      \-{Lean syntax: \code{&quot;first &quot; withPosition((ppDedent(ppLine) colGe &quot;| &quot; tacticSeq)+)}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{focus}
+      \-{Lean syntax: \code{&quot;focus &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{repeat}
+      \-{Lean syntax: \code{&quot;repeat &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{repeat&#x27;}
+      \-{Lean syntax: \code{&quot;repeat&#x27; &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{repeat1&#x27;}
+      \-{Lean syntax: \code{&quot;repeat1&#x27; &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{rotateLeft}
+      \-{Lean syntax: \code{&quot;rotate_left&quot; (ppSpace num)?}}
+      \-{reason: No corresponding semantics}}
+    \+{\b{rotateRight}
+      \-{Lean syntax: \code{&quot;rotate_right&quot; (ppSpace num)?}}
+      \-{reason: No corresponding semantics}}
+    \+{\b{skip}
+      \-{Lean syntax: \code{&quot;skip&quot;}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{sleep}
+      \-{Lean syntax: \code{&quot;sleep &quot; num}}
+      \-{reason: For debugging purposes only}}
+    \+{\b{traceMessage}
+      \-{Lean syntax: \code{&quot;trace &quot; str}}
+      \-{reason: For debugging purposes only}}
+    \+{\b{traceState}
+      \-{Lean syntax: \code{&quot;trace_state&quot;}}
+      \-{reason: For debugging purposes only}}
+    \+{\b{try}
+      \-{Lean syntax: \code{&quot;try &quot; t:tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{unhygienic}
+      \-{Lean syntax: \code{&quot;unhygienic &quot; t:tacticSeq}}
+      \-{reason: Not recommended for use}}
+    \+{\b{withReducible}
+      \-{Lean syntax: \code{&quot;with_reducible &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{withReducibleAndInstances}
+      \-{Lean syntax: \code{&quot;with_reducible_and_instances &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{withUnfoldingAll}
+      \-{Lean syntax: \code{&quot;with_unfolding_all &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    \+{\b{withUnfoldingNone}
+      \-{Lean syntax: \code{&quot;with_unfolding_none &quot; tacticSeq}}
+      \-{reason: For metaprogramming only}}
+    " aria-label="Copy source" title="Copy source"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div data-language-panel="zh" hidden><section class="proof-text-card">
+      <button class="flip-btn proof-text-flip-button" type="button" title="查看 ProofText 源代码" data-front-title="查看 ProofText 源代码" data-back-title="返回渲染结果">
+        <i class="codicon codicon-file-code"></i>
+      </button>
+      <div class="proof-flip-inner proof-text-flip-inner">
+        <div class="proof-flip-front">
+          <div class="proof-text"><p><span class="proof-text-literal">以下 Lean 原生推理策略 </span><strong><span class="proof-text-literal">不受支持</span></strong><span class="proof-text-literal">：</span></p>
+    <ol><li><p><strong><span class="proof-text-literal">allGoals</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;all_goals &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">anyGoals</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;any_goals &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">dbgTrace</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;dbg_trace &quot; str</code></p></li><li><p><span class="proof-text-literal">原因：仅用于调试</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">done</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;done&quot;</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">fail</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;fail&quot; (ppSpace str)?</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">failIfSuccess</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;fail_if_success &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">first</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;first &quot; withPosition((ppDedent(ppLine) colGe &quot;| &quot; tacticSeq)+)</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">focus</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;focus &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">repeat</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;repeat &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">repeat&#x27;</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;repeat&#x27; &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">repeat1&#x27;</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;repeat1&#x27; &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">rotateLeft</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;rotate_left&quot; (ppSpace num)?</code></p></li><li><p><span class="proof-text-literal">原因：无对应语义</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">rotateRight</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;rotate_right&quot; (ppSpace num)?</code></p></li><li><p><span class="proof-text-literal">原因：无对应语义</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">skip</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;skip&quot;</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">sleep</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;sleep &quot; num</code></p></li><li><p><span class="proof-text-literal">原因：仅用于调试</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">traceMessage</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;trace &quot; str</code></p></li><li><p><span class="proof-text-literal">原因：仅用于调试</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">traceState</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;trace_state&quot;</code></p></li><li><p><span class="proof-text-literal">原因：仅用于调试</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">try</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;try &quot; t:tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">unhygienic</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;unhygienic &quot; t:tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：不推荐使用</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">withReducible</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;with_reducible &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">withReducibleAndInstances</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;with_reducible_and_instances &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">withUnfoldingAll</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;with_unfolding_all &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li><li><p><strong><span class="proof-text-literal">withUnfoldingNone</span></strong></p>
+    <ul><li><p><span class="proof-text-literal">Lean 语法：</span><code>&quot;with_unfolding_none &quot; tacticSeq</code></p></li><li><p><span class="proof-text-literal">原因：仅用于元编程</span></p></li></ul></li></ol></div>
+        </div>
+        <div class="proof-flip-back proof-source-card">
+          <div class="verso-source"><span class="verso-source-label">ProofText</span>
+        <pre><code>
+以下 Lean 原生推理策略 <span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>不受支持<span class="code-builtin code-theme-light">}</span>：
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>allGoals<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;all<span class="code-builtin code-theme-light">_</span>goals &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>anyGoals<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;any<span class="code-builtin code-theme-light">_</span>goals &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>dbgTrace<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;dbg<span class="code-builtin code-theme-light">_</span>trace &quot; str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于调试<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>done<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;done&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>fail<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;fail&quot; (ppSpace str)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>failIfSuccess<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;fail<span class="code-builtin code-theme-light">_</span>if<span class="code-builtin code-theme-light">_</span>success &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>first<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;first &quot; withPosition((ppDedent(ppLine) colGe &quot;| &quot; tacticSeq)+)<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>focus<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;focus &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>repeat<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;repeat &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>repeat&#x27;<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;repeat&#x27; &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>repeat1&#x27;<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;repeat1&#x27; &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rotateLeft<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rotate<span class="code-builtin code-theme-light">_</span>left&quot; (ppSpace num)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：无对应语义<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>rotateRight<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;rotate<span class="code-builtin code-theme-light">_</span>right&quot; (ppSpace num)?<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：无对应语义<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>skip<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;skip&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>sleep<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;sleep &quot; num<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于调试<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>traceMessage<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;trace &quot; str<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于调试<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>traceState<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;trace<span class="code-builtin code-theme-light">_</span>state&quot;<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于调试<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>try<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;try &quot; t:tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>unhygienic<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;unhygienic &quot; t:tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：不推荐使用<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>withReducible<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;with<span class="code-builtin code-theme-light">_</span>reducible &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>withReducibleAndInstances<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;with<span class="code-builtin code-theme-light">_</span>reducible<span class="code-builtin code-theme-light">_</span>and<span class="code-builtin code-theme-light">_</span>instances &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>withUnfoldingAll<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;with<span class="code-builtin code-theme-light">_</span>unfolding<span class="code-builtin code-theme-light">_</span>all &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+<span class="code-keyword code-theme-light">\+</span><span class="code-builtin code-theme-light">{</span><span class="code-keyword code-theme-light">\b</span><span class="code-builtin code-theme-light">{</span>withUnfoldingNone<span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>Lean 语法：<span class="code-keyword code-theme-light">\code</span><span class="code-builtin code-theme-light">{</span>&quot;with<span class="code-builtin code-theme-light">_</span>unfolding<span class="code-builtin code-theme-light">_</span>none &quot; tacticSeq<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  <span class="code-keyword code-theme-light">\-</span><span class="code-builtin code-theme-light">{</span>原因：仅用于元编程<span class="code-builtin code-theme-light">}</span><span class="code-builtin code-theme-light">}</span>
+  </code></pre>
+            <button class="verso-copy" type="button" data-verso-source="
+    以下 Lean 原生推理策略 \b{不受支持}：
+    \+{\b{allGoals}
+      \-{Lean 语法：\code{&quot;all_goals &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{anyGoals}
+      \-{Lean 语法：\code{&quot;any_goals &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{dbgTrace}
+      \-{Lean 语法：\code{&quot;dbg_trace &quot; str}}
+      \-{原因：仅用于调试}}
+    \+{\b{done}
+      \-{Lean 语法：\code{&quot;done&quot;}}
+      \-{原因：仅用于元编程}}
+    \+{\b{fail}
+      \-{Lean 语法：\code{&quot;fail&quot; (ppSpace str)?}}
+      \-{原因：仅用于元编程}}
+    \+{\b{failIfSuccess}
+      \-{Lean 语法：\code{&quot;fail_if_success &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{first}
+      \-{Lean 语法：\code{&quot;first &quot; withPosition((ppDedent(ppLine) colGe &quot;| &quot; tacticSeq)+)}}
+      \-{原因：仅用于元编程}}
+    \+{\b{focus}
+      \-{Lean 语法：\code{&quot;focus &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{repeat}
+      \-{Lean 语法：\code{&quot;repeat &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{repeat&#x27;}
+      \-{Lean 语法：\code{&quot;repeat&#x27; &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{repeat1&#x27;}
+      \-{Lean 语法：\code{&quot;repeat1&#x27; &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{rotateLeft}
+      \-{Lean 语法：\code{&quot;rotate_left&quot; (ppSpace num)?}}
+      \-{原因：无对应语义}}
+    \+{\b{rotateRight}
+      \-{Lean 语法：\code{&quot;rotate_right&quot; (ppSpace num)?}}
+      \-{原因：无对应语义}}
+    \+{\b{skip}
+      \-{Lean 语法：\code{&quot;skip&quot;}}
+      \-{原因：仅用于元编程}}
+    \+{\b{sleep}
+      \-{Lean 语法：\code{&quot;sleep &quot; num}}
+      \-{原因：仅用于调试}}
+    \+{\b{traceMessage}
+      \-{Lean 语法：\code{&quot;trace &quot; str}}
+      \-{原因：仅用于调试}}
+    \+{\b{traceState}
+      \-{Lean 语法：\code{&quot;trace_state&quot;}}
+      \-{原因：仅用于调试}}
+    \+{\b{try}
+      \-{Lean 语法：\code{&quot;try &quot; t:tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{unhygienic}
+      \-{Lean 语法：\code{&quot;unhygienic &quot; t:tacticSeq}}
+      \-{原因：不推荐使用}}
+    \+{\b{withReducible}
+      \-{Lean 语法：\code{&quot;with_reducible &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{withReducibleAndInstances}
+      \-{Lean 语法：\code{&quot;with_reducible_and_instances &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{withUnfoldingAll}
+      \-{Lean 语法：\code{&quot;with_unfolding_all &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+    \+{\b{withUnfoldingNone}
+      \-{Lean 语法：\code{&quot;with_unfolding_none &quot; tacticSeq}}
+      \-{原因：仅用于元编程}}
+      " aria-label="复制源码" title="复制源码"><i class="codicon codicon-copy" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+        </main>
+    </div>
+
+<dialog class="share-dialog" aria-labelledby="share-dialog-title" aria-describedby="share-dialog-description"
+  data-local-unavailable-zh="仅在本地文件页面可用" data-local-unavailable-en="Available only on local file pages"
+  data-public-unavailable-zh="项目未提供公共链接" data-public-unavailable-en="No public link provided for this project"
+  data-copied-zh="链接已复制" data-copied-en="Link copied"
+  data-failed-zh="复制失败，请检查浏览器剪贴板权限" data-failed-en="Could not copy link; check clipboard permissions"
+  data-close-zh="关闭" data-close-en="Close">
+  <div class="share-dialog-heading">
+    <h2 id="share-dialog-title" data-share-zh="分享链接" data-share-en="Share link">Share link</h2>
+    <button class="share-dialog-close" type="button" data-share-close aria-label="Close" title="Close"><i class="codicon codicon-close" aria-hidden="true"></i></button>
+  </div>
+  <p id="share-dialog-description" class="share-dialog-description" data-share-zh="包含当前模版配置" data-share-en="Including the current template configuration">Including the current template configuration</p>
+  <div class="share-dialog-actions">
+    <div><button type="button" data-share-copy="local"><i class="codicon codicon-desktop-download" aria-hidden="true"></i><span data-share-zh="复制本地链接" data-share-en="Copy local link">Copy local link</span></button><span class="share-unavailable" data-share-hint="local" hidden data-share-zh="仅在本地文件页面可用" data-share-en="Available only on local file pages">Available only on local file pages</span></div>
+    <div><button type="button" data-share-copy="public"><i class="codicon codicon-vm-connect" aria-hidden="true"></i><span data-share-zh="复制公共链接" data-share-en="Copy public link">Copy public link</span></button><span class="share-unavailable" data-share-hint="public" hidden data-share-zh="项目未提供公共链接" data-share-en="No public link provided for this project">No public link provided for this project</span></div>
+  </div>
+  <p class="share-dialog-status" role="status" aria-live="polite" data-share-zh="" data-share-en=""></p>
+</dialog>
+
+<dialog id="declaration-search-dialog" class="declaration-search-dialog" aria-labelledby="declaration-search-title"
+  data-search-enabled="true"
+  data-search-title-zh="搜索声明" data-search-title-en="Search declarations"
+  data-search-close-zh="关闭" data-search-close-en="Close"
+  data-search-loading-zh="正在加载声明……" data-search-loading-en="Loading declarations…"
+  data-search-error-zh="无法加载声明搜索数据" data-search-error-en="Unable to load declaration search data"
+  data-search-empty-zh="没有匹配的声明" data-search-empty-en="No matching declarations"
+  data-search-count-zh="找到 {count} 条声明" data-search-count-en="{count} declarations found"
+  data-search-tags-zh="标签" data-search-tags-en="Tags">
+  <div class="declaration-search-heading">
+    <h2 id="declaration-search-title" data-search-zh="搜索声明" data-search-en="Search declarations">Search declarations</h2>
+    <button type="button" class="declaration-search-close" data-declaration-search-close aria-label="Close" title="Close"><i class="codicon codicon-close" aria-hidden="true"></i><span class="declaration-search-close-label"><span data-search-zh="关闭" data-search-en="Close">Close</span></span></button>
+  </div>
+  <form class="declaration-search-form">
+    <input type="search" id="declaration-search-input" data-declaration-search-input aria-label="Search current-language names or tags" placeholder="Search current-language names or tags" data-search-placeholder-zh="按当前语言名称或标签搜索" data-search-placeholder-en="Search current-language names or tags" autocomplete="off">
+  </form>
+  <div class="declaration-search-status" role="status" aria-live="polite" data-declaration-search-status></div>
+  <div class="declaration-search-results" data-declaration-search-results></div>
+</dialog>
+
+<script type="application/json" id="ps-expression-data">{"entities":{},"occurrences":{},"renderRoots":{},"ui":{"en":{"title.freeVariable":"Free variable","title.boundVariable":"Bound variable","title.binder":"Binder","title.unknownVariable":"Unknown variable","title.universe":"Type universe","title.localDefinition":"Local definition","title.constant":"Constant","title.theorem":"Theorem","title.lambda":"Lambda function","title.implication":"Implication","title.forall":"Universal quantifier","title.exists":"Existential quantifier","title.number":"Number","title.string":"String","title.projection":"Projection","title.application":"Application","title.operator":"Operator","title.relation":"Relation","title.wrapper":"Wrapper","title.expression":"Expression","template.menu":"Choose template","template.relation":"Relation template","template.prefix":"Prefix template","template.infix":"Infix template","template.infixl":"Left-associative infix template","template.infixr":"Right-associative infix template","template.postfix":"Postfix template","template.unavailable":"This template cannot be displayed here","field.display":"Displayed name","field.literal":"Value","field.expression":"Expression","field.type":"Type","field.variableKind":"Variable kind","field.value":"Definition value","field.index":"de Bruijn index","field.binderInfo":"Binder style","field.binderKind":"Binding expression","field.level":"Universe level","field.leanName":"Lean declaration name","field.declarationKind":"Declaration kind","field.declarationType":"Declaration type","field.argumentCount":"Number of arguments","field.ownerType":"Owning type","field.fieldIndex":"Field index","field.rawData":"Raw data","empty":"No information available","value.parameter":"Parameter","value.let":"Local definition","value.default":"Explicit parameter","value.implicit":"Implicit parameter","value.strictImplicit":"Strict implicit parameter","value.instImplicit":"Typeclass instance","value.forall":"Universal quantifier","value.lam":"Lambda function","value.axiom":"Axiom","value.definition":"Definition","value.theorem":"Theorem","value.opaque":"Opaque definition","value.quotient":"Quotient","value.inductive":"Inductive type","value.constructor":"Constructor","value.recursor":"Recursor"},"zh":{"title.freeVariable":"自由变量","title.boundVariable":"绑定变量","title.binder":"绑定子","title.unknownVariable":"未知变量","title.universe":"类型宇宙","title.localDefinition":"局部定义","title.constant":"常量","title.theorem":"定理","title.lambda":"λ函数","title.implication":"蕴涵式","title.forall":"全称量词","title.exists":"存在量词","title.number":"数字","title.string":"字符串","title.projection":"投影","title.application":"应用","title.operator":"运算符","title.relation":"关系","title.wrapper":"包装器","title.expression":"表达式","template.menu":"切换模版","template.relation":"关系模版","template.prefix":"前缀模版","template.infix":"中缀模版","template.infixl":"左结合中缀模版","template.infixr":"右结合中缀模版","template.postfix":"后缀模版","template.unavailable":"此处无法展示该模版","field.display":"显示名称","field.literal":"内容","field.expression":"表达式","field.type":"类型","field.variableKind":"变量类别","field.value":"定义值","field.index":"de Bruijn 索引","field.binderInfo":"绑定方式","field.binderKind":"绑定所属表达式","field.level":"宇宙层级","field.leanName":"Lean 中的声明名","field.declarationKind":"声明类别","field.declarationType":"声明类型","field.argumentCount":"参数数量","field.ownerType":"所属类型","field.fieldIndex":"字段索引","field.rawData":"原始数据","empty":"暂无可展示的信息","value.parameter":"参数","value.let":"局部定义","value.default":"显式参数","value.implicit":"隐式参数","value.strictImplicit":"严格隐式参数","value.instImplicit":"类型类实例","value.forall":"全称量词","value.lam":"λ函数","value.axiom":"公理","value.definition":"定义","value.theorem":"定理","value.opaque":"不透明定义","value.quotient":"商类型","value.inductive":"归纳类型","value.constructor":"构造子","value.recursor":"递归器"}}}</script>
+
+
+<script>
+window.addEventListener('load', function(){
+    setTimeout(function(){ window.dispatchEvent(new Event('resize')) }, 500);
+});
+</script>
+
+</body>
+</html>

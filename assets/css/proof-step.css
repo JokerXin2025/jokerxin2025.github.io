@@ -1,6 +1,5 @@
 .proof-step {
     --rule-tag-color: var(--text-color);
-    --rule-tag-border: transparent;
     --rule-background: transparent;
     display: flex;
     flex-wrap: wrap;
@@ -9,13 +8,10 @@
     padding: 8px;
     border: 1px solid transparent;
     transition: 0.3s;
-    background: var(--rule-background, transparent);
+    background: var(--rule-background);
 }
 .proof-step > .proof-step-label {
-    color: var(--rule-tag-color, var(--text-color));
-}
-.proof-step.introducer {
-    --rule-background: transparent;
+    color: var(--rule-tag-color);
 }
 .proof-step.introducer > .proof-step-label { color: inherit; }
 .proof-step.calc {
@@ -26,19 +22,6 @@
     border-color: var(--current-step-color);
     box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     background-color: rgba(37, 99, 235, 0.012);
-}
-
-.proof-step.unknown {
-    background: #fef2f2;
-}
-
-.proof-step.unknown:hover {
-    border-color: var(--current-step-color);
-    background-color: rgba(37, 99, 235, 0.012);
-}
-
-.proof-step-label.unknown {
-    color: var(--proof-mark-error-color-light);
 }
 
 .proof-step-label {

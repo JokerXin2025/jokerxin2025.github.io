@@ -1,6 +1,4 @@
 .theorem-proof {
-    --proof-indent: 20px;
-    --proof-inset: 12px;
     scroll-margin-top: 24px;
 }
 
@@ -102,20 +100,4 @@
 }
 .proof-status.error {
     color: var(--proof-mark-error-color-light);
-}
-
-.proof-reference-link {
-    color: var(--ref-color);
-    margin: 0 4px;
-    border-bottom: 1px dashed var(--ref-color); 
-    transition: 0.25s;
-}
-.proof-reference-link:hover {
-    border-bottom-style: solid;
-}
-
-.proof-qed {
-    text-align: right; 
-    font-size: 24px;
-    margin: 12px;
 }

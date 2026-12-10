@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-default-language="en" data-project-base-url="./" data-package-base-url="./" data-project-id="ProofScript" data-project-url="">
+<html lang="en" data-default-language="en" data-project-base-url="./" data-package-base-url="./" data-project-id="ProofScript" data-project-url="" data-declaration-search-enabled="false" data-declaration-search-url="">
 
 <head>
 
@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="./assets/css/codicon.css">
     <link rel="stylesheet" href="./assets/css/layout.css">
     <link rel="stylesheet" href="./assets/css/proof.css">
-    <link rel="stylesheet" href="./assets/css/theorem-statement.css">
+    <link rel="stylesheet" href="./assets/css/theorem-head.css">
     <link rel="stylesheet" href="./assets/css/proof-step.css">
     <link rel="stylesheet" href="./assets/css/proof-dashboard.css">
     <link rel="stylesheet" href="./assets/css/proof-branch.css">
@@ -22,8 +22,9 @@
     <link rel="stylesheet" href="./assets/css/media.css">
     <link rel="stylesheet" href="./assets/css/code-flip.css?v=3">
     <link rel="stylesheet" href="./assets/css/screen-warning.css">
-    <link rel="stylesheet" href="./assets/css/lean2tex.css">
+    <link rel="stylesheet" href="./assets/css/lean2tex.css?v=20261128-2">
     <link rel="stylesheet" href="./assets/css/computation.css">
+    <link rel="stylesheet" href="./assets/css/declaration-search.css?v=20261128-2">
     <link rel="stylesheet" href="./verso/highlighting.css">
     <link rel="stylesheet" href="./verso/tippy-border.css">
     <link rel="stylesheet" href="./assets/css/verso-bridge.css">
@@ -35,6 +36,8 @@
     <script defer src="./assets/js/verso-bridge.js"></script>
     <script type="application/json" id="ps-verso-data">{}</script>
     <script>window.ProofScriptVersoHoverData = JSON.parse(document.getElementById('ps-verso-data').textContent);</script>
+    <script type="application/json" id="ps-expression-ui-data">{"en":{"title.freeVariable":"Free variable","title.boundVariable":"Bound variable","title.binder":"Binder","title.unknownVariable":"Unknown variable","title.universe":"Type universe","title.localDefinition":"Local definition","title.constant":"Constant","title.theorem":"Theorem","title.lambda":"Lambda function","title.implication":"Implication","title.forall":"Universal quantifier","title.exists":"Existential quantifier","title.number":"Number","title.string":"String","title.projection":"Projection","title.application":"Application","title.operator":"Operator","title.relation":"Relation","title.wrapper":"Wrapper","title.expression":"Expression","template.menu":"Choose template","template.relation":"Relation template","template.prefix":"Prefix template","template.infix":"Infix template","template.infixl":"Left-associative infix template","template.infixr":"Right-associative infix template","template.postfix":"Postfix template","template.unavailable":"This template cannot be displayed here","field.display":"Displayed name","field.literal":"Value","field.expression":"Expression","field.type":"Type","field.variableKind":"Variable kind","field.value":"Definition value","field.index":"de Bruijn index","field.binderInfo":"Binder style","field.binderKind":"Binding expression","field.level":"Universe level","field.leanName":"Lean declaration name","field.declarationKind":"Declaration kind","field.declarationType":"Declaration type","field.argumentCount":"Number of arguments","field.ownerType":"Owning type","field.fieldIndex":"Field index","field.rawData":"Raw data","empty":"No information available","value.parameter":"Parameter","value.let":"Local definition","value.default":"Explicit parameter","value.implicit":"Implicit parameter","value.strictImplicit":"Strict implicit parameter","value.instImplicit":"Typeclass instance","value.forall":"Universal quantifier","value.lam":"Lambda function","value.axiom":"Axiom","value.definition":"Definition","value.theorem":"Theorem","value.opaque":"Opaque definition","value.quotient":"Quotient","value.inductive":"Inductive type","value.constructor":"Constructor","value.recursor":"Recursor"},"zh":{"title.freeVariable":"自由变量","title.boundVariable":"绑定变量","title.binder":"绑定子","title.unknownVariable":"未知变量","title.universe":"类型宇宙","title.localDefinition":"局部定义","title.constant":"常量","title.theorem":"定理","title.lambda":"λ函数","title.implication":"蕴涵式","title.forall":"全称量词","title.exists":"存在量词","title.number":"数字","title.string":"字符串","title.projection":"投影","title.application":"应用","title.operator":"运算符","title.relation":"关系","title.wrapper":"包装器","title.expression":"表达式","template.menu":"切换模版","template.relation":"关系模版","template.prefix":"前缀模版","template.infix":"中缀模版","template.infixl":"左结合中缀模版","template.infixr":"右结合中缀模版","template.postfix":"后缀模版","template.unavailable":"此处无法展示该模版","field.display":"显示名称","field.literal":"内容","field.expression":"表达式","field.type":"类型","field.variableKind":"变量类别","field.value":"定义值","field.index":"de Bruijn 索引","field.binderInfo":"绑定方式","field.binderKind":"绑定所属表达式","field.level":"宇宙层级","field.leanName":"Lean 中的声明名","field.declarationKind":"声明类别","field.declarationType":"声明类型","field.argumentCount":"参数数量","field.ownerType":"所属类型","field.fieldIndex":"字段索引","field.rawData":"原始数据","empty":"暂无可展示的信息","value.parameter":"参数","value.let":"局部定义","value.default":"显式参数","value.implicit":"隐式参数","value.strictImplicit":"严格隐式参数","value.instImplicit":"类型类实例","value.forall":"全称量词","value.lam":"λ函数","value.axiom":"公理","value.definition":"定义","value.theorem":"定理","value.opaque":"不透明定义","value.quotient":"商类型","value.inductive":"归纳类型","value.constructor":"构造子","value.recursor":"递归器"}}</script>
+    <script>window.PS4HTMLExpressionTranslations = JSON.parse(document.getElementById('ps-expression-ui-data').textContent);</script>
 
     <script defer src="./assets/js/katex.js"></script>
     <script defer src="./assets/js/animation.js"></script>
@@ -42,7 +45,8 @@
     <script defer src="./assets/js/equation_size.js"></script>
     <script defer src="./assets/js/code-flip.js"></script>
     <script defer src="./assets/js/references.js"></script>
-    <script defer src="./assets/js/expression-tooltip.js"></script>
+    <script defer src="./assets/js/expression-tooltip.js?v=20261128-2"></script>
+    <script defer src="./assets/js/declaration-search.js?v=20261128-2"></script>
     <script defer src="./assets/js/lean2tex.js"></script>
     <script defer src="./assets/js/render-tree.js"></script>
     <script defer src="./assets/js/beta-reduce.js"></script>
@@ -56,10 +60,7 @@
     <script defer src="./assets/js/share-link.js"></script>
     <script defer src="./assets/js/theorem-dependencies.js"></script>
     <script defer src="./assets/js/computation.js?v=5"></script>
-    <script defer src="./assets/js/fibonacci-computation.js?v=5"></script>
     <script defer src="./assets/js/e8-computation.js?v=5"></script>
-    <script defer src="./assets/js/e8-root-walk.js?v=1"></script>
-    <script defer src="./assets/js/formula-instance-computation.js?v=3"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -79,40 +80,48 @@
     </div>
 
     <div class="page-layout">
-        <aside class="module-sidebar" aria-label="Module directory">
+        <aside class="module-sidebar" aria-label="Module directory" data-declaration-search-enabled="false" data-declaration-search-url="">
           <div class="module-sidebar-inner">
             <div class="module-sidebar-heading">
               <span>ProofScript</span>
             </div>
             <div class="sidebar-display-controls">
+            <button class="declaration-search-button" type="button" data-declaration-search-open aria-haspopup="dialog" aria-controls="declaration-search-dialog" aria-expanded="false" aria-label="Declaration search is available only in complete-library builds" title="Declaration search is available only in complete-library builds" disabled>
+              <i class="codicon codicon-search" aria-hidden="true"></i>
+            </button>
             <div class="language-switcher">
               <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" title="Switch language">
                 <i class="codicon codicon-globe" aria-hidden="true"></i>
               </button>
               <div class="language-menu" role="menu">
-                <button type="button" role="menuitemradio" data-language="zh"><span class="language-node-mark" aria-hidden="true"></span>中文</button>
                 <button type="button" role="menuitemradio" data-language="en"><span class="language-node-mark" aria-hidden="true"></span>English</button>
+                <button type="button" role="menuitemradio" data-language="zh"><span class="language-node-mark" aria-hidden="true"></span>中文</button>
               </div>
             </div>
-            <div class="display-options">
-              <button class="display-options-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Display options" title="Display options">
-                <i class="codicon codicon-settings" aria-hidden="true"></i>
-              </button>
-              <div class="display-options-menu" role="menu" aria-label="Display options">
-                <label class="display-option" role="menuitemcheckbox" data-display-option="wrappers">
-                  <span class="display-option-mark" aria-hidden="true"></span>
-                  <span class="display-option-text" data-display-option-text="wrappers" data-label-zh="展示工程细节" data-label-en="Show technical details">Show technical details</span>
-                </label>
-                <label class="display-option" role="menuitemcheckbox" data-display-option="betaReduce">
-                  <span class="display-option-mark" aria-hidden="true"></span>
-                  <span class="display-option-text" data-display-option-text="betaReduce" data-label-zh="自动beta规约" data-label-en="Automatic beta reduction">Automatic beta reduction</span>
-                </label>
-              </div>
-            </div>
+            <button class="display-options-button" type="button" aria-haspopup="dialog" aria-controls="display-options-dialog" aria-expanded="false" aria-label="Display options" title="Display options">
+              <i class="codicon codicon-settings" aria-hidden="true"></i>
+            </button>
             <button class="share-button" type="button" data-share-open aria-haspopup="dialog" aria-label="Share link" title="Share link">
               <i class="codicon codicon-share" aria-hidden="true"></i>
             </button>
             </div>
+            <dialog id="display-options-dialog" class="display-options-dialog" aria-labelledby="display-options-title">
+          <div class="display-options-dialog-content">
+            <div class="display-options-dialog-heading">
+              <h2 id="display-options-title" data-display-option-text="display_options.label" data-label-zh="显示选项" data-label-en="Display options">Display options</h2>
+              <button class="display-options-dialog-close" type="button" aria-label="Close" title="Close"><i class="codicon codicon-close" aria-hidden="true"></i></button>
+            </div>
+            <h3 class="display-options-group-title" data-display-option-text="display_options.group_switches" data-label-zh="开关" data-label-en="Switches">Switches</h3>
+            <div class="display-options-group"><button class="display-option-switch" type="button" role="switch" aria-checked="false" data-display-option="wrappers"><span class="display-option-label" data-display-option-text="display_options.wrappers" data-label-zh="展示工程细节" data-label-en="Show technical details">Show technical details</span><span class="display-option-track" aria-hidden="true"><span class="display-option-thumb"></span></span></button><button class="display-option-switch" type="button" role="switch" aria-checked="false" data-display-option="betaReduce"><span class="display-option-label" data-display-option-text="display_options.beta_reduce" data-label-zh="自动beta规约" data-label-en="Automatic beta reduction">Automatic beta reduction</span><span class="display-option-track" aria-hidden="true"><span class="display-option-thumb"></span></span></button></div>
+            <h3 class="display-options-group-title" data-display-option-text="display_options.group_placeholders" data-label-zh="其它样式" data-label-en="Other styles">Other styles</h3>
+            <p class="display-options-note" data-display-option-text="display_options.placeholder_note" data-label-zh="以下控件仅用于预览样式，暂不影响页面。" data-label-en="The controls below only preview styles and do not change the page yet.">The controls below only preview styles and do not change the page yet.</p>
+            <div class="display-options-group">
+              <div class="display-option-row"><div class="display-option-label-group"><span class="display-option-label" data-display-option-text="display_options.range" data-label-zh="滑动条" data-label-en="Slider">Slider</span><span class="display-option-badge" data-display-option-text="display_options.placeholder_badge" data-label-zh="占位" data-label-en="Placeholder">Placeholder</span></div><span class="display-option-control"><input class="display-option-range" type="range" min="0" max="100" value="50" aria-label="Slider" data-display-placeholder="range"><output class="display-option-output">50</output></span></div>
+              <div class="display-option-row"><div class="display-option-label-group"><span class="display-option-label" data-display-option-text="display_options.number" data-label-zh="数值" data-label-en="Number">Number</span><span class="display-option-badge" data-display-option-text="display_options.placeholder_badge" data-label-zh="占位" data-label-en="Placeholder">Placeholder</span></div><input class="display-option-number" type="number" min="1" max="99" step="1" value="12" aria-label="Number" data-display-placeholder="number"></div>
+              <div class="display-option-color" data-display-placeholder="color"><div class="display-option-row"><div class="display-option-label-group"><span class="display-option-label" data-display-option-text="display_options.color" data-label-zh="颜色" data-label-en="Color">Color</span><span class="display-option-badge" data-display-option-text="display_options.placeholder_badge" data-label-zh="占位" data-label-en="Placeholder">Placeholder</span></div><button class="display-option-swatch" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Color" style="--swatch: #2563eb"></button></div><div class="display-option-palette" role="listbox" aria-label="Color" hidden><button type="button" role="option" aria-selected="true" aria-label="#2563eb" title="#2563eb" data-display-color="#2563eb" style="--swatch: #2563eb"></button><button type="button" role="option" aria-selected="false" aria-label="#0ea5e9" title="#0ea5e9" data-display-color="#0ea5e9" style="--swatch: #0ea5e9"></button><button type="button" role="option" aria-selected="false" aria-label="#14b8a6" title="#14b8a6" data-display-color="#14b8a6" style="--swatch: #14b8a6"></button><button type="button" role="option" aria-selected="false" aria-label="#22c55e" title="#22c55e" data-display-color="#22c55e" style="--swatch: #22c55e"></button><button type="button" role="option" aria-selected="false" aria-label="#eab308" title="#eab308" data-display-color="#eab308" style="--swatch: #eab308"></button><button type="button" role="option" aria-selected="false" aria-label="#f97316" title="#f97316" data-display-color="#f97316" style="--swatch: #f97316"></button><button type="button" role="option" aria-selected="false" aria-label="#ef4444" title="#ef4444" data-display-color="#ef4444" style="--swatch: #ef4444"></button><button type="button" role="option" aria-selected="false" aria-label="#ec4899" title="#ec4899" data-display-color="#ec4899" style="--swatch: #ec4899"></button><button type="button" role="option" aria-selected="false" aria-label="#8b5cf6" title="#8b5cf6" data-display-color="#8b5cf6" style="--swatch: #8b5cf6"></button><button type="button" role="option" aria-selected="false" aria-label="#64748b" title="#64748b" data-display-color="#64748b" style="--swatch: #64748b"></button><button type="button" role="option" aria-selected="false" aria-label="#111827" title="#111827" data-display-color="#111827" style="--swatch: #111827"></button><button type="button" role="option" aria-selected="false" aria-label="#ffffff" title="#ffffff" data-display-color="#ffffff" style="--swatch: #ffffff"></button></div></div>
+            </div>
+          </div>
+        </dialog>
             <div class="module-path-row">
               <div class="module-path-prefix" aria-hidden="true"></div>
               <a class="module-home-button" href="index.html" data-ps-package-home aria-label="Package home" title="Package home">
@@ -120,7 +129,7 @@
               </a>
             </div>
             <nav class="module-directory-scroll" aria-label="Project tree near the current module">
-              <ul class="module-context-tree"><li><a class="module-tree-node" href="Test/index.html"><span class="module-tree-node-mark" aria-hidden="true"></span>Test</a></li></ul>
+              <ul class="module-context-tree"><li><a class="module-tree-node" href="ProofScript/index.html"><span class="module-tree-node-mark" aria-hidden="true"></span>ProofScript</a></li><li><a class="module-tree-node" href="Test/index.html"><span class="module-tree-node-mark" aria-hidden="true"></span>Test</a></li></ul>
             </nav>
     
           </div>
@@ -128,7 +137,7 @@
         <div class="page-splitter" role="separator" tabindex="0" aria-label="Resize sidebar" aria-orientation="vertical" aria-controls="main-content" aria-valuemin="240" aria-valuenow="320"></div>
         <main id="main-content" class="proof-container">
 
-    <header class="project-header"><h1>ProofScript</h1></header><ul class="module-index-tree"><li><a href="Test/index.html"><span class="module-index-tree-mark" aria-hidden="true"></span>Test</a></li></ul>
+    <header class="project-header"><h1>ProofScript</h1></header><ul class="module-index-tree"><li><a href="ProofScript/index.html"><span class="module-index-tree-mark" aria-hidden="true"></span>ProofScript</a></li><li><a href="Test/index.html"><span class="module-index-tree-mark" aria-hidden="true"></span>Test</a></li></ul>
 
         </main>
     </div>
@@ -149,6 +158,26 @@
     <div><button type="button" data-share-copy="public"><i class="codicon codicon-vm-connect" aria-hidden="true"></i><span data-share-zh="复制公共链接" data-share-en="Copy public link">Copy public link</span></button><span class="share-unavailable" data-share-hint="public" hidden data-share-zh="项目未提供公共链接" data-share-en="No public link provided for this project">No public link provided for this project</span></div>
   </div>
   <p class="share-dialog-status" role="status" aria-live="polite" data-share-zh="" data-share-en=""></p>
+</dialog>
+
+<dialog id="declaration-search-dialog" class="declaration-search-dialog" aria-labelledby="declaration-search-title"
+  data-search-enabled="false"
+  data-search-title-zh="搜索声明" data-search-title-en="Search declarations"
+  data-search-close-zh="关闭" data-search-close-en="Close"
+  data-search-loading-zh="正在加载声明……" data-search-loading-en="Loading declarations…"
+  data-search-error-zh="无法加载声明搜索数据" data-search-error-en="Unable to load declaration search data"
+  data-search-empty-zh="没有匹配的声明" data-search-empty-en="No matching declarations"
+  data-search-count-zh="找到 {count} 条声明" data-search-count-en="{count} declarations found"
+  data-search-tags-zh="标签" data-search-tags-en="Tags">
+  <div class="declaration-search-heading">
+    <h2 id="declaration-search-title" data-search-zh="搜索声明" data-search-en="Search declarations">Search declarations</h2>
+    <button type="button" class="declaration-search-close" data-declaration-search-close aria-label="Close" title="Close"><i class="codicon codicon-close" aria-hidden="true"></i><span class="declaration-search-close-label"><span data-search-zh="关闭" data-search-en="Close">Close</span></span></button>
+  </div>
+  <form class="declaration-search-form">
+    <input type="search" id="declaration-search-input" data-declaration-search-input aria-label="Search current-language names or tags" placeholder="Search current-language names or tags" data-search-placeholder-zh="按当前语言名称或标签搜索" data-search-placeholder-en="Search current-language names or tags" autocomplete="off" disabled>
+  </form>
+  <div class="declaration-search-status" role="status" aria-live="polite" data-declaration-search-status></div>
+  <div class="declaration-search-results" data-declaration-search-results></div>
 </dialog>
 
 

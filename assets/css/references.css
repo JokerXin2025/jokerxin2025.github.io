@@ -1,7 +1,6 @@
 :root {
     --reference-border: #aebbce;
     --reference-background: #f8fafc;
-    --reference-control-background: #e2e8f0;
     --reference-accent: #64748b;
     --reference-theorem-hover: #e8edf3;
 }
@@ -44,7 +43,6 @@ body {
 
 .reference-item {
     border-left: 2px solid transparent;
-    background: transparent;
     border-radius: 8px;
     transition: background 0.25s ease, border-color 0.25s ease,
                 box-shadow 0.25s ease;
@@ -60,7 +58,6 @@ body {
     cursor: pointer;
     user-select: none;
     display: flex;
-    align-items: stretch;
     gap: 14px;
     padding: 14px 18px;
     border-radius: 8px;
@@ -105,7 +102,6 @@ body {
 .reference-subtitle {
     font-family: system-ui, -apple-system, sans-serif;
     font-size: 12.5px;
-    font-weight: 400;
     line-height: 1.5;
     color: var(--text-muted);
 }
@@ -122,7 +118,6 @@ body {
     display: grid;
     place-items: center;
     color: var(--text-muted);
-    background: transparent;
     border-radius: 50%;
     cursor: pointer;
     opacity: 0;
@@ -131,8 +126,11 @@ body {
     transition: opacity 0.2s ease, transform 0.2s ease,
                 color 0.25s ease, background 0.25s ease;
 }
-.reference-info .codicon {
-    font-size:18px
+.reference-info .codicon,
+.reference-toggle .codicon,
+.reference-info-dialog-close .codicon,
+.theorem-go .codicon {
+    font-size: 18px;
 }
 .reference-item:hover > summary .reference-info,
 .reference-item[open] > summary .reference-info {
@@ -162,13 +160,9 @@ body {
     display: grid;
     place-items: center;
     color: var(--text-muted);
-    background: transparent;
     border-radius: 50%;
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
                 color 0.25s ease;
-}
-.reference-toggle .codicon {
-    font-size:18px
 }
 .reference-item:hover > summary .reference-toggle,
 .reference-item[open] > summary .reference-toggle {
@@ -226,9 +220,6 @@ body {
     cursor: pointer;
     transition: color 0.2s ease;
 }
-.reference-info-dialog-close .codicon {
-    font-size:18px
-}
 
 .reference-info-row {
     display: flex;
@@ -236,9 +227,6 @@ body {
     padding: 2px 0;
     font-size: 14px;
     line-height: 1.6;
-}
-.reference-info-row:last-child {
-    border-bottom: none;
 }
 .reference-info-key {
     flex-shrink: 0;
@@ -273,7 +261,6 @@ body {
     gap: 12px;
     padding: 9px 12px;
     border-radius: 8px;
-    background: transparent;
     color: var(--text-color);
     text-decoration: none;
     transition: background 0.2s ease;
@@ -290,7 +277,6 @@ body {
 .theorem-name {
     font-family: 'Consolas', monospace;
     font-size: 13px;
-    font-weight: 400;
     color: var(--text-color);
     white-space: nowrap;
     overflow: hidden;
@@ -314,9 +300,6 @@ body {
     opacity: 0;
     transform: translateX(-4px);
     transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.theorem-go .codicon {
-    font-size:18px
 }
 .theorem-link:hover .theorem-go {
     opacity: 1;

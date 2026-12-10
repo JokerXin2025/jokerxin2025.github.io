@@ -18,7 +18,7 @@
     }
     const language = () => document.documentElement.dataset.language || document.documentElement.dataset.defaultLanguage || "en";
     const literalKey = JSON.stringify(["builtin", "literal.str"]).replace(",", ", ");
-    function literalEligible(key, occurrence, root, node) {
+    function literalEligible(key, root, node) {
         if (key !== literalKey) return true;
         return !!node?.metadata?.htmlEligible && root?.parentMode === "text";
     }
@@ -51,8 +51,9 @@
         while (["wrapper", "expression"].includes(node.kind)) node = node.children[0];
         return node;
     };
-    const requested = (root, node, choices, key) => choices[key]
-        ?? (node === visible(root.tree) ? node.metadata.requestedTemplate : null);
+    const requested = (root, node, choices, key) =>
+        (node === visible(root.tree) ? node.metadata.requestedTemplate : null)
+        ?? choices[key];
     const tr = (key, fallback) => data.ui?.[language()]?.[key] || data.ui?.en?.[key] || fallback;
     const builtinLabels = {"$relation": "relation", "$prefix": "prefix", "$infix": "infix",
         "$infixl": "infixl", "$infixr": "infixr", "$postfix": "postfix"};
@@ -241,11 +242,18 @@
         }
         document.dispatchEvent(new Event("ps4html:layoutchange"));
     }
-    function restore(write = false) {
+    function restore(write = false, initial = false) {
         const previous = {...selections};
         replaceSelections(navigation?.read() || {});
         const removed = prune(language());
-        refresh(new Set([...Object.keys(previous), ...Object.keys(selections)]));
+        const changed = new Set([...Object.keys(previous), ...Object.keys(selections)]);
+        // Formula roots are emitted as bare TeX by the server.  On the first
+        // page load there may be no saved template selection, so `changed` is
+        // empty and the normal refresh path would leave the raw TeX in the
+        // DOM.  Template changes happened to hide this bug because they call
+        // refresh(), which materializes the root through katex.render.
+        if (initial || !changed.size) refreshAll();
+        else refresh(changed);
         if (write && removed.length) navigation?.save(selections);
         else navigation?.carryToLinks(selections);
     }
@@ -256,7 +264,7 @@
         const catalog = root?.catalog[key];
         if (!catalog) return false;
         if (["const", "theorem", "wrapper", "expression"].includes(target.occurrence.kind)) return false;
-        if (!literalEligible(key, target.occurrence, root, node)) return false;
+        if (!literalEligible(key, root, node)) return false;
         const choices = eligible(catalog, node, language());
         if (choices.length < 2) return false;
         if (!previewNode) return false;
@@ -399,7 +407,7 @@
         refreshAll();
     }
     document.addEventListener("ps4html:displaychange", syncBeta);
-    document.addEventListener("DOMContentLoaded", () => { restore(true); setTimeout(syncBeta, 0); });
+    document.addEventListener("DOMContentLoaded", () => { restore(true, true); setTimeout(syncBeta, 0); });
     window.addEventListener("popstate", () => { cancelPress(); restore(); close(); setTimeout(syncBeta, 0); });
-    window.PS4HTMLTemplateSwitcher = {selections, close, hasChoices};
+    window.PS4HTMLTemplateSwitcher = {hasChoices};
 })();
