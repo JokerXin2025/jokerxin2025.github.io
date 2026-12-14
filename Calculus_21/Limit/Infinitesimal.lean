@@ -7,7 +7,7 @@
 import «Calculus_21».Limit.Expr.Defs
 
 
-#page title "Infinitesimal"
+#page title { Infinitesimal }
 
 namespace Calculus_21
 
@@ -16,39 +16,30 @@ variable (f : RFunction) (𝕒 : LimitPosition)
 
 /-- RFunction `f` is an infinitesimal at `𝕒`. -/
 def isInfinitesimalAt : Prop :=
-  lim 𝕒 f = the 0
+  lim 𝕒 (f x) = the 0
 
 decl_info RFunction.isInfinitesimalAt {
   names := [ zh => "无穷小" ; en => "infinitesimal" ],
   templates := [
-    "lam.ifs" | zh =>
-      template% { body(0,1) "是无穷小" }
-    "lam.ifs" | en =>
-      template% { body(0,1) "is an infinitesimal" }
-    "ifs" | zh =>
-      template% { arg(0) "是无穷小" }
-    "ifs" | en =>
-      template% { arg(0) "is an infinitesimal" }
+    "lam.ifs" | zh => template% { body(0,1) "是无穷小" }
+    "lam.ifs" | en => template% { body(0,1) "is an infinitesimal" }
+    "ifs" | zh => template% { arg(0) "是无穷小" }
+    "ifs" | en => template% { arg(0) "is an infinitesimal" }
     "lam.ifs-at" | zh =>
       template% { body(0,1) "是" $ binder(0,1) r"\to " arg(1) $ "时的无穷小" }
     "lam.ifs-at" | en =>
       template% { body(0,1) "is an infinitesimal when" $ binder(0,1) r"\to "
-      arg(1) $ }
-    "ifs-at" | zh =>
-      template% { arg(0) "是" arg(1) "处的无穷小" }
-    "ifs-at" | en =>
-      template% { arg(0) "is an infinitesimal at" arg(1) }
-  ]
-}
+                  arg(1) $ }
+    "ifs-at" | zh => template% { arg(0) "是" arg(1) "处的无穷小" }
+    "ifs-at" | en => template% { arg(0) "is an infinitesimal at" arg(1) } ] }
 
 end RFunction
 
 namespace RFunction.isInfinitesimalAt
 variable {f : RFunction}
 
-lemma «o1» {𝕒 : LimitPosition}
-  : asy_at 𝕒 =>
-      f.isInfinitesimalAt 𝕒 → princ f =. o1
+lemma «o1» {𝕒 : LimitPosition} {C : ℝ}
+  : f.isInfinitesimalAt 𝕒 → (asym[𝕒] x ↦ f x) =. (asym[𝕒] x ↦ o(C))
 := sorry
 
 lemma left {x₀ : ℝ}
@@ -61,13 +52,12 @@ lemma right {x₀ : ℝ}
 
 end RFunction.isInfinitesimalAt
 
-lemma isInfinitesimalAt_of_o1 {f : RFunction} {𝕒 : LimitPosition}
-  : asy_at 𝕒 =>
-      princ f =. o1 → f.isInfinitesimalAt 𝕒
+lemma isInfinitesimalAt_of_o1 {f : RFunction} {𝕒 : LimitPosition} {C : ℝ}
+  : (asym[𝕒] x ↦ f x) =. (asym[𝕒] x ↦ o(C)) → f.isInfinitesimalAt 𝕒
 := sorry
 
 
-#page sub title "Properties"
+#page sub title { Properties }
 
 namespace RFunction
 variable {f g : RFunction}
@@ -76,38 +66,40 @@ variable {f g : RFunction}
     (h_ifs : f.isInfinitesimalAt x₀)
     (h_bound : g.isBounded)
     (h_g_dom : ∃ δ > 0, Nbhd x₀ δ ⊆ g.domain)
-  : (f * g).isInfinitesimalAt x₀
+  : isInfinitesimalAt (fun x ↦ f x * g x) x₀
 := sorry
 
 #page theorem isInfinitesimalAt.mulLocalBounded {x₀ : ℝ}
     (h_ifs : f.isInfinitesimalAt x₀)
     (h_bound : g.isLocallyBounded x₀)
     (h_g_dom : ∃ δ > 0, Nbhd x₀ δ ⊆ g.domain)
-  : (f * g).isInfinitesimalAt x₀
+  : isInfinitesimalAt (fun x ↦ f x * g x) x₀
 := sorry
 
 -- TODO: add variants of above theorems for other limits here
 
 #page theorem isInfinitesimalAt.add {𝕒 : LimitPosition}
-  : f.isInfinitesimalAt 𝕒 → g.isInfinitesimalAt 𝕒 → (f + g).isInfinitesimalAt 𝕒
+  : f.isInfinitesimalAt 𝕒 → g.isInfinitesimalAt 𝕒
+    → isInfinitesimalAt (fun x ↦ f x + g x) 𝕒
 := sorry
 
 #page theorem isInfinitesimalAt.mul {𝕒 : LimitPosition}
-  : f.isInfinitesimalAt 𝕒 → g.isInfinitesimalAt 𝕒 → (f * g).isInfinitesimalAt 𝕒
+  : f.isInfinitesimalAt 𝕒 → g.isInfinitesimalAt 𝕒
+    → isInfinitesimalAt (fun x ↦ f x * g x) 𝕒
 := sorry
 
 end RFunction
 
 
-#page sub title "Higher-Order Infinitesimal"
+#page sub title { Higher-Order Infinitesimal }
 
 namespace RFunction
 variable (f g : RFunction) (𝕒 : LimitPosition)
 
 /-- RFunction `f` is a higher-order infinitesimal of `g` at `𝕒`. -/
-#page def isHigherInfinitesimalOf : Prop :=
+def isHigherInfinitesimalOf : Prop :=
   f.isInfinitesimalAt 𝕒 ∧ g.isInfinitesimalAt 𝕒
-  ∧ lim 𝕒 (fun x ↦ f x / g x) = the 0
+  ∧ lim 𝕒 (f x / g x) = the 0
 
 decl_info isHigherInfinitesimalOf {
   names := [ zh => "高阶无穷小" ; en => "higher-order infinitesimal" ],
@@ -125,13 +117,12 @@ decl_info isHigherInfinitesimalOf {
       "时的高阶无穷小" }
     "lam.higher-ifs-at" | en =>
       template% { body(0,1) "is a higher-order infinitesimal of" body(1,1) "when"
-      $ binder(1,1) r"\to " arg(2) $ }
+                  $ binder(1,1) r"\to " arg(2) $ }
     "higher-ifs-at" | zh =>
       template% { arg(0) "是" arg(1) "在" arg(2) "处的高阶无穷小" }
     "higher-ifs-at" | en =>
-      template% { arg(0) "is a higher-order infinitesimal of" arg(1) "at" arg(2) }
-  ]
-}
+      template% { arg(0) "is a higher-order infinitesimal of" arg(1) "at"
+                  arg(2) } ] }
 
 end RFunction
 
@@ -139,8 +130,7 @@ namespace RFunction.isHigherInfinitesimalOf
 variable {f g : RFunction}
 
 lemma o {𝕒 : LimitPosition}
-  : asy_at 𝕒 =>
-      f.isHigherInfinitesimalOf g 𝕒 → princ λ.f =. o(λ.g)
+  : f.isHigherInfinitesimalOf g 𝕒 → (asym[𝕒] x ↦ f x) =. (asym[𝕒] x ↦ o(g x))
 := sorry
 
 lemma left {x₀ : ℝ}
@@ -154,26 +144,27 @@ lemma right {x₀ : ℝ}
 end RFunction.isHigherInfinitesimalOf
 
 lemma isHigherInfinitesimalOf_of_o {f g : RFunction} {𝕒 : LimitPosition}
-  : asy_at 𝕒 =>
-      princ λ.f =. o(λ.g) → f.isHigherInfinitesimalOf g 𝕒
+  : (asym[𝕒] x ↦ f x) =. (asym[𝕒] x ↦ o(g x)) → f.isHigherInfinitesimalOf g 𝕒
 := sorry
 
+/-
 lemma intro_add_o {f g : RFunction} {𝕒 : LimitPosition}
-    (h_ifs : ∃ h : RFunction, f = g + h ∧ h.isHigherInfinitesimalOf g 𝕒)
-  : asy_at 𝕒 =>
-      princ λ.f =. λ.g + o(λ.g)
+    (h_ifs : ∃ h : RFunction,
+      λx.f = (fun x ↦ g x + h x) ∧ h.isHigherInfinitesimalOf g 𝕒)
+  : princ λx.f =. λx.g + o(λx.g)
 := sorry
+-/
 
 
-#page sub title "Equivalent Infinitesimal"
+#page sub title { Equivalent Infinitesimal }
 
 namespace RFunction
 variable (f g : RFunction) (𝕒 : LimitPosition)
 
 /-- RFunction `f` is an equivalent infinitesimal of `g` at `𝕒`. -/
-#page def isEquivInfinitesimalOf : Prop :=
+def isEquivInfinitesimalOf : Prop :=
   f.isInfinitesimalAt 𝕒 ∧ g.isInfinitesimalAt 𝕒
-  ∧ lim 𝕒 (fun x ↦ f x / g x) = the 1
+  ∧ lim 𝕒 (f x / g x) = the 1
 
 decl_info isEquivInfinitesimalOf {
   names := [ zh => "等价无穷小" ; en => "equivalent infinitesimal" ],
@@ -191,13 +182,12 @@ decl_info isEquivInfinitesimalOf {
       "时的等价无穷小" }
     "lam.equiv-ifs-at" | en =>
       template% { body(0,1) "is an equivalent infinitesimal of" body(1,1) "when"
-      $ binder(1,1) r"\to " arg(2) $ }
+                  $ binder(1,1) r"\to " arg(2) $ }
     "equiv-ifs-at" | zh =>
       template% { arg(0) "是" arg(1) "在" arg(2) "处的等价无穷小" }
     "equiv-ifs-at" | en =>
-      template% { arg(0) "is an equivalent infinitesimal of" arg(1) "at" arg(2) }
-  ]
-}
+      template% { arg(0) "is an equivalent infinitesimal of" arg(1) "at"
+                  arg(2) } ] }
 
 end RFunction
 
@@ -205,13 +195,11 @@ namespace RFunction.isEquivInfinitesimalOf
 variable {f g : RFunction}
 
 lemma diff_o {𝕒 : LimitPosition}
-  : asy_at 𝕒 =>
-      f.isEquivInfinitesimalOf g 𝕒 → princ λ.f - princ λ.g =. o(λ.f)
+  : f.isEquivInfinitesimalOf g 𝕒 → (asym[𝕒] x ↦ f x - g x) =. (asym[𝕒] x ↦ o(f x))
 := sorry
 
 lemma diff_o' {𝕒 : LimitPosition}
-  : asy_at 𝕒 =>
-      f.isEquivInfinitesimalOf g 𝕒 → princ λ.f - princ λ.g =. o(λ.g)
+  : f.isEquivInfinitesimalOf g 𝕒 → (asym[𝕒] x ↦ f x - g x) =. (asym[𝕒] x ↦ o(g x))
 := sorry
 
 lemma left {x₀ : ℝ}
@@ -225,21 +213,20 @@ lemma right {x₀ : ℝ}
 end RFunction.isEquivInfinitesimalOf
 
 lemma isEquivInfinitesimalOf_of_diff_o {f g : RFunction} {𝕒 : LimitPosition}
-  : asy_at 𝕒 =>
-      princ λ.f - princ λ.g =. o(λ.f) → f.isEquivInfinitesimalOf g 𝕒
+  : (asym[𝕒] x ↦ f x - g x) =. (asym[𝕒] x ↦ o(f x)) → f.isEquivInfinitesimalOf g 𝕒
 := sorry
 
 lemma isEquivInfinitesimalOf_of_diff_o' {f g : RFunction} {𝕒 : LimitPosition}
-  : asy_at 𝕒 =>
-      princ λ.f - princ λ.g =. o(λ.g) → f.isEquivInfinitesimalOf g 𝕒
+  : (asym[𝕒] x ↦ f x - g x) =. (asym[𝕒] x ↦ o(g x)) → f.isEquivInfinitesimalOf g 𝕒
 := sorry
 
 
-#page sub sub title "Substitution Rules"
+#page sub sub title { Substitution Rules }
 
 namespace FuncLimitExprRule
 variable {𝕒 : LimitPosition}
 
+/-
 #page theorem equiv_subst {f f' : RFunction} (g : RFunction)
     (h_equiv : lim 𝕒 (fun x ↦ f x / f' x) = the 1)
   : lim 𝕒 (fun x ↦ f x * g x) = lim 𝕒 (fun x ↦ f' x * g x)
@@ -249,15 +236,17 @@ variable {𝕒 : LimitPosition}
     (h_equiv : lim 𝕒 (fun x ↦ g x / g' x) = the 1)
   : lim 𝕒 (fun x ↦ f x / (g x * h x)) = lim 𝕒 (fun x ↦ f x / (g' x * h x))
 := sorry
+-/
 
 end FuncLimitExprRule
 
 
-#page sub sub title "Basic Equivalent Infinitesimals"
+#page sub sub title { Basic Equivalent Infinitesimals }
 
 namespace FuncLimitExprRule
 variable {f : RFunction} {𝕒 : LimitPosition}
 
+/-
 #page theorem exp_equiv
   : lim 0 (fun x ↦ (↑'exp1 ^ ↑'x - 1) / ↑'x) = the 1
 := sorry
@@ -353,20 +342,21 @@ theorem power_equiv' {a : ℝ}
     (h_ifs : f.isInfinitesimalAt 𝕒)
   : lim 𝕒 (fun x ↦ ((1 + f x) ^ ↑'a - 1) / (↑'a * f x)) = the 1
 := sorry
+-/
 
 end FuncLimitExprRule
 
-section
-variable (f : RFunction) (f' : outParam RFunction) (𝕒 : LimitPosition)
-
-class AutoEquiv (cond : outParam Prop) where
+/-
+class AutoEquiv (f : RFunction) (f' : outParam RFunction) (𝕒 : LimitPosition)
+    (cond : outParam Prop) where
   equiv : cond → lim 𝕒 (fun x ↦ f x / f' x) = the 1
-
-end
 
 section
 variable {f f' g g' : RFunction} {𝕒 : LimitPosition} {L : ℝ} {c₁ c₂ : Prop}
 
+-- TODO: the following three instances need the (currently missing) local
+-- nonzero-ness of the unchanged factor to be derivable; they are kept as
+-- axioms, like the substitution rules above.
 instance equiv_mul [h_f : AutoEquiv f f' 𝕒 c₁] [h_g : AutoEquiv g g' 𝕒 c₂]
   : AutoEquiv (fun x ↦ f x * g x) (fun x ↦ f' x * g' x) 𝕒 (c₁ ∧ c₂)
 := sorry
@@ -380,19 +370,19 @@ instance equiv_mul'' [h_g : AutoEquiv g g' 𝕒 c₂]
 := sorry
 
 instance
-  : AutoEquiv (fun x ↦ ↑'exp1 ^ ↑'x - 1) Ident 0 True
+  : AutoEquiv (fun x ↦ ↑'exp1 ^ ↑'x - 1) (·) 0 True
 := ⟨fun _ => FuncLimitExprRule.exp_equiv⟩
 
-instance [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ ↑'exp1 ^ (f x) - 1) f 𝕒 (c₁ ∧ L = 0)
 := ⟨fun h => FuncLimitExprRule.exp_equiv' (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2])⟩
 
 instance
-  : AutoEquiv (fun x ↦ Real'.log (1 + ↑'x)) Ident 0 True
+  : AutoEquiv (fun x ↦ Real'.log (1 + ↑'x)) (·) 0 True
 := ⟨fun _ => FuncLimitExprRule.log_equiv⟩
 
-instance [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ Real'.log (1 + f x)) f 𝕒 (c₁ ∧ L = 0)
 := ⟨fun h => FuncLimitExprRule.log_equiv' (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2])⟩
@@ -401,52 +391,52 @@ instance {a : ℝ}
   : AutoEquiv (fun x ↦ ↑'a ^ ↑'x - 1) (fun x ↦ ↑'x * Real'.log ↑'a) 0 (a > 0 ∧ a ≠ 1)
 := ⟨FuncLimitExprRule.expb_equiv⟩
 
-instance {a : ℝ} [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance {a : ℝ} [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ ↑'a ^ f x - 1) (fun x ↦ f x * Real'.log ↑'a) 𝕒 (c₁ ∧ L = 0 ∧ a > 0 ∧ a ≠ 1)
 := ⟨fun h => FuncLimitExprRule.expb_equiv' ⟨h.2.2.1, h.2.2.2⟩ (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2.1])⟩
 
 instance {a : ℝ}
-  : AutoEquiv (fun x ↦ Real'.logb a (1 + ↑'x)) (fun x ↦ ↑'x / Real'.log ↑'a) 0 (a > 0 ∧ a ≠ 1)
+  : AutoEquiv (fun x ↦ Real'.logb ↑'a (1 + ↑'x)) (fun x ↦ ↑'x / Real'.log ↑'a) 0 (a > 0 ∧ a ≠ 1)
 := ⟨FuncLimitExprRule.logb_equiv⟩
 
-instance {a : ℝ} [h_ifs : AutoLimit f 𝕒 c₁ L]
-  : AutoEquiv (fun x ↦ Real'.logb a (1 + f x)) (fun x ↦ f x / Real'.log ↑'a) 𝕒 (c₁ ∧ L = 0 ∧ a > 0 ∧ a ≠ 1)
+instance {a : ℝ} [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
+  : AutoEquiv (fun x ↦ Real'.logb ↑'a (1 + f x)) (fun x ↦ f x / Real'.log ↑'a) 𝕒 (c₁ ∧ L = 0 ∧ a > 0 ∧ a ≠ 1)
 := ⟨fun h => FuncLimitExprRule.logb_equiv' ⟨h.2.2.1, h.2.2.2⟩ (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2.1])⟩
 
 instance
-  : AutoEquiv Sin Ident 0 True
+  : AutoEquiv (fun x ↦ Real'.sin ↑'x) (·) 0 True
 := ⟨fun _ => FuncLimitExprRule.sin_equiv⟩
 
-instance [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ Real'.sin (f x)) f 𝕒 (c₁ ∧ L = 0)
 := ⟨fun h => FuncLimitExprRule.sin_equiv' (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2])⟩
 
 instance
-  : AutoEquiv Tan Ident 0 True
+  : AutoEquiv (fun x ↦ Real'.tan ↑'x) (·) 0 True
 := ⟨fun _ => FuncLimitExprRule.tan_equiv⟩
 
-instance [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ Real'.tan (f x)) f 𝕒 (c₁ ∧ L = 0)
 := ⟨fun h => FuncLimitExprRule.tan_equiv' (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2])⟩
 
 instance
-  : AutoEquiv Arcsin Ident 0 True
+  : AutoEquiv (fun x ↦ Real'.arcsin ↑'x) (·) 0 True
 := ⟨fun _ => FuncLimitExprRule.arcsin_equiv⟩
 
-instance [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ Real'.arcsin (f x)) f 𝕒 (c₁ ∧ L = 0)
 := ⟨fun h => FuncLimitExprRule.arcsin_equiv' (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2])⟩
 
 instance
-  : AutoEquiv Arctan Ident 0 True
+  : AutoEquiv (fun x ↦ Real'.arctan ↑'x) (·) 0 True
 := ⟨fun _ => FuncLimitExprRule.arctan_equiv⟩
 
-instance [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ Real'.arctan (f x)) f 𝕒 (c₁ ∧ L = 0)
 := ⟨fun h => FuncLimitExprRule.arctan_equiv' (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2])⟩
@@ -455,7 +445,7 @@ instance
   : AutoEquiv (fun x ↦ Real'.sqrt (1 + ↑'x) - 1) (fun x ↦ ↑'x / 2) 0 True
 := ⟨fun _ => FuncLimitExprRule.sqrt_equiv⟩
 
-instance [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ Real'.sqrt (1 + f x) - 1) (fun x ↦ f x / 2) 𝕒 (c₁ ∧ L = 0)
 := ⟨fun h => FuncLimitExprRule.sqrt_equiv' (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2])⟩
@@ -464,7 +454,7 @@ instance {a : ℝ}
   : AutoEquiv (fun x ↦ (1 + ↑'x) ^ ↑'a - 1) (fun x ↦ ↑a * ↑'x) 0 (a ≠ 0)
 := ⟨FuncLimitExprRule.power_equiv⟩
 
-instance {a : ℝ} [h_ifs : AutoLimit f 𝕒 c₁ L]
+instance {a : ℝ} [h_ifs : AutoContinuousLimit f 𝕒 c₁ L]
   : AutoEquiv (fun x ↦ (1 + f x) ^ ↑'a - 1) (fun x ↦ ↑'a * f x) 𝕒 (c₁ ∧ L = 0 ∧ a ≠ 0)
 := ⟨fun h => FuncLimitExprRule.power_equiv' h.2.2 (by
       rw [RFunction.isInfinitesimalAt, h_ifs.eq h.1, h.2.1])⟩
@@ -482,7 +472,6 @@ namespace Real'
 variable {z : ℝ'}
 
 /-- Multiplication by one in `ℝ'`. -/
-@[simp]
 theorem mul_one_val : z * Real'.val (1 : ℝ) = z := by
   cases z
   · rw [Real'.mul_val_val]
@@ -500,6 +489,7 @@ lemma autoEquiv' [AutoEquiv g g' 𝕒 cond] (h_cond : cond)
   simpa only [Real'.mul_one_val] using h
 
 end
+-/
 
 
 /-- **Equivalent Infinitesimal Substitution**
@@ -557,6 +547,13 @@ macro "lim_equiv" : tactic => `(tactic| focus
   intros
   simp (discharger := auto_side_condition) only [autoEquiv, autoEquiv']
   -- try lim_congr 1; auto_solver
+  try auto_solver
 )
+
+/-
+example
+  : (lim 0 fun x ↦ Real'.sin ↑'x / ↑'x) = lim 0 fun x ↦ ↑'x / ↑'x
+:= by lim_equiv
+-/
 
 end Calculus_21

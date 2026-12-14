@@ -7,242 +7,230 @@
 import «Calculus_21».Limit.Expr.Defs
 
 
-namespace Calculus_21.RFunction
-variable (f : RFunction)
+#page title { Continuity }
 
-/-- Continuous at Some Point -/
-def isContinuousAt (x₀ : ℝ) : Prop :=
-  (f x₀).isDefined ∧ lim x₀ f = ↑(f x₀)
+namespace Calculus_21
 
-/-- Continuous Everywhere -/
+namespace RFunction
+variable (f : RFunction) (x₀ : ℝ)
+
+/-- RFunction `f` is continuous at `x₀`. -/
+def isContinuousAt : Prop :=
+  lim x₀ (.rfun f .var) = f x₀
+
+/-- RFunction `f` is continuous (on its domain). -/
 def isContinuous : Prop :=
   ∀ x ∈ f.domain, f.isContinuousAt x
 
-/-- Continuous on the set `A` -/
-def isContinuousOn (A : Set ℝ) : Prop :=
-  ∀ x ∈ f.domain ∩ A, f.isContinuousAt x
+/-- RFunction `f` is left-continuous at `x₀`. -/
+def isLeftContinuousAt : Prop :=
+  lim x₀⁻ (.rfun f .var) = f x₀
 
-/-- Left Continuous at Some Point -/
-def isLeftContinuousAt (x₀ : ℝ) : Prop :=
-  lim₋ x₀ f = ↑(f x₀)
+/-- RFunction `f` is right-continuous at `x₀`. -/
+def isRightContinuousAt : Prop :=
+  lim x₀⁺ (.rfun f .var) = f x₀
 
-/-- Right Continuous at Some Point -/
-def isRightContinuousAt (x₀ : ℝ) : Prop :=
-  lim₊ x₀ f = ↑(f x₀)
+/-- RFunction `f` is continuous on the interval `Ioo l r`. -/
+def isContinuousOnIoo (l r : ℝ) : Prop :=
+  ∀ x ∈ Ioo l r, f.isContinuousAt x
 
-/-- The real-valued function `f` is continuous on the closed interval `Icc l r`,
-where continuity at the endpoints actually represents right continuity and left continuity
-respectively. -/
-def isContinuousInIcc (l r : ℝ) : Prop :=
-  f.isContinuousOn (Ioo l r) ∧ f.isRightContinuousAt l ∧ f.isLeftContinuousAt r
+/-- RFunction `f` is continuous on the interval `Iio r`. -/
+def isContinuousOnIio (r : ℝ) : Prop :=
+  ∀ x ∈ Iio r, f.isContinuousAt x
 
+/-- RFunction `f` is continuous on the interval `Ioi l`. -/
+def isContinuousOnIoi (l : ℝ) : Prop :=
+  ∀ x ∈ Ioi l, f.isContinuousAt x
 
-/-! # Core Properties of Function's Continuity -/
+/-- RFunction `f` is continuous on the interval `Iii`. -/
+def isContinuousOnIii : Prop :=
+  ∀ x ∈ Iii, f.isContinuousAt x
 
-/-
-/-- RFunction Limit Composition (Special Version)
-    - This version requires outer function `f` to be continuous at `u₀` -/
-theorem FuncLimit.CompSV {x₀ : ℝ} {u₀ : Df} (f g : RFunction)
-    (h_u₀ : FuncLimit g x₀ u₀)
-    (h_F_cont : f.isContinuousAt u₀)
-  : FuncLimit (f ∘ᵈ g) x₀ (f u₀)
-:= sorry
+/-- RFunction `f` is continuous on the interval `Ico l r`, where continuity at the
+endpoint here refers to right-continuity. -/
+def isContinuousOnIco (l r : ℝ) : Prop :=
+  f.isRightContinuousAt l
+  ∧ ∀ x ∈ Ioo l r, f.isContinuousAt x
 
-/-- Left limit composition with a continuous outer function. -/
-theorem LeftLimit.CompSV {x₀ : ℝ} {u₀ : Df}
-    (f : RFunction Df) (g : RFunction Dg)
-    (h_g : LeftLimit g x₀ u₀) (h_f : f.isContinuousAt u₀)
-  : LeftLimit (f ∘ᵈ g) x₀ (f u₀)
-:= by
-  obtain ⟨η, hη, h_f_dom⟩ := h_f.1
-  have h_f_dom' : Nbho (u₀ : ℝ) η ⊆ Df := by
-    intro u hu
-    by_cases h : u = (u₀ : ℝ)
-    · simpa only [h] using u₀.property
-    · exact h_f_dom ⟨hu.1, hu.2, h⟩
-  constructor
-  · obtain ⟨δ₁, hδ₁, h_g_dom⟩ := h_g.1
-    obtain ⟨δ₂, hδ₂, h_g_near⟩ := h_g.2 η hη
-    refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, ?_⟩
-    intro x hx
-    have hx₁ : x ∈ Ioo (x₀ - δ₁) x₀ :=
-      ⟨by linarith [hx.1, min_le_left δ₁ δ₂], hx.2⟩
-    have hx₂ : x ∈ Ioo (x₀ - δ₂) x₀ :=
-      ⟨by linarith [hx.1, min_le_right δ₁ δ₂], hx.2⟩
-    exact ⟨h_g_dom hx₁, h_f_dom' (h_g_near ⟨x, h_g_dom hx₁⟩ hx₂)⟩
-  · intro ε hε
-    obtain ⟨δ_f, hδ_f, h_f_near⟩ := h_f.2 ε hε
-    obtain ⟨δ_g, hδ_g, h_g_near⟩ := h_g.2 δ_f hδ_f
-    refine ⟨δ_g, hδ_g, ?_⟩
-    intro x hx
-    let u : Df := ⟨g ⟨x, x.property.1⟩, x.property.2⟩
-    have hu : (u : ℝ) ∈ Nbho (u₀ : ℝ) δ_f :=
-      h_g_near ⟨x, x.property.1⟩ hx
-    change f u ∈ Nbho (f u₀) ε
-    by_cases h : (u : ℝ) = (u₀ : ℝ)
-    · rw [Subtype.ext h]
-      exact ⟨by linarith, by linarith⟩
-    · exact h_f_near u ⟨hu.1, hu.2, h⟩
+/-- RFunction `f` is continuous on the interval `Ioc l r`, where continuity at the
+endpoint here refers to left-continuity. -/
+def isContinuousOnIoc (l r : ℝ) : Prop :=
+  f.isLeftContinuousAt r
+  ∧ ∀ x ∈ Ioo l r, f.isContinuousAt x
 
-/-- Right limit composition with a continuous outer function. -/
-theorem RightLimit.CompSV {x₀ : ℝ} {Df Dg : RSet} {u₀ : Df}
-    (f : RFunction Df) (g : RFunction Dg)
-    (h_g : RightLimit g x₀ u₀) (h_f : f.isContinuousAt u₀)
-  : RightLimit (f ∘ᵈ g) x₀ (f u₀)
-:= by
-  obtain ⟨η, hη, h_f_dom⟩ := h_f.1
-  have h_f_dom' : Nbho (u₀ : ℝ) η ⊆ Df := by
-    intro u hu
-    by_cases h : u = (u₀ : ℝ)
-    · simpa only [h] using u₀.property
-    · exact h_f_dom ⟨hu.1, hu.2, h⟩
-  constructor
-  · obtain ⟨δ₁, hδ₁, h_g_dom⟩ := h_g.1
-    obtain ⟨δ₂, hδ₂, h_g_near⟩ := h_g.2 η hη
-    refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, ?_⟩
-    intro x hx
-    have hx₁ : x ∈ Ioo x₀ (x₀ + δ₁) :=
-      ⟨hx.1, by linarith [hx.2, min_le_left δ₁ δ₂]⟩
-    have hx₂ : x ∈ Ioo x₀ (x₀ + δ₂) :=
-      ⟨hx.1, by linarith [hx.2, min_le_right δ₁ δ₂]⟩
-    exact ⟨h_g_dom hx₁, h_f_dom' (h_g_near ⟨x, h_g_dom hx₁⟩ hx₂)⟩
-  · intro ε hε
-    obtain ⟨δ_f, hδ_f, h_f_near⟩ := h_f.2 ε hε
-    obtain ⟨δ_g, hδ_g, h_g_near⟩ := h_g.2 δ_f hδ_f
-    refine ⟨δ_g, hδ_g, ?_⟩
-    intro x hx
-    let u : Df := ⟨g ⟨x, x.property.1⟩, x.property.2⟩
-    have hu : (u : ℝ) ∈ Nbho (u₀ : ℝ) δ_f :=
-      h_g_near ⟨x, x.property.1⟩ hx
-    change f u ∈ Nbho (f u₀) ε
-    by_cases h : (u : ℝ) = (u₀ : ℝ)
-    · rw [Subtype.ext h]
-      exact ⟨by linarith, by linarith⟩
-    · exact h_f_near u ⟨hu.1, hu.2, h⟩
--/
+/-- RFunction `f` is continuous on the interval `Ici l`, where continuity at the
+endpoint here refers to right-continuity. -/
+def isContinuousOnIci (l : ℝ) : Prop :=
+  f.isRightContinuousAt l
+  ∧ ∀ x ∈ Ioi l, f.isContinuousAt x
 
-namespace Continuity
-variable (f g : RFunction) (k x₀ : ℝ) (n : ℕ)
+/-- RFunction `f` is continuous on the interval `Iic r`, where continuity at the
+endpoint here refers to left-continuity. -/
+def isContinuousOnIic (r : ℝ) : Prop :=
+  f.isLeftContinuousAt r
+  ∧ ∀ x ∈ Iio r, f.isContinuousAt x
+
+/-- RFunction `f` is continuous on the interval `Icc l r`, where continuity at the
+endpoints here refers to right-continuity and left-continuity respectively. -/
+def isContinuousOnIcc (l r : ℝ) : Prop :=
+  f.isRightContinuousAt l
+  ∧ f.isLeftContinuousAt r
+  ∧ ∀ x ∈ Ioo l r, f.isContinuousAt x
+
+end RFunction
 
 /-
-/-- Enlarging the domain to `Iii` preserves continuity of the same map. -/
-lemma total (h : f.isContinuousAt x₀)
-    : (RFunction.total f).isContinuousAt x₀
-:= by
-  script_infer
-    f.isContinuousAt x₀ => FuncLimit f x₀ (f x₀)
-                          := h.2
-                       => FuncLimit (RFunction.total f) x₀ (f x₀)
-                          := FuncLimit.Congr ?_
-                            ⟨1, zero_lt_one, subset_univ _, fun _ _ => rfl⟩
-                       => (RFunction.total f).isContinuousAt x₀
-                          := ⟨trivial, ?_⟩
+#page theorem lim_comp_sv {f g : RFunction} {𝕒 : LimitPosition} {u₀ : ℝ}
+    (h_cont : f.isContinuousAt u₀)
+  : lim 𝕒 g = the u₀ → lim 𝕒 (fun x ↦ ⇧f (g x)) = f u₀
+:= sorry
 -/
 
-/-
-theorem Congr
-    (h_F : f.isContinuousAt x₀)
-    (h_congr : ∃ δ > 0, Nbho x₀ δ ⊆ g.domain ∧
-      ∀ x ∈ Nbho x₀ δ, f x = g x)
-  : g.isContinuousAt x₀
-:= by
-  rcases h_congr with ⟨δ, hδ, hG_dom, heq⟩
-  have h_x₀ : x₀ ∈ Nbho x₀ δ := ⟨by linarith, by linarith⟩
-  refine ⟨hG_dom h_x₀, ?_⟩
-  rw [← heq x₀ h_x₀]
-  apply FuncLimit.Congr h_F.2
-  refine ⟨δ, hδ, ?_, ?_⟩
-  · intro _ h_x
-    exact hG_dom (Nbhd_subset_Nbho h_x)
-  · intro _ h_x
-    exact heq _ (Nbhd_subset_Nbho h_x)
+namespace RFunction.isContinuousAt
+variable {f g : RFunction} {x₀ : ℝ}
+
+#page theorem add
+  : f.isContinuousAt x₀ → g.isContinuousAt x₀
+    → isContinuousAt (fun x ↦ f x + g x) x₀
+:= sorry
+
+#page theorem sub
+  : f.isContinuousAt x₀ → g.isContinuousAt x₀
+    → isContinuousAt (fun x ↦ f x - g x) x₀
+:= sorry
+
+#page theorem mul
+  : f.isContinuousAt x₀ → g.isContinuousAt x₀
+    → isContinuousAt (fun x ↦ f x * g x) x₀
+:= sorry
+
+#page theorem div
+  : f.isContinuousAt x₀ → g.isContinuousAt x₀
+    → isContinuousAt (fun x ↦ f x / g x) x₀
+:= sorry
+
+#page theorem pow
+  : f.isContinuousAt x₀ → g.isContinuousAt x₀
+    → isContinuousAt (fun x ↦ f x ^ g x) x₀
+:= sorry
+
+#page theorem comp {u₀ : ℝ}
+    (h_u₀ : g x₀ = u₀)
+  : g.isContinuousAt x₀ → f.isContinuousAt u₀
+    → isContinuousAt (fun x ↦ ⇧f (g x)) x₀
+:= sorry
+
+end RFunction.isContinuousAt
+
+lemma autoContinuousLimit {f : RFunction} {𝕒 : LimitPosition}
+    {cond : Prop} {val : ℝ} [AutoContinuousLimit f 𝕒 cond val]
+  : cond → lim 𝕒 (.rfun f .var) = the val
+:= AutoContinuousLimit.eq
+
+
+syntax "auto_limit_side_condition" : tactic
+macro_rules
+| `(tactic| auto_limit_side_condition) => `(tactic|
+  try solve
+  | auto_side_condition
+  | (simp only [RFunction.comp,
+      mem_Ioo, mem_Icc, mem_Ioc, mem_Ico, mem_Iio, mem_Iic,
+      mem_Ioi, mem_Ici, mem_Iii, mem_setOf_eq] <;> auto_side_condition)
+  | (constructor <;> auto_limit_side_condition)
+)
+
+/-- **Limit Calculator (Based on Continuity)**
+
+    __Usage__ `lim_cont`
+
+    - Rewrites supported finite limits at real points in the goal, including
+      - `FuncLimitExpr` (`lim x f`)
+      - `LeftLimitExpr` (`lim₋ x f`)
+      - `RightLimitExpr` (`lim₊ x f`)
+
+    - `lim_cont` uses the registered `AutoFuncLimit`, `AutoLeftLimit` and
+      `AutoRightLimit` instances for arithmetic operations, elementary functions
+      and their compositions, then attempts to simplify and solve remaining goals.
+
+    - Side conditions from the instances are combined by conjunction. The
+      following are sufficient conditions used by the current instances:
+
+      - `lim x f ≠ 0` for `lim x f⁻¹`
+      - `lim x g ≠ 0` for `lim x (f / g)`
+      - `x > 0` for `lim x sqrt` and `lim₋ x sqrt`
+      - `x ≥ 0` for `lim₊ x sqrt`
+      - `x > 0` for `lim x (pow a)` and `lim₋ x (pow a)`
+      - `x > 0 ∨ (a ≥ 0 ∧ x = 0)` for `lim₊ x (pow a)`
+      - `n ≥ 0 ∨ x ≠ 0` for `lim x (npow n)`, where `n : ℤ`
+      - `n > 0 ∨ x ≠ 0` for `lim x (npow n)`, where `n : ℕ`
+      - `a > 0` for `lim x (a ^ ·)`
+      - `x > 0` for `lim x ln`
+      - `x > 0 ∧ a > 0 ∧ a ≠ 1` for `lim x (log a)`
+      - `cos x ≠ 0` for `lim x tan`
+      - `sin x ≠ 0` for `lim x cot`
+      - `cos x ≠ 0` for `lim x sec`
+      - `sin x ≠ 0` for `lim x csc`
+      - `x ≠ 0` for `lim x coth`
+      - `x ≠ 0` for `lim x csch`
+      - `x > -1 ∧ x < 1` for `lim x arcsin`
+      - `x > -1 ∧ x ≤ 1` for `lim₋ x arcsin`
+      - `x ≥ -1 ∧ x < 1` for `lim₊ x arcsin`
+      - `x > -1 ∧ x < 1` for `lim x arccos`
+      - `x > -1 ∧ x ≤ 1` for `lim₋ x arccos`
+      - `x ≥ -1 ∧ x < 1` for `lim₊ x arccos`
+      - `x < -1 ∨ x > 1` for `lim x arcsec`
+      - `x ≤ -1 ∨ x > 1` for `lim₋ x arcsec`
+      - `x < -1 ∨ x ≥ 1` for `lim₊ x arcsec`
+      - `x < -1 ∨ x > 1` for `lim x arccsc`
+      - `x ≤ -1 ∨ x > 1` for `lim₋ x arccsc`
+      - `x < -1 ∨ x ≥ 1` for `lim₊ x arccsc`
+
+    - Side conditions will be discharged by:
+      - `trivial`
+      - `tauto`
+      - `positivity`
+      - `norm_num`
+      - `nlinarith`
+
+    - Finally, `lim_cont` tries to close the goal with some built-in tactics.
+
+    __Examples__
+    ```lean
+    variable {x : ℝ}
+    example
+      : lim 1 (fun t ↦ ln t / t) = the 0
+    := by lim_cont
+    example
+      : lim x (fun t ↦ exp (sin t + cos t)) = the (exp (sin x + cos x))
+    := by lim_cont
+    example (_ : x ≠ 0)
+      : lim x (fun t ↦ t⁻¹ + t) = the ((x ^ 2 + 1) / x)
+    := by lim_cont
+    example
+      : lim₊ 0 sqrt = the 0
+    := by lim_cont
+    example
+      : lim₋ 1 arcsin = the (arcsin 1)
+    := by lim_cont
+    ```
 -/
+macro "lim_cont" : tactic => `(tactic| focus
+  intros
+  try elementary_simp
+  simp (discharger := auto_limit_side_condition) only [autoContinuousLimit]
+  try expr_simp
+  try auto_solver
+)
 
-theorem neg
-  : f.isContinuousAt x₀ → (-f).isContinuousAt x₀
-:= sorry/-by
-  intro ⟨h_def, h_cont⟩
-  script_split_and
-  · sorry -- exact h_def
-  · change lim x₀ (-f) = ↑(- f x₀)
-    have : (↑(- f x₀) : LimitValue).isProper := sorry
-    change_to =.
-    calc
-      lim x₀ (-f)  =. - lim x₀ f
-                      := by lim_neg
-      _            =  ↑(- f x₀)
-                      := by rw [h_cont]; sorry-/
-
-theorem smul
-  : f.isContinuousAt x₀ → ((k : ℝ') • f).isContinuousAt x₀
-:= sorry
-
-theorem add
-  : f.isContinuousAt x₀ → g.isContinuousAt x₀ → (f + g).isContinuousAt x₀
-:= sorry
-
-theorem sub
-  : f.isContinuousAt x₀ → g.isContinuousAt x₀ → (f - g).isContinuousAt x₀
-:= sorry
-
-theorem_info sub {
-  -- name := "Continuity of differences"
+script_macro «lim_cont» "lim_cont" => `(tactic| lim_cont)
+script_info «lim_cont» {
+  templates := [{
+    lang := zh, tag := "连续性",
+    content := ""
+  }, {
+    lang := en, tag := "cont",
+    content := ""
+  }]
 }
 
-theorem mul
-  : f.isContinuousAt x₀ → g.isContinuousAt x₀ → (f * g).isContinuousAt x₀
-:= sorry
-
-theorem div
-  : f.isContinuousAt x₀ → g.isContinuousAt x₀ → (f / g).isContinuousAt x₀
-:= sorry
-
-theorem inv
-  : f.isContinuousAt x₀ → (f⁻¹).isContinuousAt x₀
-:= sorry
-
-theorem npow
-  : f.isContinuousAt x₀ → (f ^ ((n : ℝ) : ℝ')).isContinuousAt x₀
-:= sorry
-
-/-
-theorem comp
-  : g.isContinuousAt x₀ → f.isContinuousAt (g x₀) → (f ∘ g).isContinuousAt x₀
-:= (FuncLimit.CompSV f g · ·)
--/
-
-end Continuity
-
-
-/-! # Lemmas on Function's Continuity -/
-
-/-
-variable {f : RFunction} {l r C : ℝ}
-
-/-- Minimum Values Theorem -/
-theorem Min_Existence
-    (h_l_lt_r : l < r)
-    (h_cont : f.isContinuousInIcc l r)
-  : ∃ m ∈ Icc l r, f.isMinimumPointOn (Icc l r) m
-:= sorry
-
-/-- Maximum Values Theorem -/
-theorem Max_Existence
-    (h_l_lt_r : l < r)
-    (h_cont : f.isContinuousInIcc l r)
-  : ∃ m ∈ Icc l r, f.isMaximumPointOn (Icc l r) m
-:= sorry
-
-/-- Intermediate Value Theorem -/
-theorem Interm_Existence
-    (h_l_lt_r : l < r)
-    (_h_l_in_dom : l ∈ f.domain)
-    (_h_r_in_dom : r ∈ f.domain)
-    (h_interm : f l < C ∧ C < f r
-                ∨ f r < C ∧ C < f l)
-    (h_cont : f.isContinuousInIcc l r)
-  : ∃ c ∈ Ioo l r, f c = C
-:= sorry
--/
-
-end Calculus_21.RFunction
+end Calculus_21

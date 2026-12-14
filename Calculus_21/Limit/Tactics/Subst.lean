@@ -4,7 +4,7 @@
     Authors: JokerXin
 -/
 
-import «Calculus_21».Limit.Tactics.Cont
+import «Calculus_21».Limit.Expr.Defs
 
 
 namespace Calculus_21
@@ -19,72 +19,34 @@ def LocallyAvoids (f : RFunction) (x₀ a : ℝ) : Prop :=
 def AvoidsFiniteLimit (g : RFunction) (a : ℝ) : Prop :=
   ∀ b : ℝ, lim a g = the b → LocallyAvoids g a b
 
-/-- Finite composition, proved directly without the unfinished `FuncLimit.Comp`. -/
 theorem FuncLimitExprRule.CompFinite {f g : RFunction} {a b L : ℝ}
-    (hg : lim a g =. the b) (havoid : LocallyAvoids g a b)
-    (hf : lim b f =. the L) : lim a (f ↑∘ g) =. the L := sorry
+    (hg : lim a g = the b) (havoid : LocallyAvoids g a b)
+    (hf : lim b f =. the L) : lim a (⇧f ∘ g) =. the L := sorry
 
-/-- Composition through positive infinity requires no finite-value avoidance. -/
 theorem FuncLimitExprRule.CompPosInfty {f g : RFunction} {a L : ℝ}
-    (hg : lim a g =. +∞) (hf : lim +∞ f =. the L) :
-    lim a (f ↑∘ g) =. the L := sorry
+    (hg : lim a g = pos_infty) (hf : lim +∞ f =. the L) :
+    lim a (⇧f ∘ g) =. the L := sorry
 
-/-- Composition through negative infinity requires no finite-value avoidance. -/
 theorem FuncLimitExprRule.CompNegInfty {f g : RFunction} {a L : ℝ}
-    (hg : lim a g =. -∞) (hf : lim -∞ f =. the L) :
-    lim a (f ↑∘ g) =. the L := sorry
+    (hg : lim a g = neg_infty) (hf : lim -∞ f =. the L) :
+    lim a (⇧f ∘ g) =. the L := sorry
 
-/-- With unsigned infinity the outer limit must control both tails. -/
 theorem FuncLimitExprRule.CompInfty {f g : RFunction} {a L : ℝ}
-    (hg : lim a g =. ∞) (hf : lim ∞ f =. the L) :
-    lim a (f ↑∘ g) =. the L := sorry
+    (hg : lim a g =. infty) (hf : lim ∞ f =. the L) :
+    lim a (⇧f ∘ g) =. the L := sorry
 
 /-- A continuous outer function permits substitution even when the inner
 function repeatedly takes its limiting value. -/
 theorem FuncLimitExprRule.SubstNestedCont {f g : RFunction} {a b : ℝ}
     (hg : lim a g =. the b)
     (hf : lim b f =. ↑(f b)) :
-    lim a (f ↑∘ g) =? lim? (lim a g) f := sorry
+    lim a (⇧f ∘ g) =? lim? (lim a g) f := sorry
 
 /-- Substitute before computing the inner limit. Properness supplies a finite
 outer limit; the inner limit may be finite or any of the three infinities. -/
 theorem FuncLimitExprRule.SubstNested {f g : RFunction} {a : ℝ}
     (havoid : AvoidsFiniteLimit g a) :
-    lim a (f ↑∘ g) =? lim? (lim a g) f := sorry /-by
-  intro hproper
-  cases hg : lim a g with
-  | finite b =>
-      rw [hg] at hproper
-      change (lim b f).isProper at hproper
-      obtain ⟨L, hL⟩ := LimitValue.isProper.getEq hproper
-      have hg' : lim a g =. the b := PolyCalc.pe_of_eq hg
-      change lim a (f ∘ g) =. lim b f
-      rw [hL]
-      exact FuncLimitExprRule.CompFinite hg' (havoid b hg) (PolyCalc.pe_of_eq hL)
-  | posInfty =>
-      rw [hg] at hproper
-      change (lim +∞ f).isProper at hproper
-      obtain ⟨L, hL⟩ := LimitValue.isProper.getEq hproper
-      change lim a (f ∘ g) =. lim +∞ f
-      rw [hL]
-      exact FuncLimitExprRule.CompPosInfty (PolyCalc.pe_of_eq hg) (PolyCalc.pe_of_eq hL)
-  | negInfty =>
-      rw [hg] at hproper
-      change (lim -∞ f).isProper at hproper
-      obtain ⟨L, hL⟩ := LimitValue.isProper.getEq hproper
-      change lim a (f ∘ g) =. lim -∞ f
-      rw [hL]
-      exact FuncLimitExprRule.CompNegInfty (PolyCalc.pe_of_eq hg) (PolyCalc.pe_of_eq hL)
-  | unsignedInfty =>
-      rw [hg] at hproper
-      change (lim ∞ f).isProper at hproper
-      obtain ⟨L, hL⟩ := LimitValue.isProper.getEq hproper
-      change lim a (f ∘ g) =. lim ∞ f
-      rw [hL]
-      exact FuncLimitExprRule.CompInfty (PolyCalc.pe_of_eq hg) (PolyCalc.pe_of_eq hL)
-  | «unknown» | divergence =>
-      rw [hg] at hproper
-      cases hproper-/
+    lim a (⇧f ∘ g) =? lim? (lim a g) f := sorry
 
 /-
 

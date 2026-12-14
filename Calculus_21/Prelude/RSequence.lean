@@ -16,7 +16,6 @@ decl_info RSequence {
   names := [ zh => "实数列" ; en => "real sequence" ]
 }
 
--- TODO: remove the «» notation
 /-- Exclusive syntax for anonymous RSequences, where the binder is automatically
 coerced into `ℝ'`.
 
@@ -26,7 +25,7 @@ Examples:
 #check rseq n ↦ n ^ (2 : ℝ') + (1 : ℝ')
 ```
 -/
-macro "rseq " x:ident " ↦ " «body»:term : term =>
+macro "rseq " x:ident " ↦ " body:term : term =>
   `((fun $x ↦ let $x : ℝ' := ($x : ℝ); $body : RSequence))
 
 end Calculus_21

@@ -5,9 +5,7 @@
 -/
 
 import «Calculus_21».Derivative.Defs
-import «Calculus_21».Limit.Continuity.Elementary
-import «Calculus_21».Limit.Tactics.Congr
-import «Calculus_21».Limit.Tactics.Subst
+-- import «Calculus_21».Limit.Continuity.Elementary
 
 
 /-! # Derivative Calculation Rules -/
@@ -17,7 +15,7 @@ open RFunction (diff)
 variable {k x₀ : ℝ} {f g : RFunction}
 
 theorem DerivExprRule.smul
-  : ∀ x, ↑(diff ((k : ℝ') • f) x) =. the k * D f x
+  : D (fun x ↦ ↑'k * f x) =. (fun x ↦ the k * D f x)
 := script
   intro x₀
   calc

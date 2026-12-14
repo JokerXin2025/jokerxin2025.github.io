@@ -5,8 +5,6 @@
 -/
 
 import «Calculus_21».Derivative.Tactics.Rules
-import «Calculus_21».Limit.Tactics.Equiv
-import «Calculus_21».Limit.Tactics.Subst
 
 
 namespace Calculus_21

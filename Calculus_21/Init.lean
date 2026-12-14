@@ -16,8 +16,14 @@ import Mathlib.Tactic.DefEqTransformations
 --==============================================================================--
 
 
-/-- The `λ.` notation represents the eta-expansion, namely `fun x ↦ f x`. -/
-notation:max "λ." f:max => (f ·)
+/-- The `λk.f` notation represents the eta-expansion `fun k ↦ f k`. -/
+notation:max "λk." f:max => fun k ↦ f k
+
+/-- The `λn.f` notation represents the eta-expansion `fun n ↦ f n`. -/
+notation:max "λn." f:max => fun n ↦ f n
+
+/-- The `λx.f` notation represents the eta-expansion `fun x ↦ f x`. -/
+notation:max "λx." f:max => fun x ↦ f x
 
 
 @[inherit_doc] notation:10000 n "!" => Nat.factorial n

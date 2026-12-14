@@ -24,7 +24,6 @@ instance : PolySystem ℝ' where
 
 derive_poly_system RFunction
 
--- TODO: remove the «» notation
 /-- Exclusive syntax for anonymous RFunctions, where the binder is automatically
 coerced into `ℝ'`.
 
@@ -34,7 +33,7 @@ Examples:
 #check rfun x ↦ Real'.log x + (2 : ℝ') * x
 ```
 -/
-macro "rfun " x:ident " ↦ " «body»:term : term =>
+macro "rfun " x:ident " ↦ " body:term : term =>
   `((fun $x ↦ let $x : ℝ' := $x; $body : RFunction))
 
 instance : Coe RFunction (ℝ' → ℝ') where coe
@@ -95,9 +94,9 @@ noncomputable def restrict (D : Set ℝ) : RFunction :=
   · by grind
   · by grind
 
-#page sub title "Concepts of Real-Valued Function"
+#page sub title { Concepts of Real-Valued Function }
 
-#page sub sub title "Minimum & Maximum"
+#page sub sub title { Minimum & Maximum }
 
 /-- `m` is a minimum point of the real-valued function `f`. That is, `f m ≤ f x`
 holds for all `x ∈ f.domain`. -/
@@ -158,7 +157,7 @@ decl_info isMaximumPointOn {
 }
 
 
-#page sub sub title "Boundedness"
+#page sub sub title { Boundedness }
 
 /-- The real-valued function `f` is bounded. -/
 #page def isBounded : Prop :=
@@ -245,7 +244,7 @@ end RFunction
 
 noncomputable section
 
-#page sub title "Elementary Functions"
+#page sub title { Elementary Functions }
 
 /-- The constant function `C`. -/
 @[reducible]

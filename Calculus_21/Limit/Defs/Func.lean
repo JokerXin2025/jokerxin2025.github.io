@@ -10,9 +10,9 @@ import «Calculus_21».Prelude.RFunction
 
 namespace Calculus_21
 
-#page title "Function Limits"
+#page title { Function Limits }
 
-#page sub title "Function Limit"
+#page sub title { Function Limit }
 
 section
 variable (f : RFunction) (x₀ L : ℝ)
@@ -93,7 +93,7 @@ theorem FuncLimit.locallyNonzero
 end
 
 
-#page sub title "Left Limit & Right Limit"
+#page sub title { Left Limit & Right Limit }
 
 section
 variable (f : RFunction) (x₀ L : ℝ)
@@ -200,7 +200,7 @@ theorem RightLimit.LocallyNeZero
 end
 
 
-#page sub title "Limits at Positive Infinity & Negative Infinity"
+#page sub title { Limits at Positive Infinity & Negative Infinity }
 
 section
 variable (f : RFunction) (L : ℝ)

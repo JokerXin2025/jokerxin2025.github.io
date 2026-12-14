@@ -6,6 +6,7 @@
 
 import «Calculus_21».PolyCalc.LimitValue
 import «Calculus_21».PolyCalc.AsymptoticExpr
+import «Calculus_21».PolyCalc.AsymptoticSyntax
 import «Calculus_21».Limit.Defs
 
 
@@ -36,13 +37,10 @@ def GenericLimitExpr (C P N U : Prop) [laws : GenericLimitExprLaws C P N U]
   else diverg
 
 open Classical in
-def GenericAsymptoticLimitExpr {𝕒 : LimitPosition}
-    (F : AsymptoticExpr 𝕒) (C P N U : RFunction → Prop)
+def GenericAsymptoticLimitExpr {𝕒 : LimitPosition} {𝕩 : String}
+    (F : AsymptoticExpr 𝕒 𝕩) (C P N U : RFunction → Prop)
     [∀ f, GenericLimitExprLaws (C f) (P f) (N f) (U f)]
     : LimitValue :=
-  match F with
-  | .principal f => GenericLimitExpr (C f) (P f) (N f) (U f)
-  | F =>
     if h : ∃ A : LimitValue, ∀ g ∈ F.sem,
         GenericLimitExpr (C g) (P g) (N g) (U g) = A
     then choose h
@@ -191,7 +189,8 @@ where
   pos_to_infty := sorry -- InftyLimitPosInfty.toInftyLimitInfty
   neg_to_infty := sorry -- InftyLimitNegInfty.toInftyLimitInfty
 
-def LimitExpr (𝕒 : LimitPosition) (F : AsymptoticExpr 𝕒) : LimitValue :=
+private def LimitExpr (𝕒 : LimitPosition) (𝕩 : String)
+    (F : AsymptoticExpr 𝕒 𝕩) : LimitValue :=
   match 𝕒 with
   | .both x₀ =>
       GenericAsymptoticLimitExpr F
@@ -231,15 +230,18 @@ def LimitExpr (𝕒 : LimitPosition) (F : AsymptoticExpr 𝕒) : LimitValue :=
         (InftyLimitInfty ·)
 
 decl_info LimitExpr {
+  names := [ en => "limit expression" ; zh => "极限表达式" ],
   templates := [
-    "common" =>
-      template% ${ r"\lim\limits_{" binder(1,1) r"\to " arg(0) r"}" body(1,1) }$
-    "limit" | zh =>
-      template% { "函数" $ body(1,1) $ "在" $ binder(1,1) r"\to " arg(0) $ "时的极限" }
-  ]
-}
+    "common" => template% ${ r"\lim\limits_{" arg(1) r"\to " arg(0) r"}" arg(2) }$
+    "lim_" => template% ${ r"\lim_{" arg(1) r"\to " arg(0) r"}" arg(2) }$ ] }
 
-notation "lim " => LimitExpr
+syntax "lim " term:arg asymExpr:max : term
+syntax "lim[" ident "]" term:arg asymExpr:max : term
+
+macro_rules
+  | `(lim $𝕒:term $F:asymExpr) => `(LimitExpr $𝕒 "x" (asym[$𝕒] x ↦ $F))
+  | `(lim[$𝕩:ident] $𝕒:term $F:asymExpr) =>
+    `(LimitExpr $𝕒 $(Lean.quote 𝕩.getId.toString) (asym[$𝕒] $𝕩 ↦ $F))
 
 end
 
@@ -247,253 +249,249 @@ section
 variable {f : RFunction} {x₀ L : ℝ}
 
 lemma FuncLimit.lim
-  : FuncLimit f x₀ L → lim x₀ f = the L
+  : FuncLimit f x₀ L → lim x₀ (f x) = the L
 := sorry
 
 lemma FuncLimitPosInfty.lim
-  : FuncLimitPosInfty f x₀ → lim x₀ f = pos_infty
+  : FuncLimitPosInfty f x₀ → lim x₀ (f x) = pos_infty
 := sorry
 
 lemma FuncLimitNegInfty.lim
-  : FuncLimitNegInfty f x₀ → lim x₀ f = neg_infty
+  : FuncLimitNegInfty f x₀ → lim x₀ (f x) = neg_infty
 := sorry
 
 lemma FuncLimitInfty.lim
-  : FuncLimitInfty f x₀ → lim x₀ f =. infty
+  : FuncLimitInfty f x₀ → lim x₀ (f x) =. infty
 := sorry
 
 lemma RFunction.divergesAt.lim
-  : f.divergesAt x₀ → lim x₀ f =. diverg
+  : f.divergesAt x₀ → lim x₀ (f x) =. diverg
 := sorry
 
 lemma LeftLimit.lim
-  : LeftLimit f x₀ L → lim x₀⁻ f = the L
+  : LeftLimit f x₀ L → lim x₀⁻ (f x) = the L
 := sorry
 
 lemma LeftLimitPosInfty.lim
-  : LeftLimitPosInfty f x₀ → lim x₀⁻ f = pos_infty
+  : LeftLimitPosInfty f x₀ → lim x₀⁻ (f x) = pos_infty
 := sorry
 
 lemma LeftLimitNegInfty.lim
-  : LeftLimitNegInfty f x₀ → lim x₀⁻ f = neg_infty
+  : LeftLimitNegInfty f x₀ → lim x₀⁻ (f x) = neg_infty
 := sorry
 
 lemma LeftLimitInfty.lim
-  : LeftLimitInfty f x₀ → lim x₀⁻ f =. infty
+  : LeftLimitInfty f x₀ → lim x₀⁻ (f x) =. infty
 := sorry
 
 lemma RFunction.leftDivergesAt.lim
-  : f.leftDivergesAt x₀ → lim x₀⁻ f =. diverg
+  : f.leftDivergesAt x₀ → lim x₀⁻ (f x) =. diverg
 := sorry
 
 lemma RightLimit.lim
-  : RightLimit f x₀ L → lim x₀⁺ f = the L
+  : RightLimit f x₀ L → lim x₀⁺ (f x) = the L
 := sorry
 
 lemma RightLimitPosInfty.lim
-  : RightLimitPosInfty f x₀ → lim x₀⁺ f = pos_infty
+  : RightLimitPosInfty f x₀ → lim x₀⁺ (f x) = pos_infty
 := sorry
 
 lemma RightLimitNegInfty.lim
-  : RightLimitNegInfty f x₀ → lim x₀⁺ f = neg_infty
+  : RightLimitNegInfty f x₀ → lim x₀⁺ (f x) = neg_infty
 := sorry
 
 lemma RightLimitInfty.lim
-  : RightLimitInfty f x₀ → lim x₀⁺ f =. infty
+  : RightLimitInfty f x₀ → lim x₀⁺ (f x) =. infty
 := sorry
 
 lemma RFunction.rightDivergesAt.lim
-  : f.rightDivergesAt x₀ → lim x₀⁺ f =. diverg
+  : f.rightDivergesAt x₀ → lim x₀⁺ (f x) =. diverg
 := sorry
 
 lemma PosInftyLimit.lim
-  : PosInftyLimit f L → lim +∞ f = the L
+  : PosInftyLimit f L → lim +∞ (f x) = the L
 := sorry
 
 lemma PosInftyLimitPosInfty.lim
-  : PosInftyLimitPosInfty f → lim +∞ f = pos_infty
+  : PosInftyLimitPosInfty f → lim +∞ (f x) = pos_infty
 := sorry
 
 lemma PosInftyLimitNegInfty.lim
-  : PosInftyLimitNegInfty f → lim +∞ f = neg_infty
+  : PosInftyLimitNegInfty f → lim +∞ (f x) = neg_infty
 := sorry
 
 lemma PosInftyLimitInfty.lim
-  : PosInftyLimitInfty f → lim +∞ f =. infty
+  : PosInftyLimitInfty f → lim +∞ (f x) =. infty
 := sorry
 
 lemma RFunction.divergesAtPosInfty.lim
-  : f.divergesAtPosInfty → lim +∞ f =. diverg
+  : f.divergesAtPosInfty → lim +∞ (f x) =. diverg
 := sorry
 
 lemma NegInftyLimit.lim
-  : NegInftyLimit f L → lim -∞ f = the L
+  : NegInftyLimit f L → lim -∞ (f x) = the L
 := sorry
 
 lemma NegInftyLimitPosInfty.lim
-  : NegInftyLimitPosInfty f → lim -∞ f = pos_infty
+  : NegInftyLimitPosInfty f → lim -∞ (f x) = pos_infty
 := sorry
 
 lemma NegInftyLimitNegInfty.lim
-  : NegInftyLimitNegInfty f → lim -∞ f = neg_infty
+  : NegInftyLimitNegInfty f → lim -∞ (f x) = neg_infty
 := sorry
 
 lemma NegInftyLimitInfty.lim
-  : NegInftyLimitInfty f → lim -∞ f =. infty
+  : NegInftyLimitInfty f → lim -∞ (f x) =. infty
 := sorry
 
 lemma RFunction.divergesAtNegInfty.lim
-  : f.divergesAtNegInfty → lim -∞ f =. diverg
+  : f.divergesAtNegInfty → lim -∞ (f x) =. diverg
 := sorry
 
 lemma InftyLimit.lim
-  : InftyLimit f L → lim ∞ f = the L
+  : InftyLimit f L → lim ∞ (f x) = the L
 := sorry
 
 lemma InftyLimitPosInfty.lim
-  : InftyLimitPosInfty f → lim ∞ f = pos_infty
+  : InftyLimitPosInfty f → lim ∞ (f x) = pos_infty
 := sorry
 
 lemma InftyLimitNegInfty.lim
-  : InftyLimitNegInfty f → lim ∞ f = neg_infty
+  : InftyLimitNegInfty f → lim ∞ (f x) = neg_infty
 := sorry
 
 lemma InftyLimitInfty.lim
-  : InftyLimitInfty f → lim ∞ f =. infty
+  : InftyLimitInfty f → lim ∞ (f x) =. infty
 := sorry
 
 lemma RFunction.divergesAtInfty.lim
-  : f.divergesAtInfty → lim ∞ f =. diverg
+  : f.divergesAtInfty → lim ∞ (f x) =. diverg
 := sorry
 
 lemma FuncLimit_of_lim
-  : lim x₀ f = the L → FuncLimit f x₀ L
+  : lim x₀ (f x) = the L → FuncLimit f x₀ L
 := sorry
 
 lemma FuncLimitPosInfty_of_lim
-  : lim x₀ f = pos_infty → FuncLimitPosInfty f x₀
+  : lim x₀ (f x) = pos_infty → FuncLimitPosInfty f x₀
 := sorry
 
 lemma FuncLimitNegInfty_of_lim
-  : lim x₀ f = neg_infty → FuncLimitNegInfty f x₀
+  : lim x₀ (f x) = neg_infty → FuncLimitNegInfty f x₀
 := sorry
 
 lemma FuncLimitInfty_of_lim
-  : lim x₀ f =. infty → FuncLimitInfty f x₀
+  : lim x₀ (f x) =. infty → FuncLimitInfty f x₀
 := sorry
 
 lemma divergesAt_of_lim
-  : lim x₀ f =. diverg → f.divergesAt x₀
+  : lim x₀ (f x) =. diverg → f.divergesAt x₀
 := sorry
 
 lemma LeftLimit_of_lim
-  : lim x₀⁻ f = the L → LeftLimit f x₀ L
+  : lim x₀⁻ (f x) = the L → LeftLimit f x₀ L
 := sorry
 
 lemma LeftLimitPosInfty_of_lim
-  : lim x₀⁻ f = pos_infty → LeftLimitPosInfty f x₀
+  : lim x₀⁻ (f x) = pos_infty → LeftLimitPosInfty f x₀
 := sorry
 
 lemma LeftLimitNegInfty_of_lim
-  : lim x₀⁻ f = neg_infty → LeftLimitNegInfty f x₀
+  : lim x₀⁻ (f x) = neg_infty → LeftLimitNegInfty f x₀
 := sorry
 
 lemma LeftLimitInfty_of_lim
-  : lim x₀⁻ f =. infty → LeftLimitInfty f x₀
+  : lim x₀⁻ (f x) =. infty → LeftLimitInfty f x₀
 := sorry
 
 lemma leftDivergesAt_of_lim
-  : lim x₀⁻ f =. diverg → f.leftDivergesAt x₀
+  : lim x₀⁻ (f x) =. diverg → f.leftDivergesAt x₀
 := sorry
 
 lemma RightLimit_of_lim
-  : lim x₀⁺ f = the L → RightLimit f x₀ L
+  : lim x₀⁺ (f x) = the L → RightLimit f x₀ L
 := sorry
 
 lemma RightLimitPosInfty_of_lim
-  : lim x₀⁺ f = pos_infty → RightLimitPosInfty f x₀
+  : lim x₀⁺ (f x) = pos_infty → RightLimitPosInfty f x₀
 := sorry
 
 lemma RightLimitNegInfty_of_lim
-  : lim x₀⁺ f = neg_infty → RightLimitNegInfty f x₀
+  : lim x₀⁺ (f x) = neg_infty → RightLimitNegInfty f x₀
 := sorry
 
 lemma RightLimitInfty_of_lim
-  : lim x₀⁺ f =. infty → RightLimitInfty f x₀
+  : lim x₀⁺ (f x) =. infty → RightLimitInfty f x₀
 := sorry
 
 lemma rightDivergesAt_of_lim
-  : lim x₀⁺ f =. diverg → f.rightDivergesAt x₀
+  : lim x₀⁺ (f x) =. diverg → f.rightDivergesAt x₀
 := sorry
 
 lemma PosInftyLimit_of_lim
-  : lim +∞ f = the L → PosInftyLimit f L
+  : lim +∞ (f x) = the L → PosInftyLimit f L
 := sorry
 
 lemma PosInftyLimitPosInfty_of_lim
-  : lim +∞ f = pos_infty → PosInftyLimitPosInfty f
+  : lim +∞ (f x) = pos_infty → PosInftyLimitPosInfty f
 := sorry
 
 lemma PosInftyLimitNegInfty_of_lim
-  : lim +∞ f = neg_infty → PosInftyLimitNegInfty f
+  : lim +∞ (f x) = neg_infty → PosInftyLimitNegInfty f
 := sorry
 
 lemma PosInftyLimitInfty_of_lim
-  : lim +∞ f =. infty → PosInftyLimitInfty f
+  : lim +∞ (f x) =. infty → PosInftyLimitInfty f
 := sorry
 
 lemma divergesAtPosInfty_of_lim
-  : lim +∞ f =. diverg → f.divergesAtPosInfty
+  : lim +∞ (f x) =. diverg → f.divergesAtPosInfty
 := sorry
 
 lemma NegInftyLimit_of_lim
-  : lim -∞ f = the L → NegInftyLimit f L
+  : lim -∞ (f x) = the L → NegInftyLimit f L
 := sorry
 
 lemma NegInftyLimitPosInfty_of_lim
-  : lim -∞ f = pos_infty → NegInftyLimitPosInfty f
+  : lim -∞ (f x) = pos_infty → NegInftyLimitPosInfty f
 := sorry
 
 lemma NegInftyLimitNegInfty_of_lim
-  : lim -∞ f = neg_infty → NegInftyLimitNegInfty f
+  : lim -∞ (f x) = neg_infty → NegInftyLimitNegInfty f
 := sorry
 
 lemma NegInftyLimitInfty_of_lim
-  : lim -∞ f =. infty → NegInftyLimitInfty f
+  : lim -∞ (f x) =. infty → NegInftyLimitInfty f
 := sorry
 
 lemma divergesAtNegInfty_of_lim
-  : lim -∞ f =. diverg → f.divergesAtNegInfty
+  : lim -∞ (f x) =. diverg → f.divergesAtNegInfty
 := sorry
 
 lemma InftyLimit_of_lim
-  : lim ∞ f = the L → InftyLimit f L
+  : lim ∞ (f x) = the L → InftyLimit f L
 := sorry
 
 lemma InftyLimitPosInfty_of_lim
-  : lim ∞ f = pos_infty → InftyLimitPosInfty f
+  : lim ∞ (f x) = pos_infty → InftyLimitPosInfty f
 := sorry
 
 lemma InftyLimitNegInfty_of_lim
-  : lim ∞ f = neg_infty → InftyLimitNegInfty f
+  : lim ∞ (f x) = neg_infty → InftyLimitNegInfty f
 := sorry
 
 lemma InftyLimitInfty_of_lim
-  : lim ∞ f =. infty → InftyLimitInfty f
+  : lim ∞ (f x) =. infty → InftyLimitInfty f
 := sorry
 
 lemma divergesAtInfty_of_lim
-  : lim ∞ f =. diverg → f.divergesAtInfty
+  : lim ∞ (f x) =. diverg → f.divergesAtInfty
 := sorry
 
 end
 
-section
-variable (f : RFunction) (𝕒 : LimitPosition)
-
-class AutoLimit (cond : outParam Prop) (val : outParam ℝ) where
-  eq : cond → lim 𝕒 f = the val
-
-end
+class AutoContinuousLimit (f : RFunction) (𝕒 : LimitPosition)
+    (cond : outParam Prop) (val : outParam ℝ) where
+  eq : cond → lim 𝕒 (f x) = the val
 
 end Calculus_21

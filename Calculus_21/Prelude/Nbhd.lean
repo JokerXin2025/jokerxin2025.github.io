@@ -9,11 +9,10 @@ import «Calculus_21».Init
 
 namespace Calculus_21
 
-#page title "Neighborhood"
+#page title { Neighborhood }
 
 /-- The open neighborhood of `x₀` with radius `δ`. -/
-@[reducible]
-#page def Nbho (x₀ δ : ℝ) : Set ℝ := {x | x₀ - δ < x ∧ x < x₀ + δ}
+@[reducible] def Nbho (x₀ δ : ℝ) : Set ℝ := {x | x₀ - δ < x ∧ x < x₀ + δ}
 
 decl_info Nbho {
   names := [ zh => "（开）邻域" ; en => "(open) neighborhood" ],
@@ -30,8 +29,7 @@ decl_info Nbho {
 }
 
 /-- The deleted neighborhood of `x₀` with radius `δ`. -/
-@[reducible]
-#page def Nbhd (x₀ δ : ℝ) : Set ℝ := {x | (x₀ - δ) < x ∧ x < (x₀ + δ) ∧ x ≠ x₀}
+@[reducible] def Nbhd (x₀ δ : ℝ) : Set ℝ := {x | (x₀ - δ) < x ∧ x < (x₀ + δ) ∧ x ≠ x₀}
 
 decl_info Nbhd {
   names := [ zh => "去心邻域" ; en => "deleted neighborhood" ],

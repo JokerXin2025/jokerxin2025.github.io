@@ -17,34 +17,45 @@ inductive LimitValue
 | posInfty
 | negInfty
 | unsignedInfty
-| divergence
+| diverg
 | unknown
 
-instance : Coe ℝ' LimitValue where coe := fun
-| .val a  => .finite a
-| .undef  => .divergence
+decl_info names LimitValue.finite + [
+  en => "finite value (LimitValue)" ; zh => "有限值 (LimitValue)" ]
+decl_info names LimitValue.posInfty + [
+  en => "positive infinity (LimitValue)" ; zh => "正无穷 (LimitValue)" ]
+decl_info names LimitValue.negInfty + [
+  en => "negative infinity (LimitValue)" ; zh => "负无穷 (LimitValue)" ]
+decl_info names LimitValue.unsignedInfty + [
+  en => "infinity (LimitValue)" ; zh => "无穷 (LimitValue)" ]
+decl_info names LimitValue.diverg + [
+  en => "divergence (LimitValue)" ; zh => "发散 (LimitValue)" ]
+decl_info names LimitValue.unknown + [
+  en => "unknown value (LimitValue)" ; zh => "未知值 (LimitValue)" ]
 
 decl_info wrapper LimitValue.finite 0
 decl_info templates LimitValue.posInfty + [
-  "common" => template%:100 ${ r"+\infty" }$
-]
+  "common" => template% ${ r"+\infty" }$ ]
 decl_info templates LimitValue.negInfty + [
-  "common" => template%:100 ${ r"+\infty" }$
-]
+  "common" => template% ${ r"+\infty" }$ ]
 decl_info templates LimitValue.unsignedInfty + [
-  "common" => template%:100 ${ r"\infty" }$
-]
-decl_info templates LimitValue.divergence + [
-  "common" | zh => template% { "发散" }
-]
+  "common" => template% ${ r"\infty" }$ ]
+decl_info templates LimitValue.diverg + [
+  "diverg" | en => template% { "divergence" }
+  "diverg" | zh => template% { "发散" } ]
 decl_info templates LimitValue.unknown + [
-  "common" => template%:100 { "?" }
-]
+  "?" => template% { "?" }
+  "unknown" | en => template% { "unknown" }
+  "unknown" | zh => template% { "未知" } ]
+
+instance : Coe ℝ' LimitValue where coe := fun
+| .val a  => .finite a
+| .undef  => .diverg
 
 namespace LimitValue
 
 inductive fallbackCore : LimitValue → LimitValue → Prop
-| infty_divergence : fallbackCore .unsignedInfty .divergence
+| infty_divergence : fallbackCore .unsignedInfty .diverg
 | pos_infty_infty : fallbackCore .posInfty .unsignedInfty
 | neg_infty_infty : fallbackCore .negInfty .unsignedInfty
 | unknown (A : LimitValue) : fallbackCore A .unknown
@@ -55,6 +66,7 @@ def isProper : LimitValue → Prop
 
 instance : PolySystem LimitValue where
   fallbackCore := fallbackCore
+derive_poly_system ℝ → LimitValue
 
 instance : PolySystemWithTop LimitValue where
   top := .unknown
@@ -71,7 +83,7 @@ instance : PolySystemWithProperCtor LimitValue ℝ where
 notation "pos_infty"  => LimitValue.posInfty
 notation "neg_infty"  => LimitValue.negInfty
 notation "infty"      => LimitValue.unsignedInfty
-notation "diverg"     => LimitValue.divergence
+notation "diverg"     => LimitValue.diverg
 
 instance : Add LimitValue where add
 | the a, the b          => the (a + b)
@@ -191,18 +203,142 @@ theorem mul_comm
   | rfl
   | exact congrArg the <| mul_comm _ _
 
-set_option maxHeartbeats 400000 in
--- Enumerating all 216 constructor triples and their sign branches.
+private lemma neg_neg
+  : -(-A) = A
+:= by
+  cases A <;> first
+  | rfl
+  | exact congrArg the <| _root_.neg_neg _
+
+private lemma unknown_mul
+  : unknown * A = unknown
+:= by
+  cases A <;> rfl
+
+private lemma not_isProper_neg {A : LimitValue} (hA : ¬ A.isProper)
+  : ¬ (-A).isProper
+:= by
+  cases A <;> trivial
+
+private lemma not_isProper_mul_right {A B : LimitValue} (hB : ¬ B.isProper)
+  : ¬ (A * B).isProper
+:= by
+  cases B <;> first
+  | exact (hB trivial).elim
+  | cases A <;> first
+    | trivial
+    | (dsimp only [HMul.hMul, Mul.mul]; split_ifs <;> trivial)
+
+private lemma not_isProper_mul_left {A B : LimitValue} (hA : ¬ A.isProper)
+  : ¬ (A * B).isProper
+:= by
+  rw [mul_comm]
+  exact not_isProper_mul_right hA
+
+private lemma finite_mul_of_pos {a : ℝ} (ha : a > 0) {B : LimitValue} (hB : ¬ B.isProper)
+  : the a * B = B
+:= by
+  have hne : a ≠ 0 := ha.ne'
+  cases B <;> first
+  | exact (hB trivial).elim
+  | rfl
+  | simp [HMul.hMul, Mul.mul, ha, hne]
+
+private lemma finite_mul_of_neg {a : ℝ} (ha : a < 0) {B : LimitValue} (hB : ¬ B.isProper)
+  : the a * B = -B
+:= by
+  have ha' : ¬ a > 0 := not_lt.mpr ha.le
+  have hne : a ≠ 0 := ha.ne
+  cases B <;> first
+  | exact (hB trivial).elim
+  | rfl
+  | simp [HMul.hMul, Mul.mul, Neg.neg, ha, ha', hne]
+
+private lemma zero_mul_of_not_isProper {B : LimitValue} (hB : ¬ B.isProper)
+  : the (0 : ℝ) * B = unknown
+:= by
+  cases B <;> first
+  | exact (hB trivial).elim
+  | rfl
+  | simp [HMul.hMul, Mul.mul]
+
+private lemma eq_finite_or_not_isProper (A : LimitValue)
+  : (∃ a : ℝ, A = the a) ∨ ¬ A.isProper
+:= by
+  cases A with
+  | finite a => exact .inl ⟨a, rfl⟩
+  | _ => exact .inr not_false
+
+private lemma neg_mul_of_not_isProper {B : LimitValue} (hB : ¬ B.isProper) (C : LimitValue)
+  : (-B) * C = -(B * C)
+:= by
+  have hB' : ¬ (-B).isProper := not_isProper_neg hB
+  rcases eq_finite_or_not_isProper C with ⟨c, rfl⟩ | hC
+  · rw [mul_comm (-B), mul_comm B]
+    rcases lt_trichotomy c 0 with hc | rfl | hc
+    · rw [finite_mul_of_neg hc hB', finite_mul_of_neg hc hB]
+    · rw [zero_mul_of_not_isProper hB', zero_mul_of_not_isProper hB]; rfl
+    · rw [finite_mul_of_pos hc hB', finite_mul_of_pos hc hB]
+  · cases B <;> first
+    | exact (hB trivial).elim
+    | cases C <;> first
+      | exact (hC trivial).elim
+      | rfl
+
+private lemma finite_mul_assoc (a : ℝ) (B C : LimitValue)
+  : (the a * B) * C = the a * (B * C)
+:= by
+  rcases eq_finite_or_not_isProper B with ⟨b, rfl⟩ | hB
+  · rcases eq_finite_or_not_isProper C with ⟨c, rfl⟩ | hC
+    · exact congrArg the <| _root_.mul_assoc a b c
+    · have hBC : ¬ (the b * C).isProper := not_isProper_mul_right hC
+      change the (a * b) * C = the a * (the b * C)
+      rcases lt_trichotomy a 0 with ha | rfl | ha
+      · rw [finite_mul_of_neg ha hBC]
+        rcases lt_trichotomy b 0 with hb | rfl | hb
+        · rw [finite_mul_of_pos (mul_pos_of_neg_of_neg ha hb) hC,
+              finite_mul_of_neg hb hC, neg_neg]
+        · rw [mul_zero, zero_mul_of_not_isProper hC]; rfl
+        · rw [finite_mul_of_neg (mul_neg_of_neg_of_pos ha hb) hC,
+              finite_mul_of_pos hb hC]
+      · rw [zero_mul, zero_mul_of_not_isProper hC, zero_mul_of_not_isProper hBC]
+      · rw [finite_mul_of_pos ha hBC]
+        rcases lt_trichotomy b 0 with hb | rfl | hb
+        · rw [finite_mul_of_neg (mul_neg_of_pos_of_neg ha hb) hC,
+              finite_mul_of_neg hb hC]
+        · rw [mul_zero]
+        · rw [finite_mul_of_pos (mul_pos ha hb) hC,
+              finite_mul_of_pos hb hC]
+  · have hBC : ¬ (B * C).isProper := not_isProper_mul_left hB
+    rcases lt_trichotomy a 0 with ha | rfl | ha
+    · rw [finite_mul_of_neg ha hB, finite_mul_of_neg ha hBC, neg_mul_of_not_isProper hB]
+    · rw [zero_mul_of_not_isProper hB, unknown_mul, zero_mul_of_not_isProper hBC]
+    · rw [finite_mul_of_pos ha hB, finite_mul_of_pos ha hBC]
+
+private lemma assoc_mid {X : LimitValue} (h : ∀ B C, (X * B) * C = X * (B * C))
+    (A C : LimitValue)
+  : (A * X) * C = A * (X * C)
+:= by
+  rw [mul_comm A X, h, mul_comm A C, ← h, mul_comm _ A]
+
+private lemma assoc_right {X : LimitValue} (h : ∀ B C, (X * B) * C = X * (B * C))
+    (A B : LimitValue)
+  : (A * B) * X = A * (B * X)
+:= by
+  rw [mul_comm (A * B) X, mul_comm A B, ← h, mul_comm X B, mul_comm _ A]
+
 theorem mul_assoc
   : (A * B) * C = A * (B * C)
 := by
-  have h₁ : ∀ {a b : ℝ}, a * b > 0 ↔ 0 < a ∧ 0 < b ∨ a < 0 ∧ b < 0 := mul_pos_iff
-  have h₂ : ∀ {a b : ℝ}, a * b < 0 ↔ 0 < a ∧ b < 0 ∨ a < 0 ∧ 0 < b := mul_neg_iff
-  cases A <;> cases B <;> cases C
-  all_goals try exact congrArg the <| mul_assoc _ _ _
-  all_goals dsimp only [HMul.hMul, Mul.mul] at h₁ h₂ ⊢
-  all_goals dsimp only [PolySystemWithProperCtor.ctor, PolySystemWithTop.top]
-  all_goals grind
+  cases A with
+  | finite a => exact finite_mul_assoc a B C
+  | _ =>
+    cases B with
+    | finite b => exact assoc_mid (finite_mul_assoc b) _ C
+    | _ =>
+      cases C with
+      | finite c => exact assoc_right (finite_mul_assoc c) _ _
+      | _ => rfl
 
 noncomputable instance : CommSemigroup LimitValue where
   mul := Mul.mul

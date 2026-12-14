@@ -7,11 +7,10 @@
 import «Calculus_21».Prelude.Real'
 
 
-#page title "Sequence Limits"
+#page title { Sequence Limits }
 
 
-#page sub title (label := "SeqLimitDefs")
-"Definition"
+#page sub title (label := SeqLimitDefs) { Definition }
 
 /-
 section
@@ -34,8 +33,7 @@ def RSequence.diverges : Prop :=
 end
 
 
-#page sub title (label := "SeqLimitProps")
-"Basic Properties"
+#page sub title (label := SeqLimitProps) { Basic Properties }
 
 section
 variable {L₁ L₂ : ℝ} {Da Db : NSet} (a : RSequence Da) (b : RSequence Db)

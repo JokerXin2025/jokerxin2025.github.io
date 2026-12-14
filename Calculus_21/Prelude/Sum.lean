@@ -271,11 +271,12 @@ end Real'
 
 noncomputable section
 
-/-- The finite sum of a real function `f` over integer indices in `[a, b]`. -/
-def sum (a b : ℕ) (f : RSequence) : ℝ' :=
-  ∑ k ∈ Finset.Icc a b, f k
+def FiniteSum (f : RSequence) (a b : ℕ) : ℝ' :=
+  match b with
+  | 0 => if a = 0 then f 0 else 0
+  | b + 1 => FiniteSum f a b + if a ≤ b + 1 then f (b + 1) else 0
 
-decl_info sum {
+decl_info FiniteSum {
   names := [ zh => "有限求和" ; en => "finite sum" ],
   templates := [
     "common" =>
@@ -287,81 +288,49 @@ decl_info sum {
   ]
 }
 
-/-- Notation `Σ[a,b] f` for the finite sum of `a : RSequence` over integer indices in `[a, b]`. -/
-notation "Σ" "[" a "," b "]" => sum a b
+notation:max "Σ" "[" a "," b "]" f:arg => FiniteSum f a b
 
-namespace sum
+namespace FiniteSum
 variable {a b c d : ℕ} {f g : RSequence}
 
-theorem congr
-    (h_eq : ∀ k ∈ Finset.Icc a b, f k = g k)
-  : Σ[a,b] f = Σ[a,b] g
-:= by
-  unfold sum
-  exact Finset.sum_congr rfl h_eq
-
-theorem congr'
+#page theorem congr
     (h_eq : ∀ k : ℕ, a ≤ k → k ≤ b → f k = g k)
-  : Σ[a,b] f = Σ[a,b] g
-:= congr fun k hk => h_eq k (Finset.mem_Icc.mp hk).1 (Finset.mem_Icc.mp hk).2
+  : Σ[a,b] λk.f = Σ[a,b] λk.g
+:= sorry
 
 @[simp]
-theorem of_null (h : a > b)
-  : Σ[a,b] f = 0
-:= by
-  unfold sum
-  rw [Finset.Icc_eq_empty_of_lt h]
-  rfl
+#page theorem of_null
+    (h_ab : a > b)
+  : Σ[a,b] λk.f = 0
+:= sorry
 
 @[simp]
-theorem of_singleton
-  : Σ[a,a] f = f a
+#page theorem of_singleton
+  : Σ[a,a] λk.f = f a
 := sorry
 
-theorem of_pair
-  : Σ[a,a+1] f = f a + f (a + 1)
+#page theorem of_pair
+  : Σ[a,a+1] λk.f = f a + f (a + 1)
 := sorry
 
-theorem succ_left (h : a ≤ b)
-  : Σ[a,b] f = f a + Σ[a + 1,b] f
+#page theorem succ_left
+    (h_ab : a ≤ b)
+  : Σ[a,b] λk.f = f a + Σ[a+1,b] λk.f
 := sorry
 
-theorem succ_right (h : a ≤ b + 1)
-  : Σ[a,b + 1] f = Σ[a,b] f + f (b + 1)
+#page theorem succ_right
+    (h_ab : a ≤ b + 1)
+  : Σ[a,b+1] λk.f = Σ[a,b] λk.f + f (b + 1)
 := sorry
 
-theorem split (hab : a ≤ b + 1) (hbc : b ≤ c)
-  : Σ[a,c] f = Σ[a,b] f + Σ[b + 1,c] f
-:= by
-  unfold sum
-  have hdis : Disjoint (Finset.Icc a b) (Finset.Icc (b + 1) c) := by
-    rw [Finset.disjoint_left]
-    intro x hx₁ hx₂
-    rw [Finset.mem_Icc] at hx₁ hx₂
-    omega
-  rw [show Finset.Icc a c = Finset.Icc a b ∪ Finset.Icc (b + 1) c by
-    ext x
-    rw [Finset.mem_union, Finset.mem_Icc, Finset.mem_Icc, Finset.mem_Icc]
-    constructor
-    · intro hx
-      by_cases hb : x ≤ b
-      · exact Or.inl ⟨hx.1, hb⟩
-      · exact Or.inr ⟨by omega, hx.2⟩
-    · rintro (hx | hx)
-      · exact ⟨hx.1, le_trans hx.2 hbc⟩
-      · exact ⟨le_trans hab hx.1, hx.2⟩]
-  rw [Finset.sum_union hdis]
-
-/-- When all values in `[a, b]` are defined, the `ℝ'` sum reduces to the `ℝ` sum. -/
-theorem eq_vals (h : ∀ k ∈ Finset.Icc a b, (f k).isDefined)
-  : Σ[a,b] f = ((∑ k ∈ Finset.Icc a b, (f k).toReal : ℝ) : ℝ') :=
-  Real'.sum_eq_val_sum_toReal h
+#page theorem split
+    (h_ab : a ≤ b + 1) (h_bc : b ≤ c)
+  : Σ[a,c] λk.f = Σ[a,b] λk.f + Σ[b+1,c] λk.f
+:= sorry
 
 /-- The sum is defined iff `f` is defined at all integer points of `[a, b]`. -/
 theorem isDefined_iff
-  : (Σ[a,b] f).isDefined ↔ ∀ k ∈ Finset.Icc a b, (f k).isDefined := by
-  unfold sum
-  exact Real'.sum_isDefined_iff_finset
+  : (Σ[a,b] f).isDefined ↔ ∀ k ∈ Finset.Icc a b, (f k).isDefined := sorry
 
 /-
 /-- The sum is defined iff all integer points of `[a, b]` lie in `f.domain`. -/
@@ -384,11 +353,7 @@ theorem eq_undef_iff
 
 /-- The sum of the zero function is zero. -/
 @[simp]
-theorem zero : Σ[a,b] (fun _ ↦ 0) = 0 := by
-  unfold sum
-  apply Finset.sum_eq_zero
-  intro k hk
-  aesop
+theorem zero : Σ[a,b] (fun _ ↦ 0) = 0 := sorry
 
 /-
 /-- The sum of the constant function `Const c` over `[a, b]`. -/
@@ -405,153 +370,66 @@ theorem const (h : a ≤ b + 1) (c : ℝ)
   rw [hnn]
 -/
 
-/-- Linearity of the finite sum: addition. -/
-theorem add
-  : Σ[a,b] (f + g) = Σ[a,b] f + Σ[a,b] g
-:= by
-  unfold sum
-  simp only [Pi.add_apply, Finset.sum_add_distrib]
+#page theorem smul (C : ℝ)
+  : Σ[a,b] (fun x ↦ ↑'C * f x) = ↑'C * Σ[a,b] λk.f
+:= sorry
 
-/-- Linearity of the finite sum: negation. -/
-theorem neg
-  : Σ[a,b] (-f) = - Σ[a,b] f
-:= by
-  unfold sum
-  change (∑ k ∈ Finset.Icc a b, Real'.negAddMonoidHom (f k))
-      = Real'.negAddMonoidHom (∑ k ∈ Finset.Icc a b, f k)
-  rw [map_sum Real'.negAddMonoidHom]
+#page theorem smul' (C : ℝ)
+  : Σ[a,b] (fun x ↦ f x * ↑'C) = ↑'C * Σ[a,b] λk.f
+:= sorry
 
-/-- Linearity of the finite sum: subtraction. -/
-theorem sub
-  : Σ[a,b] (f - g) = Σ[a,b] f - Σ[a,b] g
-:= by
-  unfold sum
-  calc
-    (∑ k ∈ Finset.Icc a b, (f - g) k)
-        = (∑ k ∈ Finset.Icc a b, (f k + -g k)) := by
-          apply Finset.sum_congr rfl
-          intro k hk
-          rfl
-    _   = (∑ k ∈ Finset.Icc a b, f k) + (∑ k ∈ Finset.Icc a b, -g k) :=
-          Finset.sum_add_distrib
-    _   = (∑ k ∈ Finset.Icc a b, f k) - (∑ k ∈ Finset.Icc a b, g k) := by
-          rw [Real'.sub_eq_add_neg]
-          congr 1
-          change (∑ k ∈ Finset.Icc a b, Real'.negAddMonoidHom (g k))
-              = Real'.negAddMonoidHom (∑ k ∈ Finset.Icc a b, g k)
-          rw [map_sum Real'.negAddMonoidHom]
+#page theorem add
+  : Σ[a,b] (fun x ↦ f x + g x) = Σ[a,b] λk.f + Σ[a,b] λk.g
+:= sorry
 
-/-- Pull a finite real scalar out of the finite sum. -/
-theorem smul (C : ℝ)
-  : Σ[a,b] ((C : ℝ') • f) = (C : ℝ') * Σ[a,b] f
-:= by
-  unfold sum
-  change (∑ k ∈ Finset.Icc a b, (Real'.mulLeftAddMonoidHom C) (f k))
-      = (Real'.mulLeftAddMonoidHom C) (∑ k ∈ Finset.Icc a b, f k)
-  rw [map_sum (Real'.mulLeftAddMonoidHom C)]
+#page theorem neg
+  : Σ[a,b] (fun x ↦ - f x) = - Σ[a,b] λk.f
+:= sorry
 
-/-- Pull a finite real scalar out of the finite sum (left multiplication form). -/
-theorem mul_left (C : ℝ)
-  : Σ[a,b] (fun x ↦ (C : ℝ') * f x) = (C : ℝ') * Σ[a,b] f
-:= by
-  unfold sum
-  change (∑ k ∈ Finset.Icc a b, (Real'.mulLeftAddMonoidHom C) (f k))
-      = (Real'.mulLeftAddMonoidHom C) (∑ k ∈ Finset.Icc a b, f k)
-  rw [map_sum (Real'.mulLeftAddMonoidHom C)]
+#page theorem sub
+  : Σ[a,b] (fun x ↦ f x - g x) = Σ[a,b] λk.f - Σ[a,b] λk.g
+:= sorry
 
-/-- Pull a finite real scalar out of the finite sum (right multiplication form). -/
-theorem mul_right (C : ℝ)
-  : Σ[a,b] (fun x ↦ f x * (C : ℝ')) = (Σ[a,b] f) * (C : ℝ')
-:= by
-  unfold sum
-  change (∑ k ∈ Finset.Icc a b, (Real'.mulRightAddMonoidHom C) (f k))
-      = (Real'.mulRightAddMonoidHom C) (∑ k ∈ Finset.Icc a b, f k)
-  rw [map_sum (Real'.mulRightAddMonoidHom C)]
+#page theorem div_const {C : ℝ}
+    (h_C : C ≠ 0)
+  : Σ[a,b] (fun x ↦ f x / ↑'C) = Σ[a,b] λk.f / ↑'C
+:= sorry
 
-/-- Pull a nonzero finite real scalar out of a division inside the finite sum. -/
-theorem div_const (C : ℝ) (hC : C ≠ 0)
-  : Σ[a,b] (fun x ↦ f x / (C : ℝ')) = (Σ[a,b] f) / (C : ℝ')
-:= by
-  unfold sum
-  change (∑ k ∈ Finset.Icc a b, f k * (C : ℝ')⁻¹) = (∑ k ∈ Finset.Icc a b, f k) * (C : ℝ')⁻¹
-  rw [Real'.inv_val_val hC]
-  change (∑ k ∈ Finset.Icc a b, (Real'.mulRightAddMonoidHom (C⁻¹)) (f k))
-      = (Real'.mulRightAddMonoidHom (C⁻¹)) (∑ k ∈ Finset.Icc a b, f k)
-  rw [map_sum (Real'.mulRightAddMonoidHom (C⁻¹))]
+#page theorem mono
+    (h_le : ∀ k : ℕ, a ≤ k → k ≤ b → f k ≤ g k)
+  : Σ[a,b] λk.f ≤ Σ[a,b] λk.g
+:= sorry
 
-theorem mono (h : ∀ k ∈ Finset.Icc a b, f k ≤ g k)
-  : Σ[a,b] f ≤ Σ[a,b] g
-:= by
-  have hf : ∀ k ∈ Finset.Icc a b, (f k).isDefined :=
-    fun k hk => (Real'.isDefined_of_le (h k hk)).1
-  have hg : ∀ k ∈ Finset.Icc a b, (g k).isDefined :=
-    fun k hk => (Real'.isDefined_of_le (h k hk)).2
-  rw [eq_vals hf, eq_vals hg]
-  refine Real'.val_le_val _ _ |>.2 ?_
-  exact Finset.sum_le_sum fun k hk => (Real'.le_iff_toReal.mp (h k hk)).2.2
+#page theorem smono
+    (h_ab : a ≤ b)
+    (h_lt : ∀ k : ℕ, a ≤ k → k ≤ b → f k < g k)
+  : Σ[a,b] λk.f < Σ[a,b] λk.g
+:= sorry
 
-theorem smono (hab : a ≤ b) (h : ∀ k ∈ Finset.Icc a b, f k < g k)
-  : Σ[a,b] f < Σ[a,b] g
-:= by
-  have hf : ∀ k ∈ Finset.Icc a b, (f k).isDefined :=
-    fun k hk => (Real'.isDefined_of_lt (h k hk)).1
-  have hg : ∀ k ∈ Finset.Icc a b, (g k).isDefined :=
-    fun k hk => (Real'.isDefined_of_lt (h k hk)).2
-  rw [eq_vals hf, eq_vals hg]
-  refine Real'.val_lt_val _ _ |>.2 ?_
-  exact Finset.sum_lt_sum_of_nonempty (Finset.nonempty_Icc.mpr hab)
-    fun k hk => (Real'.lt_iff_toReal.mp (h k hk)).2.2
+#page theorem nonneg
+    (h_ge : ∀ k : ℕ, a ≤ k → k ≤ b → f k ≥ 0)
+  : Σ[a,b] λk.f ≥ 0
+:= sorry
 
-/-- Nonnegative values sum to a nonnegative sum. -/
-theorem nonneg (h : ∀ k ∈ Finset.Icc a b, (0 : ℝ') ≤ f k)
-  : (0 : ℝ') ≤ Σ[a,b] f
-:= by
-  have h' : ∀ k ∈ Finset.Icc a b, (rseq f ↦ 0) k ≤ f k := by
-    intro k hk
-    simpa [Real'.val_zero_eq_zero] using h k hk
-  simpa only [zero] using mono (g := f) h'
+#page theorem pos
+    (h_ab : a ≤ b)
+    (h_gt : ∀ k : ℕ, a ≤ k → k ≤ b → f k > 0)
+  : Σ[a,b] λk.f > 0
+:= sorry
 
-theorem pos (hab : a ≤ b) (h : ∀ k ∈ Finset.Icc a b, (0 : ℝ') < f k)
-  : (0 : ℝ') < Σ[a,b] f := by
-  have h' : ∀ k ∈ Finset.Icc a b, (fun _ ↦ 0) k < f k := by
-    intro k hk
-    simpa [Real'.val_zero_eq_zero] using h k hk
-  simpa only [zero] using smono (g := f) hab h'
+#page theorem nonpos
+    (h_le : ∀ k : ℕ, a ≤ k → k ≤ b → f k ≤ 0)
+  : Σ[a,b] λk.f ≤ 0
+:= sorry
 
-theorem nonpos (h : ∀ k ∈ Finset.Icc a b, f k ≤ (0 : ℝ'))
-  : Σ[a,b] f ≤ (0 : ℝ') := by
-  have h' : ∀ k ∈ Finset.Icc a b, f k ≤ (fun _ ↦  0) k := by
-    intro k hk
-    simpa [Real'.val_zero_eq_zero] using h k hk
-  simpa only [zero] using mono (f := f) (g := (fun _ ↦  0)) h'
-
-theorem abs_ineq (h : ∀ k ∈ Finset.Icc a b, (f k).isDefined)
-  : Real'.abs (Σ[a,b] λ.f) ≤ Σ[a,b] (fun x ↦ Real'.abs (f x))
-:= by
-  rw [eq_vals h]
-  rw [Real'.abs_val]
-  have hg : ∀ k ∈ Finset.Icc a b, (Real'.abs (f k)).isDefined := by
-    intro k hk
-    rcases Real'.isDefined_iff_exists_val.mp (h k hk) with ⟨x, hx⟩
-    rw [hx]
-    simp [Real'.abs, Real'.isDefined]
-  rw [eq_vals hg]
-  refine Real'.val_le_val _ _ |>.2 ?_
-  calc
-    |(∑ k ∈ Finset.Icc a b, (f k).toReal : ℝ)|
-        ≤ ∑ k ∈ Finset.Icc a b, |(f k).toReal| := by
-          exact Finset.abs_sum_le_sum_abs _ _
-    _   = ∑ k ∈ Finset.Icc a b, (Real'.abs (f k)).toReal := by
-          apply Finset.sum_congr rfl
-          intro k hk
-          have hv := h k hk
-          rcases Real'.isDefined_iff_exists_val.mp hv with ⟨x, hx⟩
-          rw [hx]
-          simp
+#page theorem abs_ineq
+    (h_isD : ∀ k : ℕ, a ≤ k → k ≤ b → (f k).isDefined)
+  : Real'.abs (Σ[a,b] λk.f) ≤ Σ[a,b] (fun x ↦ Real'.abs (f x))
+:= sorry
 
 /-
 theorem shift_index
-  : Σ[a,b] λ.f = Σ[a+d,b+d] (fun x ↦ f (x - d))
+  : Σ[a,b] λk.f = Σ[a+d,b+d] (fun x ↦ f (x - d))
 := by
   unfold sum
   exact Finset.sum_nbij' (s := Finset.Icc a b) (t := Finset.Icc (a + d) (b + d))
@@ -567,7 +445,7 @@ theorem shift_index
       exact congrArg f (by norm_num))
 
 theorem shift_index'
-  : Σ[a,b] λ.f = Σ[a-d,b-d] (fun x ↦ f (x + d))
+  : Σ[a,b] λk.f = Σ[a-d,b-d] (fun x ↦ f (x + d))
 := by
   unfold sum
   exact Finset.sum_nbij' (s := Finset.Icc a b) (t := Finset.Icc (a - d) (b - d))
@@ -583,7 +461,7 @@ theorem shift_index'
       exact congrArg f (by norm_num))
 
 theorem neg_index
-  : Σ[a,b] (fun x ↦ f (-x)) = Σ[-b,-a] λ.f
+  : Σ[a,b] (fun x ↦ f (-x)) = Σ[-b,-a] λk.f
 := by
   unfold sum
   exact Finset.sum_nbij' (s := Finset.Icc a b) (t := Finset.Icc (-b) (-a))
@@ -599,7 +477,7 @@ theorem neg_index
       exact congrArg f (by norm_num))
 
 theorem reflect
-  : Σ[a,b] λ.f = Σ[a,b] (fun x ↦ f (a + b - x))
+  : Σ[a,b] λk.f = Σ[a,b] (fun x ↦ f (a + b - x))
 := by
   unfold sum
   exact Finset.sum_nbij' (s := Finset.Icc a b) (t := Finset.Icc a b)
@@ -737,7 +615,7 @@ theorem telescoping' (hab : a ≤ b + 1) (h : ∀ k ∈ Finset.Icc a (b + 1), (f
                   ring
 -/
 
-end sum
+end FiniteSum
 
 end
 

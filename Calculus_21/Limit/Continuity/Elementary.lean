@@ -1024,3 +1024,492 @@ theorem RightContinuity.arccsc_1
         linarith [min_le_right 1 η]
       nlinarith [h_x.1]
     simpa [Arccsc, arccsc, Arcsin] using hlim x⁻¹ ⟨h_xinv_lo, h_xinv_hi⟩-/
+
+local macro "deriving_from" rule:tactic : term => do
+  let value ← match rule with
+  | `(tactic| lim_smul) => `(term| (_ * _ : LimitValue))
+  | `(tactic| lim_add) => `(term| (_ + _ : LimitValue))
+  | `(tactic| lim_neg) => `(term| (- _ : LimitValue))
+  | `(tactic| lim_sub) => `(term| (_ - _ : LimitValue))
+  | `(tactic| lim_mul) => `(term| (_ * _ : LimitValue))
+  | `(tactic| lim_inv) => `(term| (_⁻¹ : LimitValue))
+  | `(tactic| lim_div) => `(term| (_ / _ : LimitValue))
+  | _ => Lean.Macro.throwErrorAt rule "unexpected tactic"
+  `(term| by
+    constructor; intro h; change_to =.
+    calc
+      _ =. $value := by $rule:tactic
+      _ = the _ := by
+        try cases_type* And Exists
+        repeat rw [AutoFuncLimit.eq]
+        repeat rw [AutoLeftLimit.eq]
+        repeat rw [AutoRightLimit.eq]
+        expr_simp; all_goals trivial
+  )
+
+section
+variable {f g : RFunction} {x₀ L₁ L₂ : ℝ} {c₁ c₂ : Prop}
+
+instance funclimit_smul {k : ℝ} [AutoFuncLimit f x₀ c₁ L₁]
+  : AutoFuncLimit (fun x ↦ k * f x) x₀ c₁ (k * L₁)
+:= deriving_from lim_smul
+
+instance funclimit_add [AutoFuncLimit f x₀ c₁ L₁] [AutoFuncLimit g x₀ c₂ L₂]
+  : AutoFuncLimit (fun x ↦ f x + g x) x₀ (c₁ ∧ c₂) (L₁ + L₂)
+:= sorry -- deriving_from lim_add
+
+instance funclimit_neg [AutoFuncLimit f x₀ c₁ L₁]
+  : AutoFuncLimit (fun x ↦ - f x) x₀ c₁ (-L₁)
+:= sorry -- deriving_from lim_neg
+
+instance funclimit_sub [AutoFuncLimit f x₀ c₁ L₁] [AutoFuncLimit g x₀ c₂ L₂]
+  : AutoFuncLimit (fun x ↦ f x - g x) x₀ (c₁ ∧ c₂) (L₁ - L₂)
+:= sorry -- deriving_from lim_sub
+
+instance funclimit_mul [AutoFuncLimit f x₀ c₁ L₁] [AutoFuncLimit g x₀ c₂ L₂]
+  : AutoFuncLimit (fun x ↦ f x * g x) x₀ (c₁ ∧ c₂) (L₁ * L₂)
+:= sorry -- deriving_from lim_mul
+
+instance funclimit_inv [AutoFuncLimit f x₀ c₁ L₁]
+  : AutoFuncLimit (fun x ↦ (f x)⁻¹) x₀ (c₁ ∧ L₁ ≠ 0) L₁⁻¹
+:= deriving_from lim_inv
+
+instance funclimit_div [AutoFuncLimit f x₀ c₁ L₁] [AutoFuncLimit g x₀ c₂ L₂]
+  : AutoFuncLimit (fun x ↦ f x / g x) x₀ (c₁ ∧ c₂ ∧ L₂ ≠ 0) (L₁ / L₂)
+:= sorry -- deriving_from lim_div
+
+/-
+-- The outer limit must equal its value at the inner limit point.
+instance funclimit_comp
+    {c_f : c₁ → Prop} {L_f : ∀ h : c₁, c_f h → ℝ}
+    [AutoFuncLimit g x₀ c₁ L₁]
+    [inst_f : ∀ h : c₁, AutoFuncLimit f (L₁ h) (c_f h) (L_f h)]
+  : AutoFuncLimit (fun x ↦ f (g x)) x₀
+      (∃ h : c₁, ∃ h_dom : L₁ h ∈ Df, ∃ h_f : c_f h,
+        L_f h h_f = f ⟨L₁ h, h_dom⟩)
+      (fun h => L_f h.1 h.2.2.1)
+:= sorry
+-/
+
+instance funclimit_const {C : ℝ}
+  : AutoFuncLimit (Const C) x₀ True C
+:= ⟨fun _ => FuncLimitExprRule.const C⟩
+
+instance funclimit_ident
+  : AutoFuncLimit Ident x₀ True x₀
+:= ⟨fun _ => FuncLimitExprRule.ident⟩
+
+instance funclimit_abs
+  : AutoFuncLimit Abs x₀ True |x₀|
+:= ⟨fun _ => FuncLimitExprRule.abs⟩
+
+instance funclimit_sqrt
+  : AutoFuncLimit Sqrt x₀ (x₀ > 0) √x₀
+:= ⟨FuncLimitExprRule.sqrt⟩
+
+instance funclimit_power {a : ℝ}
+  : AutoFuncLimit (Power a) x₀ (a > 0 ∧ x₀ > 0) (x₀ ^ a)
+:= ⟨fun h => FuncLimitExprRule.power a h.1 h.2⟩
+
+instance funclimit_exp
+  : AutoFuncLimit Exp x₀ True (exp1 ^ x₀)
+:= ⟨fun _ => FuncLimitExprRule.exp⟩
+
+instance funclimit_ewpb {a : ℝ}
+  : AutoFuncLimit (Expb a) x₀ (a > 0) (a ^ x₀)
+:= ⟨fun h => FuncLimitExprRule.expb a h⟩
+
+instance funclimit_log
+  : AutoFuncLimit Log x₀ (x₀ > 0) (Real.log x₀)
+:= ⟨FuncLimitExprRule.log⟩
+
+instance funclimit_logb {a : ℝ}
+  : AutoFuncLimit (Logb a) x₀ (a > 0 ∧ a ≠ 1 ∧ x₀ > 0) (Real.logb a x₀)
+:= ⟨fun h => FuncLimitExprRule.logb a ⟨h.1, h.2.1⟩ h.2.2⟩
+
+instance funclimit_sin
+  : AutoFuncLimit Sin x₀ True (Real.sin x₀)
+:= ⟨fun _ => FuncLimitExprRule.sin⟩
+
+instance funclimit_cos
+  : AutoFuncLimit Cos x₀ True (Real.cos x₀)
+:= ⟨fun _ => FuncLimitExprRule.cos⟩
+
+instance funclimit_tan
+  : AutoFuncLimit Tan x₀ (Real.cos x₀ ≠ 0) (Real.tan x₀)
+:= ⟨FuncLimitExprRule.tan⟩
+
+instance funclimit_cot
+  : AutoFuncLimit Cot x₀ (Real.sin x₀ ≠ 0) (Real.cot x₀)
+:= ⟨FuncLimitExprRule.cot⟩
+
+instance funclimit_sec
+  : AutoFuncLimit Sec x₀ (Real.cos x₀ ≠ 0) (Real.sec x₀)
+:= ⟨FuncLimitExprRule.sec⟩
+
+instance funclimit_csc
+  : AutoFuncLimit Csc x₀ (Real.sin x₀ ≠ 0) (Real.csc x₀)
+:= ⟨FuncLimitExprRule.csc⟩
+
+instance funclimit_sinh
+  : AutoFuncLimit Sinh x₀ True (Real.sinh x₀)
+:= ⟨fun _ => FuncLimitExprRule.sinh⟩
+
+instance funclimit_cosh
+  : AutoFuncLimit Cosh x₀ True (Real.cosh x₀)
+:= ⟨fun _ => FuncLimitExprRule.cosh⟩
+
+instance funclimit_tanh
+  : AutoFuncLimit Tanh x₀ True (Real.tanh x₀)
+:= ⟨fun _ => FuncLimitExprRule.tanh⟩
+
+instance funclimit_coth
+  : AutoFuncLimit Coth x₀ (x₀ ≠ 0) (Real.coth x₀)
+:= ⟨FuncLimitExprRule.coth⟩
+
+instance funclimit_sech
+  : AutoFuncLimit Sech x₀ True (Real.sech x₀)
+:= ⟨fun _ => FuncLimitExprRule.sech⟩
+
+instance funclimit_csch
+  : AutoFuncLimit Csch x₀ (x₀ ≠ 0) (Real.csch x₀)
+:= ⟨FuncLimitExprRule.csch⟩
+
+instance funclimit_arcsin
+  : AutoFuncLimit Arcsin x₀ (x₀ > -1 ∧ x₀ < 1) (Real.arcsin x₀)
+:= ⟨FuncLimitExprRule.arcsin⟩
+
+instance funclimit_arccos
+  : AutoFuncLimit Arccos x₀ (x₀ > -1 ∧ x₀ < 1) (Real.arccos x₀)
+:= ⟨FuncLimitExprRule.arccos⟩
+
+instance funclimit_arctan
+  : AutoFuncLimit Arctan x₀ True (Real.arctan x₀)
+:= ⟨fun _ => FuncLimitExprRule.arctan⟩
+
+instance funclimit_arccot
+  : AutoFuncLimit Arccot x₀ True (Real.arccot x₀)
+:= ⟨fun _ => FuncLimitExprRule.arccot⟩
+
+instance funclimit_arcsec
+  : AutoFuncLimit Arcsec x₀ (x₀ < -1 ∨ x₀ > 1) (Real.arcsec x₀)
+:= ⟨FuncLimitExprRule.arcsec⟩
+
+instance funclimit_arccsc
+  : AutoFuncLimit Arccsc x₀ (x₀ < -1 ∨ x₀ > 1) (Real.arccsc x₀)
+:= ⟨FuncLimitExprRule.arccsc⟩
+
+instance leftlimit_smul {k : ℝ} [AutoLeftLimit f x₀ c₁ L₁]
+  : AutoLeftLimit ((k : ℝ') • f) x₀ c₁ (k * L₁)
+:= deriving_from lim_smul
+
+instance leftlimit_add [AutoLeftLimit f x₀ c₁ L₁] [AutoLeftLimit g x₀ c₂ L₂]
+  : AutoLeftLimit (f + g) x₀ (c₁ ∧ c₂) (L₁ + L₂)
+:= sorry -- deriving_from lim_add
+
+instance leftlimit_neg [AutoLeftLimit f x₀ c₁ L₁]
+  : AutoLeftLimit (-f) x₀ c₁ (-L₁)
+:= sorry -- deriving_from lim_neg
+
+instance leftlimit_sub [AutoLeftLimit f x₀ c₁ L₁] [AutoLeftLimit g x₀ c₂ L₂]
+  : AutoLeftLimit (f - g) x₀ (c₁ ∧ c₂) (L₁ - L₂)
+:= sorry -- deriving_from lim_sub
+
+instance leftlimit_mul [AutoLeftLimit f x₀ c₁ L₁] [AutoLeftLimit g x₀ c₂ L₂]
+  : AutoLeftLimit (f * g) x₀ (c₁ ∧ c₂) (L₁ * L₂)
+:= sorry -- deriving_from lim_mul
+
+instance leftlimit_inv [AutoLeftLimit f x₀ c₁ L₁]
+  : AutoLeftLimit f⁻¹ x₀ (c₁ ∧ L₁ ≠ 0) L₁⁻¹
+:= deriving_from lim_inv
+
+instance leftlimit_div [AutoLeftLimit f x₀ c₁ L₁] [AutoLeftLimit g x₀ c₂ L₂]
+  : AutoLeftLimit (f / g) x₀ (c₁ ∧ c₂ ∧ L₂ ≠ 0) (L₁ / L₂)
+:= sorry -- deriving_from lim_div
+
+/-
+instance leftlimit_comp
+    {c_f : c₁ → Prop} {L_f : ∀ h : c₁, c_f h → ℝ}
+    [AutoLeftLimit g x₀ c₁ L₁]
+    [inst_f : ∀ h : c₁, AutoFuncLimit f (L₁ h) (c_f h) (L_f h)]
+  : AutoLeftLimit (f ∘ᵈ g) x₀
+      (∃ h : c₁, ∃ h_dom : L₁ h ∈ Df, ∃ h_f : c_f h,
+        L_f h h_f = f ⟨L₁ h, h_dom⟩)
+      (fun h => L_f h.1 h.2.2.1)
+:= by
+  constructor
+  rintro ⟨h, h_dom, h_f, h_eq⟩
+  rw [h_eq]
+  exact LeftLimit.toExpr <| LeftLimit.CompSV f g
+    (LeftLimit.fromExpr (AutoLeftLimit.eq (f := g) (x₀ := x₀) h))
+    (by
+      simpa only [RFunction.isContinuousAt, h_eq] using
+        FuncLimit.fromExpr ((inst_f h).eq h_f))
+-/
+
+instance leftlimit_const {C : ℝ}
+  : AutoLeftLimit (Const C) x₀ True C
+:= ⟨fun _ => LeftLimitExprRule.const C⟩
+
+instance leftlimit_ident
+  : AutoLeftLimit Ident x₀ True x₀
+:= ⟨fun _ => LeftLimitExprRule.ident⟩
+
+instance leftlimit_abs
+  : AutoLeftLimit Abs x₀ True |x₀|
+:= ⟨fun _ => LeftLimitExprRule.abs⟩
+
+instance leftlimit_sqrt
+  : AutoLeftLimit Sqrt x₀ (x₀ > 0) √x₀
+:= ⟨LeftLimitExprRule.sqrt⟩
+
+instance leftlimit_power {a : ℝ}
+  : AutoLeftLimit (Power a) x₀ (a > 0 ∧ x₀ > 0) (x₀ ^ a)
+:= ⟨fun h => LeftLimitExprRule.power a h.1 h.2⟩
+
+instance leftlimit_exp
+  : AutoLeftLimit Exp x₀ True (exp1 ^ x₀)
+:= ⟨fun _ => LeftLimitExprRule.exp⟩
+
+instance leftlimit_expb {a : ℝ}
+  : AutoLeftLimit (Expb a) x₀ (a > 0) (a ^ x₀)
+:= ⟨fun h => LeftLimitExprRule.expb a h⟩
+
+instance leftlimit_log
+  : AutoLeftLimit Log x₀ (x₀ > 0) (Real.log x₀)
+:= ⟨LeftLimitExprRule.ln⟩
+
+instance leftlimit_logb {a : ℝ}
+  : AutoLeftLimit (Logb a) x₀ (a > 0 ∧ a ≠ 1 ∧ x₀ > 0) (Real.logb a x₀)
+:= ⟨fun h => LeftLimitExprRule.log
+    (⟨a, And.intro h.1 h.2.1⟩ : {x : ℝ // x > 0 ∧ x ≠ 1}) h.2.2⟩
+
+instance leftlimit_sin
+  : AutoLeftLimit Sin x₀ True (Real.sin x₀)
+:= ⟨fun _ => LeftLimitExprRule.sin⟩
+
+instance leftlimit_cos
+  : AutoLeftLimit Cos x₀ True (Real.cos x₀)
+:= ⟨fun _ => LeftLimitExprRule.cos⟩
+
+instance leftlimit_tan
+  : AutoLeftLimit Tan x₀ (Real.cos x₀ ≠ 0) (Real.tan x₀)
+:= ⟨LeftLimitExprRule.tan⟩
+
+instance leftlimit_cot
+  : AutoLeftLimit Cot x₀ (Real.sin x₀ ≠ 0) (Real.cot x₀)
+:= ⟨LeftLimitExprRule.cot⟩
+
+instance leftlimit_sec
+  : AutoLeftLimit Sec x₀ (Real.cos x₀ ≠ 0) (Real.sec x₀)
+:= ⟨LeftLimitExprRule.sec⟩
+
+instance leftlimit_csc
+  : AutoLeftLimit Csc x₀ (Real.sin x₀ ≠ 0) (Real.csc x₀)
+:= ⟨LeftLimitExprRule.csc⟩
+
+instance leftlimit_sinh
+  : AutoLeftLimit Sinh x₀ True (Real.sinh x₀)
+:= ⟨fun _ => LeftLimitExprRule.sinh⟩
+
+instance leftlimit_cosh
+  : AutoLeftLimit Cosh x₀ True (Real.cosh x₀)
+:= ⟨fun _ => LeftLimitExprRule.cosh⟩
+
+instance leftlimit_tanh
+  : AutoLeftLimit Tanh x₀ True (Real.tanh x₀)
+:= ⟨fun _ => LeftLimitExprRule.tanh⟩
+
+instance leftlimit_coth
+  : AutoLeftLimit Coth x₀ (x₀ ≠ 0) (Real.coth x₀)
+:= ⟨LeftLimitExprRule.coth⟩
+
+instance leftlimit_sech
+  : AutoLeftLimit Sech x₀ True (Real.sech x₀)
+:= ⟨fun _ => LeftLimitExprRule.sech⟩
+
+instance leftlimit_csch
+  : AutoLeftLimit Csch x₀ (x₀ ≠ 0) (Real.csch x₀)
+:= ⟨LeftLimitExprRule.csch⟩
+
+instance leftlimit_arcsin
+  : AutoLeftLimit Arcsin x₀ (x₀ > -1 ∧ x₀ ≤ 1) (Real.arcsin x₀)
+:= ⟨LeftLimitExprRule.arcsin⟩
+
+instance leftlimit_arccos
+  : AutoLeftLimit Arccos x₀ (x₀ > -1 ∧ x₀ ≤ 1) (Real.arccos x₀)
+:= ⟨LeftLimitExprRule.arccos⟩
+
+instance leftlimit_arctan
+  : AutoLeftLimit Arctan x₀ True (Real.arctan x₀)
+:= ⟨fun _ => LeftLimitExprRule.arctan⟩
+
+instance leftlimit_arccot
+  : AutoLeftLimit Arccot x₀ True (Real.arccot x₀)
+:= ⟨fun _ => LeftLimitExprRule.arccot⟩
+
+instance leftlimit_arcsec
+  : AutoLeftLimit Arcsec x₀ (x₀ ≤ -1 ∨ x₀ > 1) (Real.arcsec x₀)
+:= ⟨LeftLimitExprRule.arcsec⟩
+
+instance leftlimit_arccsc
+  : AutoLeftLimit Arccsc x₀ (x₀ ≤ -1 ∨ x₀ > 1) (Real.arccsc x₀)
+:= ⟨LeftLimitExprRule.arccsc⟩
+
+instance rightlimit_smul {k : ℝ} [AutoRightLimit f x₀ c₁ L₁]
+  : AutoRightLimit ((k : ℝ') • f) x₀ c₁ (k * L₁)
+:= deriving_from lim_smul
+
+instance rightlimit_add [AutoRightLimit f x₀ c₁ L₁] [AutoRightLimit g x₀ c₂ L₂]
+  : AutoRightLimit (f + g) x₀ (c₁ ∧ c₂) (L₁ + L₂)
+:= sorry -- deriving_from lim_add
+
+instance rightlimit_neg [AutoRightLimit f x₀ c₁ L₁]
+  : AutoRightLimit (-f) x₀ c₁ (-L₁)
+:= sorry -- deriving_from lim_neg
+
+instance rightlimit_sub [AutoRightLimit f x₀ c₁ L₁] [AutoRightLimit g x₀ c₂ L₂]
+  : AutoRightLimit (f - g) x₀ (c₁ ∧ c₂) (L₁ - L₂)
+:= sorry -- deriving_from lim_sub
+
+instance rightlimit_mul [AutoRightLimit f x₀ c₁ L₁] [AutoRightLimit g x₀ c₂ L₂]
+  : AutoRightLimit (f * g) x₀ (c₁ ∧ c₂) (L₁ * L₂)
+:= sorry -- deriving_from lim_mul
+
+instance rightlimit_inv [AutoRightLimit f x₀ c₁ L₁]
+  : AutoRightLimit f⁻¹ x₀ (c₁ ∧ L₁ ≠ 0) L₁⁻¹
+:= deriving_from lim_inv
+
+instance rightlimit_div [AutoRightLimit f x₀ c₁ L₁] [AutoRightLimit g x₀ c₂ L₂]
+  : AutoRightLimit (f / g) x₀ (c₁ ∧ c₂ ∧ L₂ ≠ 0) (L₁ / L₂)
+:= sorry -- deriving_from lim_div
+
+/-
+instance rightlimit_comp
+    {c_f : c₁ → Prop} {L_f : ∀ h : c₁, c_f h → ℝ}
+    [AutoRightLimit g x₀ c₁ L₁]
+    [inst_f : ∀ h : c₁, AutoFuncLimit f (L₁ h) (c_f h) (L_f h)]
+  : AutoRightLimit (f ∘ᵈ g) x₀
+      (∃ h : c₁, ∃ h_dom : L₁ h ∈ Df, ∃ h_f : c_f h,
+        L_f h h_f = f ⟨L₁ h, h_dom⟩)
+      (fun h => L_f h.1 h.2.2.1)
+:= by
+  constructor
+  rintro ⟨h, h_dom, h_f, h_eq⟩
+  rw [h_eq]
+  exact RightLimit.toExpr <| RightLimit.CompSV f g
+    (RightLimit.fromExpr (AutoRightLimit.eq (f := g) (x₀ := x₀) h))
+    (by
+      simpa only [RFunction.isContinuousAt, h_eq] using
+        FuncLimit.fromExpr ((inst_f h).eq h_f))
+-/
+
+instance rightlimit_const {C : ℝ}
+  : AutoRightLimit (Const C) x₀ True C
+:= ⟨fun _ => RightLimitExprRule.const C⟩
+
+instance rightlimit_ident
+  : AutoRightLimit Ident x₀ True x₀
+:= ⟨fun _ => RightLimitExprRule.ident⟩
+
+instance rightlimit_abs
+  : AutoRightLimit Abs x₀ True |x₀|
+:= ⟨fun _ => RightLimitExprRule.abs⟩
+
+instance rightlimit_sqrt
+  : AutoRightLimit Sqrt x₀ (x₀ ≥ 0) √x₀
+:= ⟨RightLimitExprRule.sqrt⟩
+
+instance rightlimit_power {a : ℝ}
+  : AutoRightLimit (Power a) x₀ (a > 0 ∧ x₀ ≥ 0) (x₀ ^ a)
+:= ⟨fun h => RightLimitExprRule.power a h.1 h.2⟩
+
+instance rightlimit_exp
+  : AutoRightLimit Exp x₀ True (exp1 ^ x₀)
+:= ⟨fun _ => RightLimitExprRule.exp⟩
+
+instance rightlimit_expb {a : ℝ}
+  : AutoRightLimit (Expb a) x₀ (a > 0) (a ^ x₀)
+:= ⟨fun h => RightLimitExprRule.expb a h⟩
+
+instance rightlimit_log
+  : AutoRightLimit Log x₀ (x₀ > 0) (Real.log x₀)
+:= ⟨RightLimitExprRule.ln⟩
+
+instance rightlimit_logb {a : {x : ℝ // x > 0 ∧ x ≠ 1}}
+  : AutoRightLimit (Logb a) x₀ (x₀ > 0) (Real.logb a x₀)
+:= ⟨fun h => RightLimitExprRule.logb a h⟩
+
+instance rightlimit_sin
+  : AutoRightLimit Sin x₀ True (Real.sin x₀)
+:= ⟨fun _ => RightLimitExprRule.sin⟩
+
+instance rightlimit_cos
+  : AutoRightLimit Cos x₀ True (Real.cos x₀)
+:= ⟨fun _ => RightLimitExprRule.cos⟩
+
+instance rightlimit_tan
+  : AutoRightLimit Tan x₀ (Real.cos x₀ ≠ 0) (Real.tan x₀)
+:= ⟨RightLimitExprRule.tan⟩
+
+instance rightlimit_cot
+  : AutoRightLimit Cot x₀ (Real.sin x₀ ≠ 0) (Real.cot x₀)
+:= ⟨RightLimitExprRule.cot⟩
+
+instance rightlimit_sec
+  : AutoRightLimit Sec x₀ (Real.cos x₀ ≠ 0) (Real.sec x₀)
+:= ⟨RightLimitExprRule.sec⟩
+
+instance rightlimit_csc
+  : AutoRightLimit Csc x₀ (Real.sin x₀ ≠ 0) (Real.csc x₀)
+:= ⟨RightLimitExprRule.csc⟩
+
+instance rightlimit_sinh
+  : AutoRightLimit Sinh x₀ True (Real.sinh x₀)
+:= ⟨fun _ => RightLimitExprRule.sinh⟩
+
+instance rightlimit_cosh
+  : AutoRightLimit Cosh x₀ True (Real.cosh x₀)
+:= ⟨fun _ => RightLimitExprRule.cosh⟩
+
+instance rightlimit_tanh
+  : AutoRightLimit Tanh x₀ True (Real.tanh x₀)
+:= ⟨fun _ => RightLimitExprRule.tanh⟩
+
+instance rightlimit_coth
+  : AutoRightLimit Coth x₀ (x₀ ≠ 0) (Real.coth x₀)
+:= ⟨RightLimitExprRule.coth⟩
+
+instance rightlimit_sech
+  : AutoRightLimit Sech x₀ True (Real.sech x₀)
+:= ⟨fun _ => RightLimitExprRule.sech⟩
+
+instance rightlimit_csch
+  : AutoRightLimit Csch x₀ (x₀ ≠ 0) (Real.csch x₀)
+:= ⟨RightLimitExprRule.csch⟩
+
+instance rightlimit_arcsin
+  : AutoRightLimit Arcsin x₀ (x₀ ≥ -1 ∧ x₀ < 1) (Real.arcsin x₀)
+:= ⟨RightLimitExprRule.arcsin⟩
+
+instance rightlimit_arccos
+  : AutoRightLimit Arccos x₀ (x₀ ≥ -1 ∧ x₀ < 1) (Real.arccos x₀)
+:= ⟨RightLimitExprRule.arccos⟩
+
+instance rightlimit_arctan
+  : AutoRightLimit Arctan x₀ True (Real.arctan x₀)
+:= ⟨fun _ => RightLimitExprRule.arctan⟩
+
+instance rightlimit_arccot
+  : AutoRightLimit Arccot x₀ True (Real.arccot x₀)
+:= ⟨fun _ => RightLimitExprRule.arccot⟩
+
+instance rightlimit_arcsec
+  : AutoRightLimit Arcsec x₀ (x₀ < -1 ∨ x₀ ≥ 1) (Real.arcsec x₀)
+:= ⟨RightLimitExprRule.arcsec⟩
+
+instance rightlimit_arccsc
+  : AutoRightLimit Arccsc x₀ (x₀ < -1 ∨ x₀ ≥ 1) (Real.arccsc x₀)
+:= ⟨RightLimitExprRule.arccsc⟩
+
+end

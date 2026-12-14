@@ -37,27 +37,27 @@ namespace NthDiffRule
 variable {f g : RFunction} {n : ℕ} {x₀ : ℝ}
 
 protected lemma zero
-  : D[0] λ.f = λ.f
+  : D[0] λx.f = λx.f
 := rfl
 
 protected lemma succ
-  : D[n+1] λ.f = (D[n] λ.f).diff
+  : D[n+1] λx.f = (D[n] λx.f).diff
 := rfl
 
 protected theorem smul {k : ℝ}
-  : D[n] (fun x ↦ ↑'k * f x) = ↑'k • D[n] λ.f
+  : D[n] (fun x ↦ ↑'k * f x) = ↑'k • D[n] λx.f
 := sorry
 
 protected theorem add
-  : D[n] (fun x ↦ f x + g x) =. D[n] λ.f + D[n] λ.g
+  : D[n] (fun x ↦ f x + g x) =. D[n] λx.f + D[n] λx.g
 := sorry
 
 protected theorem neg
-  : D[n] (fun x ↦ - f x) = - D[n] λ.f
+  : D[n] (fun x ↦ - f x) = - D[n] λx.f
 := sorry
 
 protected theorem sub
-  : D[n] (fun x ↦ f x - g x) =. D[n] λ.f - D[n] λ.g
+  : D[n] (fun x ↦ f x - g x) =. D[n] λx.f - D[n] λx.g
 := sorry
 
 protected theorem affine {k b : ℝ}

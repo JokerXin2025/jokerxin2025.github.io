@@ -4,34 +4,68 @@
     Authors: JokerXin
 -/
 
-import «Calculus_21».Limit.Expr.Defs
+import «Calculus_21».Limit.Continuity.Defs
 
-
-#page sub title "Definitions of Derivative"
+#page title { Derivative }
 
 namespace Calculus_21
 
-noncomputable section
-variable (f : RFunction) (x₀ : ℝ)
+#page sub title { Definitions }
 
-def DerivExpr : LimitValue :=
-  lim x₀ (fun x ↦ (f x - f x₀) / (x - x₀))
+noncomputable section
+variable (f : RFunction)
+
+/-- The derivative of RFunction `f` at `x₀`. -/
+def DerivExpr : ℝ → LimitValue :=
+  fun x₀ ↦ lim x₀ (fun x ↦ (f x - f x₀) / (↑'x - ↑'x₀))
 
 decl_info DerivExpr {
+  names := [ zh => "导数（表达式）" ; en => "derivative (expression)" ],
   templates := [
+    "lam.common" =>
+      template% ${ r"\left(" body!(0,1) r"\right)'\bigg|_{" binder(0,1) r"="
+      arg(1) r"}" }$
     "common" =>
-      template% ${ r"\left(" body(0,1) r"\right)'\bigg|_{" binder(0,1) r"=" arg(1) r"}" }$
-    "Leibniz" =>
+      template% ${ r"\left(" arg!(0) r"\right)'\bigg|_{" arg!(1) r"}" }$
+    "lam.Leibniz" =>
       template% ${ r"\dfrac{\mathrm d}{\mathrm d" binder(0,1) r"}\left(" body(0,1)
       r"\right)\bigg|_{" binder(0,1) r"=" arg(1) r"}" }$
   ]
 }
 
-def LeftDerivExpr : LimitValue :=
-  lim₋ x₀ (fun x ↦ (f x - f x₀) / (x - x₀))
+/-- The left-derivative of RFunction `f` at `x₀`. -/
+def LeftDerivExpr : ℝ → LimitValue :=
+  fun x₀ ↦ lim x₀⁻ (fun x ↦ (f x - f x₀) / (↑'x - ↑'x₀))
 
-def RightDerivExpr : LimitValue :=
-  lim₊ x₀ (fun x ↦ (f x - f x₀) / (x - x₀))
+decl_info LeftDerivExpr {
+  templates := [
+    "lam.common" =>
+      template% ${ r"\left(" body!(0,1) r"\right)'\bigg|_{" binder(0,1) r"="
+      arg(1) r"^-}" }$
+    "common" =>
+      template% ${ r"\left(" arg!(0) r"\right)'\bigg|_{" arg(1) r"^-}" }$
+    "lam.Leibniz" =>
+      template% ${ r"\dfrac{\mathrm d}{\mathrm d" binder(0,1) r"}\left(" body(0,1)
+      r"\right)\bigg|_{" binder(0,1) r"=" arg(1) r"^-}" }$
+  ]
+}
+
+/-- The right-derivative of RFunction `f` at `x₀`. -/
+def RightDerivExpr : ℝ → LimitValue :=
+  fun x₀ ↦ lim x₀⁺ (fun x ↦ (f x - f x₀) / (↑'x - ↑'x₀))
+
+decl_info RightDerivExpr {
+  templates := [
+    "lam.common" =>
+      template% ${ r"\left(" body!(0,1) r"\right)'\bigg|_{" binder(0,1) r"="
+      arg(1) r"^+}" }$
+    "common" =>
+      template% ${ r"\left(" arg!(0) r"\right)'\bigg|_{" arg(1) r"^+}" }$
+    "lam.Leibniz" =>
+      template% ${ r"\dfrac{\mathrm d}{\mathrm d" binder(0,1) r"}\left(" body(0,1)
+      r"\right)\bigg|_{" binder(0,1) r"=" arg(1) r"^+}" }$
+  ]
+}
 
 notation "D"  => DerivExpr
 notation "D₋" => LeftDerivExpr
@@ -39,42 +73,15 @@ notation "D₊" => RightDerivExpr
 
 end
 
-
-section
-variable {f : RFunction} {x₀ : ℝ}
-
-theorem LeftDerivExprRule.fromDerivExpr
-  : D₋ f x₀ =? D f x₀
-:= sorry
-
-theorem RightDerivExprRule.fromDerivExpr
-  : D₊ f x₀ =? D f x₀
-:= sorry
-
-theorem DerivExpr.toCont
-  : (∃ D₁, D f x₀ = the D₁) → lim x₀ f = ↑(f x₀)
-:= sorry
-
-theorem LeftDerivExpr.toCont
-  : (∃ D₁, D₋ f x₀ = the D₁) → lim₋ x₀ f = ↑(f x₀)
-:= sorry
-
-theorem RightDerivExpr.toCont
-  : (∃ D₁, D₊ f x₀ = the D₁) → lim₊ x₀ f = ↑(f x₀)
-:= sorry
-
-end
-
-
 namespace RFunction
-variable (f : RFunction) (x₀ : ℝ) (S : Set ℝ)
+variable (f : RFunction) (x₀ : ℝ)
 
 def isDerivableAt : Prop :=
   match D f x₀ with
   | the _ => True
   | _     => False
 
-def isDerivableIn : Prop :=
+def isDerivableOn (S : Set ℝ) : Prop :=
   ∀ x ∈ S, f.isDerivableAt x
 
 def isDerivable : Prop :=
@@ -90,11 +97,10 @@ def isRightDerivableAt : Prop :=
   | the _ => True
   | _     => False
 
-open Classical in
 /-- RFunction `f`'s derivative function. -/
-noncomputable def diff : RFunction := fun x₀ ↦
-  match D f x₀ with
-  | the D₁ => ↑D₁
+noncomputable def diff : RFunction := fun x ↦
+  match D f x with
+  | the D₁ => ↑'D₁
   | _      => undef
 
 decl_info diff {
@@ -108,9 +114,34 @@ decl_info diff {
 }
 
 lemma diff_pe
-  : D f x₀ =. ↑(f.diff x₀)
+  : D f x₀ =. f.diff x₀
 := sorry
 
 end RFunction
+
+section
+variable {f : RFunction} {x₀ : ℝ}
+
+theorem left_deriv_of_deriv
+  : D₋ f x₀ =? D f x₀
+:= sorry
+
+theorem right_deriv_of_deriv
+  : D₊ f x₀ =? D f x₀
+:= sorry
+
+#page theorem isContinuousAt_of_deriv {L : ℝ}
+  : D f x₀ = the L → f.isContinuousAt x₀
+:= sorry
+
+theorem isLeftContinuousAt_of_left_deriv {L : ℝ}
+  : D₋ f x₀ = the L → f.isLeftContinuousAt x₀
+:= sorry
+
+theorem isRightContinuousAt_of_right_deriv {L : ℝ}
+  : D₊ f x₀ = the L → f.isRightContinuousAt x₀
+:= sorry
+
+end
 
 end Calculus_21

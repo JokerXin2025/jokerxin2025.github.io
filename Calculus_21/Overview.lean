@@ -7,4 +7,4 @@
 import «Calculus_21».Init
 
 
-#page title "Calculus~21~"
+#page title { Calculus\_{21} }
